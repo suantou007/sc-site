@@ -1,7 +1,8 @@
 'use strict';
 const $=s=>document.querySelector(s);
+const preview=document.documentElement.classList.contains('preview');
 const canvas=$('#scene'),video=$('video'),audio=$('audio'),player=$('#player'),style=$('#style');
-const wave=$('#wave').getContext('2d');
+const wave=preview?null:$('#wave').getContext('2d');
 let webgl,render,secs=0,total=24,previous=0,playing=!matchMedia('(prefers-reduced-motion)').matches;
 let ctx,gain,analyser,fft,localURL,peaks;
 const originalTip=$('#tip').textContent;
@@ -63,12 +64,20 @@ function initRenderer(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.bindTexture(target,tex);gl.generateMipmap(target);
     grade({beat:params.beat,cut:2});
+    if(preview&&!ready&&gl.getError()!==gl.NO_ERROR)throw Error('Preview rendering failed');
   };
 }
 
 function fallback(error){
   console.info(error.message);
   webgl=false;canvas.hidden=true;video.hidden=false;
+  if(preview){
+    video.onloadeddata=notifyReady;
+    video.muted=true;
+    video.src='../assets/stringlight.mp4';
+    syncPreview();
+    return;
+  }
   video.src='../assets/stringlight.mp4';video.muted=true;
   $('form').hidden=$('#reset').hidden=$('#open').hidden=true;
   $('h2').textContent='作品实录';$('aside h2').textContent='镜像花阵';
@@ -90,6 +99,7 @@ function draw(){
     }
     try{render(style.value,{beat,bass,treble,hit,kick,zoom:$('#zoom').value/100,light:$('#light').value/100*(localURL ? .43+bass+treble : 1)})}catch(error){webgl=false;if(localURL)removeTrack();fallback(error)}
   }
+  if(preview)return;
   $('#seek').value=1000*secs/total;
   $('#time').textContent=clock(secs)+' / '+clock(total);
   wave.clearRect(0,0,1200,80);
@@ -105,7 +115,7 @@ function tick(now){
     secs=localURL?audio.currentTime:!webgl?video.currentTime:(secs+(previous?(now-previous)/1000:0))%total;
     previous=now;draw();
   }
-  requestAnimationFrame(tick);
+  if(!preview||webgl&&playing&&!document.hidden)frame=requestAnimationFrame(tick);
 }
 function update(){
   $('#play').textContent=playing?'Ⅱ':'▶';$('#play').setAttribute('aria-label',playing?'暂停':'播放');
@@ -125,13 +135,6 @@ function seek(t){
   secs=t;if(localURL)audio.currentTime=t;if(!webgl)video.currentTime=t;
   previous=0;draw();
 }
-$('#play').onclick=()=>playing?pause():play();
-$('#start').onclick=()=>seek(0);
-$('#seek').oninput=e=>seek(e.target.value/1000*total);
-$('form').oninput=update;
-$('#reset').onclick=()=>{$('form').reset();update()};
-$('#open').onclick=()=>$('#track').click();
-$('#track').onchange=e=>{loadTrack(e.target.files[0]);e.target.value=''};
 function removeTrack(){
   if(localURL)URL.revokeObjectURL(localURL);
   localURL=null;audio.pause();audio.removeAttribute('src');audio.load();
@@ -139,12 +142,6 @@ function removeTrack(){
   $('#remove').hidden=$('#sound').hidden=true;
   $('#tip').textContent=originalTip;$('#source').textContent='模拟节拍 · 无声';update();
 }
-$('#remove').onclick=removeTrack;
-$('#sound').onclick=()=>{
-  const on=gain.gain.value<.1;
-  gain.gain.value=on?1:0;
-  $('#sound').textContent=on?'静音':'开启声音';
-};
 async function loadTrack(file){
   if(!file||!webgl)return;
   removeTrack();
@@ -179,21 +176,72 @@ async function loadTrack(file){
     }
   }catch{if(!audio.src||audio.error)failed()}
 }
-document.ondragover=e=>e.preventDefault();
-document.ondrop=e=>{e.preventDefault();loadTrack(e.dataTransfer.files[0])};
-let sleep;
-function wake(){player.classList.add('awake');clearTimeout(sleep);sleep=setTimeout(()=>player.classList.remove('awake'),2200)}
-player.onpointermove=player.onpointerdown=wake;
-$('#expand').onclick=async()=>{
-  if(document.fullscreenElement)return document.exitFullscreen();
-  if(player.classList.contains('full'))return player.classList.remove('full');
-  try{await player.requestFullscreen()}catch{player.classList.add('full')}
-  wake();
-};
-document.onkeydown=e=>{
-  if(e.key==='Escape')player.classList.remove('full');
-  if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('#play').click()}
-};
-document.onvisibilitychange=()=>{previous=0};
-try{render=initRenderer();webgl=true;update()}catch(e){fallback(e);update()}
-requestAnimationFrame(tick);
+function bindControls(){
+  $('#play').onclick=()=>playing?pause():play();
+  $('#start').onclick=()=>seek(0);
+  $('#seek').oninput=e=>seek(e.target.value/1000*total);
+  $('form').oninput=update;
+  $('#reset').onclick=()=>{$('form').reset();update()};
+  $('#open').onclick=()=>$('#track').click();
+  $('#track').onchange=e=>{loadTrack(e.target.files[0]);e.target.value=''};
+  $('#remove').onclick=removeTrack;
+  $('#sound').onclick=()=>{
+    const on=gain.gain.value<.1;
+    gain.gain.value=on?1:0;
+    $('#sound').textContent=on?'静音':'开启声音';
+  };
+  document.ondragover=e=>e.preventDefault();
+  document.ondrop=e=>{e.preventDefault();loadTrack(e.dataTransfer.files[0])};
+  let sleep;
+  function wake(){player.classList.add('awake');clearTimeout(sleep);sleep=setTimeout(()=>player.classList.remove('awake'),2200)}
+  player.onpointermove=player.onpointerdown=wake;
+  $('#expand').onclick=async()=>{
+    if(document.fullscreenElement)return document.exitFullscreen();
+    if(player.classList.contains('full'))return player.classList.remove('full');
+    try{await player.requestFullscreen()}catch{player.classList.add('full')}
+    wake();
+  };
+  document.onkeydown=e=>{
+    if(e.key==='Escape')player.classList.remove('full');
+    if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('#play').click()}
+  };
+  document.onvisibilitychange=()=>{previous=0};
+}
+
+let frame,ready=false;
+function notifyReady(){
+  if(ready)return;
+  ready=true;
+  if(parent!==window&&location.origin!=='null')parent.postMessage('stringlight:ready',location.origin);
+}
+function syncPreview(){
+  cancelAnimationFrame(frame);
+  previous=0;
+  if(!playing||document.hidden){video.pause();return}
+  if(webgl)frame=requestAnimationFrame(tick);
+  else video.play().catch(()=>{ /* The poster remains visible under autoplay restrictions. */ });
+}
+function initPreview(){
+  addEventListener('message',event=>{
+    if(event.source!==parent||event.origin!==location.origin)return;
+    if(event.data!=='preview:play'&&event.data!=='preview:pause')return;
+    playing=event.data==='preview:play';
+    syncPreview();
+  });
+  document.addEventListener('visibilitychange',syncPreview);
+  canvas.addEventListener('webglcontextlost',()=>{
+    if(webgl)fallback(Error('WebGL context lost'));
+  });
+  try{
+    render=initRenderer();
+    webgl=true;
+    draw();
+    if(webgl){notifyReady();syncPreview()}
+  }catch(error){fallback(error)}
+}
+if(preview)initPreview();
+else{
+  bindControls();
+  try{render=initRenderer();webgl=true;update()}catch(e){fallback(e);update()}
+  frame=requestAnimationFrame(tick);
+}

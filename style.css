@@ -915,7 +915,7 @@ article .actions {
 .shelf.dragging {scroll-snap-type:none}
 .shelf.dragging, .shelf.dragging * {cursor:grabbing}
 .shelf:focus-visible {outline:1px solid var(--accent);outline-offset:5px}
-.card {scroll-snap-align:start;display:flex;flex-direction:column}
+.card {scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
 .card:hover {box-shadow:none;transform:translateY(-2px)}
 .card:focus-within {border-color:var(--accent)}
 .stage {position:relative;aspect-ratio:16/9;background:#081123;isolation:isolate}

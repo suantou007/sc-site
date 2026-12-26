@@ -3,7 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pastoral Dreams · 田园梦 | 苏畅</title>
 <link rel="stylesheet" href="./farm.css">
-<script defer src="./farm.js"></script></head>
+<script defer src="./farm.js"></script><style>
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes scOpen {from {clip-path:circle(0 at 50% 50%)} to {clip-path:circle(72% at 50% 50%)}}
+  html.from-gallery{background:#071425}
+  .from-gallery body{animation:scOpen .46s cubic-bezier(.17,.75,.34,1)}
+}
+</style>
+<script>if(new URLSearchParams(location.search).get('from')==='foyer')document.documentElement.classList.add('from-gallery')</script>
+</head>
 <body><nav><a href="../index.html#farm">← 返回小站</a><span>离线演示 · 刷新重新开始</span></nav><div id="root"></div><script>
 if (new URLSearchParams(location.search).get('from')==='foyer') {
   const back=document.querySelector('nav a');

@@ -7,6 +7,14 @@
 <meta name="description" content="蒜头，见字好。年底了，师傅来串个门。还想给你窗台上添样东西。">
 <link rel="icon" href="../logo.svg">
 <link rel="stylesheet" href="letter.css">
+<style>
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes scOpen {from {clip-path:circle(0 at 50% 50%)} to {clip-path:circle(72% at 50% 50%)}}
+  html.from-gallery{background:#071425}
+  .from-gallery body{animation:scOpen .46s cubic-bezier(.17,.75,.34,1)}
+}
+</style>
+<script>if(new URLSearchParams(location.search).get('from')==='foyer')document.documentElement.classList.add('from-gallery')</script>
 </head>
 <body>
 <header><div><a href="../index.html#self">← 蒜头的小站</a><a href="./2026.pdf" target="_blank" rel="noopener">原版信纸 PDF ↗</a></div></header>

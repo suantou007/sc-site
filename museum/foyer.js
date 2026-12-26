@@ -1,23 +1,25 @@
-/* Each screen is a real link and a native video, including in browsers without WebGL. */
+/* Native links stay usable while the ring moves and when WebGL is unavailable. */
 (() => {
   'use strict';
-  const $=id=>document.getElementById(id);
-  const stage=$('foyer'),title=$('show-name'),toggle=$('show-spin'),tag=$('object-tag');
-  if(!stage)return;
-  const films=Array.from(stage.querySelectorAll('.screen'));
-  const count=films.length;
-  if(!count){stage.closest('section').hidden=true;return}
+  const $ = id => document.getElementById(id);
+  const stage=$('foyer'), title=$('show-name'), toggle=$('show-spin'), tag=$('object-tag');
+  if (!stage) return;
+  const foyer=stage.closest('section');
+  const films=Array.from(stage.querySelectorAll('.screen')), count=films.length;
+  if (!count) { foyer.hidden=true; return; }
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const wrap=n=>(n%count+count)%count, clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
+  const wrap=n=>(n%count+count)%count, clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
   const requested=new URLSearchParams(location.search).get('work');
-  const start=films.findIndex(node=>node.dataset.id===requested);
-  let position=Math.max(0,start),target=position,speed=0,front=-1;
-  let gesture=null,frame=0,previous=0,swallowed=false,lastWheel=0,wheel=0;
-  let width=0,height=0,distance=0,span=0,film=0,narrow=false,format=0;
-  let auto=!motion.matches&&start<0,playing=!motion.matches;
-  let inView=false,asleep=false,timer=0,hovered=false;
-  const blocked=()=>document.hidden||asleep||!!document.querySelector('dialog[open]');
-  const videoAt=i=>films[i]?.querySelector('video');
+  const start=films.findIndex(el=>el.dataset.id===requested);
+  const secondsPerWork=11;
+  let position=Math.max(0,start), destination=null, front=-1, velocity=0;
+  let gesture=null, frame=0, lastTime=0, swallow=false, resumeAt=0;
+  let inView=false, asleep=false, playing=!motion.matches, hovered=false, keyed=false;
+  let width=0, height=0, distance=0, film=0, portrait=0, backY=0, frontY=0;
+  const visible=()=>inView&&!document.hidden&&!asleep&&!$('panel').open&&!document.documentElement.hasAttribute('data-flying');
+  const drifting=()=>playing&&!motion.matches&&!hovered&&!keyed&&count>1;
+  const videos=films.map(el=>el.querySelector('video'));
+  const scenes=window.foyerScenes?.(films);
   const dots=films.map((screen,i)=>{
     const b=document.createElement('button');
     b.setAttribute('aria-label',screen.dataset.caption);
@@ -26,69 +28,41 @@
     $('show-dots').appendChild(b);
     screen.addEventListener('dragstart',e=>e.preventDefault());
     screen.addEventListener('click',e=>{
-      if(swallowed){e.preventDefault();swallowed=false;return}
-      if(i!==front||Math.abs(position-target)>.14){
+      if(i!==front||destination!==null&&Math.abs(position-destination)>.14){
         e.preventDefault();select(i);
       }
     });
-    screen.addEventListener('pointerenter',e=>{
-      if(e.pointerType==='mouse'){hovered=true;schedule()}
+    videos[i]?.addEventListener('playing',()=>{
+      if(i!==front||!playing||!visible()||screen.classList.contains('live'))videos[i].pause();
     });
-    screen.addEventListener('pointermove',e=>{
-      if(e.pointerType!=='mouse'||gesture||Math.abs(position-target)>.02)return;
-      const rect=stage.getBoundingClientRect();
-      tag.textContent=i===front?screen.dataset.action+' ↗':screen.dataset.caption;
-      tag.style.left=clamp(e.clientX-rect.left,98,width-98)+'px';
-      tag.style.top=Math.max(48,e.clientY-rect.top-14)+'px';
-      tag.hidden=false;
-    });
-    screen.addEventListener('pointerleave',()=>{
-      hovered=false;tag.hidden=true;schedule();
-    });
-    const video=videoAt(i);
-    if(video){
-      video.addEventListener('playing',()=>{
-        if(i!==front||!playing||!inView||blocked())video.pause();
-      });
-      video.addEventListener('error',()=>{
-        if(i===front)schedule();
-      });
-    }
     return b;
   });
-  function schedule(){
-    clearTimeout(timer);
-    if(!auto||!inView||blocked()||hovered||gesture||!playing||count<2||Math.abs(position-target)>.01)return;
-    const duration=videoAt(front)?.duration;
-    const seconds=Number.isFinite(duration)?clamp(duration,7,14):10.5;
-    timer=setTimeout(()=>go(target+1,true),seconds*1000);
-  }
-  function sync(){
-    const visible=inView&&!blocked()&&Math.abs(position-target)<.55;
-    films.forEach((_,i)=>{
-      const video=videoAt(i);
+
+  function syncMedia(){
+    const show=visible()&&playing&&(destination===null||Math.abs(position-destination)<.55);
+    scenes?.show(show ? front : -1);
+    videos.forEach((video,i)=>{
       if(!video)return;
-      if(i!==front||!playing||!visible){
+      if(!show||i!==front||films[i].classList.contains('live')){
         video.pause();return;
       }
       video.muted=true;
       if(!video.hasAttribute('src'))video.src=video.dataset.src;
       if(video.paused)video.play().catch(()=>{});
     });
-    toggle.title=playing?'暂停预览与轮播':'播放预览与轮播';
+    toggle.title=playing?'暂停预览与旋转':'播放预览与旋转';
     toggle.setAttribute('aria-label',toggle.title);
     toggle.setAttribute('aria-pressed',String(playing));
-    schedule();
   }
   function caption(i){
     if(i===front)return;
     front=i;
-    const current=films[i];
-    stage.dataset.work=current.dataset.id;
-    title.querySelector('span').textContent=current.dataset.caption;
-    title.title=current.dataset.caption;
-    title.setAttribute('href',current.getAttribute('href'));
-    title.target=current.target||'_self';
+    const screen=films[i];
+    stage.dataset.work=screen.dataset.id;
+    title.querySelector('span').textContent=screen.dataset.caption;
+    title.title=screen.dataset.caption;
+    title.setAttribute('href',screen.getAttribute('href'));
+    title.target=screen.target||'_self';
     title.rel='noopener noreferrer';
     $('show-index').textContent=String(i+1).padStart(2,'0');
     dots.forEach((el,j)=>{
@@ -96,71 +70,101 @@
       films[j].classList.toggle('front',j===i);
       films[j].setAttribute('aria-label',(j===i?'打开':'转到')+films[j].dataset.caption);
     });
-    sync();
+    syncMedia();
   }
+
   function size(){
     width=stage.clientWidth;height=stage.clientHeight;
     if(!width||!height)return;
-    narrow=width<=700 && height>width*.64;
-    format=narrow ? clamp((width-425)/225,0,1) : 1;
-    film=Math.min(width*(.648-.193*format),height*(narrow?.79:.835));
-    distance=Math.max(width,film*1.7);
-    span=width*(narrow?.44:.435);
+    portrait=clamp((height/width-.68)/1.1,0,1);
+    film=Math.min(width*(.54+.335*portrait),height*.96);
+    distance=Math.max(width*1.05,film*1.7);
+    frontY=.575+.08*portrait;
+    backY=.173+.016*portrait;
     stage.style.setProperty('--film-width',film+'px');
     stage.style.setProperty('--distance',distance+'px');
+    stage.style.setProperty('--back',backY*100+'%');
+    stage.style.setProperty('--height',(frontY-backY)*100+'%');
     draw();
   }
   function draw(){
-    if (!film)return;
+    if(!film)return;
     caption(wrap(Math.round(position)));
-    // Space the screens out near the viewer while keeping a closed orbit at the back.
-    const frontY=narrow?.601:.579,backY=narrow?.24:.172;
-    const farWidth=Math.min(width*(narrow?.137:.132),film*.36);
+    const farWidth=Math.min(width*(.143+.03*portrait),film*.369);
     for(let i=0;i<count;i++){
       const screen=films[i],phase=(i-position)*2*Math.PI/count;
-      const angle=phase+(narrow?.315:.335)*Math.sin(phase);
+      const angle=phase+.32*Math.sin(phase);
       const s=Math.sin(angle),z=Math.cos(angle),near=(z+1)*.5;
       const lens=1+.65*(1-near);
-      const x=span*s*lens*(1+(.58-.516*format)*near**5), depth=distance*(1-lens);
-      const y=height*(backY+(frontY-backY)*near-.5)*lens;
-      const size=farWidth+(film-farWidth)*Math.exp((z-1)*(narrow?4.1:3.35));
-      const turn=s*(narrow?50:42)*(.74+.26*z);
+      // Keep two passing screens edge to edge instead of flipping their stacking order mid-frame.
+      const wideRadius=.446+.36*near**19;
+      const tallRadius=.39+.16*(1-near)**5+.555*near**12;
+      const mid=4*portrait*(1-portrait);
+      const radius=wideRadius+(tallRadius-wideRadius)*portrait+(.122+.084*Math.exp(-((near-.88)**2)/.0036))*mid*near**5;
+      const x=width*radius*s*lens, depth=distance*(1-lens);
+      const tallRise=.54*near+.16*Math.sqrt(near)+.30*near**14;
+      const rise=near+(tallRise-near)*portrait-.09*mid*Math.sin(near*Math.PI)*near;
+      const y=height*(backY+(frontY-backY)*rise-.5)*lens;
+      const wideScale=Math.exp((z-1)*4.8);
+      const tallScale=.32*Math.exp((z-1)*1.64)+.68*Math.exp((z-1)*17.9);
+      const size=farWidth+(film-farWidth)*(wideScale+(tallScale-wideScale)*portrait);
+      const turn=s*(42+6*portrait)*(.74+.26*z);
       screen.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,${depth}px) rotateY(${turn}deg) scale(${size/film*lens})`;
-      screen.style.zIndex=String(1+Math.round(100*near));
-      screen.style.setProperty('--shade',String(.48*(1-near**3)));
+      const order=String(1+Math.round(100*near));
+      if(screen.style.zIndex!==order)screen.style.zIndex=order;
+      const shade=(.46*(1-near**3)).toFixed(2);
+      if(screen.dataset.shade!==shade){
+        screen.dataset.shade=shade;
+        screen.style.setProperty('--shade',shade);
+      }
     }
     stage.classList.add('drawn');
   }
+  function request(){
+    if(!frame&&visible()&&!gesture&&(destination!==null||drifting()))frame=requestAnimationFrame(animate);
+  }
   function animate(t){
     frame=0;
-    const dt=previous?Math.min(.09,(t-previous)*.001):1/60;
-    previous=t;
-    if(!gesture){
-      const damping=9.7,offset=position-target,v=speed+damping*offset,decay=Math.exp(-damping*dt);
-      position=target+(offset+v*dt)*decay;
-      speed=(speed-damping*v*dt)*decay;
-      if(motion.matches||Math.abs(position-target)<.0002&&Math.abs(speed)<.004){position=target;speed=0}
+    if(!visible()||gesture){lastTime=0;return}
+    const dt=lastTime?clamp((t-lastTime)*.001,0,.065):1/60;
+    lastTime=t;
+    if(destination!==null){
+      const damping=11,offset=position-destination,v=velocity+damping*offset,decay=Math.exp(-damping*dt);
+      position=destination+(offset+v*dt)*decay;
+      velocity=(velocity-damping*v*dt)*decay;
+      const done=motion.matches||Math.abs(position-destination)<.0005&&Math.abs(velocity)<.006;
+      if(done){
+        position=destination;destination=null;velocity=0;
+        resumeAt=t+900;
+      }
+      draw();
+      if(done)syncMedia();
+    }else if(drifting()&&t>resumeAt){
+      position+=dt/secondsPerWork;
+      draw();
     }
-    draw();
-    if(!gesture&&position!==target)request();
-    else{previous=0;if(!gesture)sync()}
+    request();
+    if(!frame)lastTime=0;
   }
-  function request(){if(!frame)frame=requestAnimationFrame(animate)}
-  function go(n,automatic=false){
-    auto=automatic;clearTimeout(timer);tag.hidden=true;
-    target=n;
-    if(motion.matches){position=target;speed=0;draw()}
+  function go(n){
+    tag.hidden=true;velocity=0;
+    destination=n;
+    if(motion.matches){
+      position=n;destination=null;
+      draw();syncMedia();return;
+    }
     request();
   }
   function select(i){
-    const nearest=Math.round(position),delta=wrap(i-nearest);
-    go(nearest+(delta>count/2?delta-count:delta));
+    const base=Math.round(position),delta=wrap(i-base);
+    go(base+(delta>count/2?delta-count:delta));
   }
-  function step(dir){go(target+dir)}
-  function play(){
-    playing=!playing;auto=playing;
-    sync();
+  function step(dir){go((destination??Math.round(position))+dir)}
+  function refresh(){
+    lastTime=0;
+    syncMedia();request();
   }
+  function play(){playing=!playing;refresh()}
   $('show-prev').onclick=()=>step(-1);
   $('show-next').onclick=()=>step(1);
   toggle.onclick=play;
@@ -170,59 +174,92 @@
     if(e.key==='Home'||e.key==='End'){e.preventDefault();select(e.key==='Home'?0:count-1);return}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
   };
+  // Capture actual mouse movement. A card passing under an idle cursor must not lock the carousel.
+  function hover(value){
+    if(hovered===value)return;
+    hovered=value;
+    if(!value){tag.hidden=true;lastTime=0;request()}
+  }
+  foyer.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'||gesture)return;
+    const screen=e.target.closest('.screen');
+    hover(!!screen||!!e.target.closest('.rotor, .how'));
+    if(!screen||destination!==null){tag.hidden=true;return}
+    const rect=stage.getBoundingClientRect();
+    tag.textContent=screen===films[front]?screen.dataset.action+' ↗':screen.dataset.caption;
+    tag.style.left=clamp(e.clientX-rect.left,98,width-98)+'px';
+    tag.style.top=Math.max(48,e.clientY-rect.top-14)+'px';
+    tag.hidden=false;
+    if(screen===films[front])scenes?.point(e);
+  });
+  foyer.addEventListener('pointerleave',()=>hover(false));
+  foyer.addEventListener('focusin',e=>{keyed=e.target.matches(':focus-visible')&&e.target!==toggle});
+  foyer.addEventListener('focusout',()=>{keyed=false;request()});
+
+  stage.addEventListener('click',e=>{
+    if(swallow){e.preventDefault();e.stopPropagation();swallow=false}
+  },true);
   stage.addEventListener('pointerdown',e=>{
     if(e.button!==0||gesture||!e.isPrimary)return;
-    swallowed=false;
-    gesture={x:e.clientX,y:e.clientY,from:position,id:e.pointerId,last:e.clientX,at:e.timeStamp,drag:false};
-    tag.hidden=true;speed=0;clearTimeout(timer);
+    swallow=false;keyed=false;
+    if(e.pointerType!=='mouse')hover(false);
+    gesture={x:e.clientX,y:e.clientY,from:position,base:Math.round(position),id:e.pointerId,drag:false,dx:0};
+    tag.hidden=true;velocity=0;lastTime=0;
   });
   stage.addEventListener('pointermove',e=>{
     const g=gesture;
     if(!g||g.id!==e.pointerId)return;
-    const dx=e.clientX-g.x;
+    const dx=g.x-e.clientX;
     if(!g.drag){
-      if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(e.clientY-g.y))return;
-      g.drag=true;auto=false;swallowed=true;
+      if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-g.y))return;
+      g.drag=true;swallow=true;destination=null;
       stage.classList.add('dragging');stage.setPointerCapture(e.pointerId);
     }
-    const stride=clamp(width*.233,132,352);
-    position=g.from-dx/stride;
-    const v=(g.last-e.clientX)*1000/stride/Math.max(10,e.timeStamp-g.at);
-    speed=.4*speed+.6*clamp(v,-5.4,5.4);
-    g.at=e.timeStamp;g.last=e.clientX;
-    request();
+    // One drag is one selection. A long swipe stops at the adjacent work even before lift-off.
+    g.dx=dx;
+    const travel=clamp(Math.abs(dx)/clamp(width*.32,132,420),0,1);
+    position=g.from+(g.base+Math.sign(dx)-g.from)*travel;
+    draw();
   });
   function end(e){
-    // The anchor loses implicit touch capture when a drag moves to the ring.
-    if (e.type==='lostpointercapture' && e.target!==stage) return;
+    if(e.type==='lostpointercapture'&&e.target!==stage)return;
     const g=gesture;
     if(!g||g.id!==e.pointerId)return;
     gesture=null;stage.classList.remove('dragging');
     if(g.drag){
-      if(e.timeStamp-g.at>92||e.type!=='pointerup')speed=0;
-      let n=Math.round(position+speed*(e.pointerType==='touch'?.055:.086));
-      if(Math.abs(position-g.from)>.17&&n===Math.round(g.from))n+=Math.sign(position-g.from);
-      go(n);
-    }else if(position!==target)request();
-    else schedule();
+      const change=e.type==='pointerup'&&Math.abs(g.dx)>clamp(width*.055,22,44);
+      go(g.base+(change?Math.sign(g.dx):0));
+    }else request();
+    if(e.pointerType==='mouse')hover(!!document.elementFromPoint(e.clientX,e.clientY)?.closest('.screen'));
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end);
+  let lastWheel=-Infinity, wheel=0, committed=false;
   stage.addEventListener('wheel',e=>{
-    if(e.ctrlKey||Math.abs(e.deltaX)<1.25*Math.abs(e.deltaY)||!e.deltaX)return;
+    if(e.ctrlKey||!e.deltaX||Math.abs(e.deltaX)<1.25*Math.abs(e.deltaY))return;
     e.preventDefault();
-    if(e.timeStamp-lastWheel<410)return;
-    wheel+=e.deltaX;
-    if(Math.abs(wheel)>32){step(Math.sign(wheel));lastWheel=e.timeStamp;wheel=0}
+    if(gesture)return;
+    // Wait for a quiet gap, including the inertial tail, before accepting the next trackpad swipe.
+    if(e.timeStamp-lastWheel>210){wheel=0;committed=false}
+    lastWheel=e.timeStamp;
+    if(committed)return;
+    wheel+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?width:1);
+    if(Math.abs(wheel)>=32){committed=true;step(Math.sign(wheel))}
   },{passive:false});
+  const mast=$('mast');
+  const fitHeader=()=>foyer.style.setProperty('--mast-height',mast.offsetHeight+'px');
+  fitHeader();
+  new ResizeObserver(fitHeader).observe(mast);
   new ResizeObserver(size).observe(stage);
   new IntersectionObserver(([e])=>{
     inView=e.isIntersecting&&e.intersectionRatio>=.46;
-    sync();
+    if(!inView)hover(false);
+    refresh();
   },{threshold:[0,.46]}).observe(stage);
-  new MutationObserver(sync).observe($('panel'),{attributes:true,attributeFilter:['open']});
-  document.addEventListener('visibilitychange',sync);
-  window.addEventListener('pagehide',()=>{asleep=true;sync()});
-  window.addEventListener('pageshow',()=>{asleep=false;sync()});
-  motion.addEventListener('change',()=>{auto=playing=!motion.matches;sync()});
+  new MutationObserver(refresh).observe($('panel'),{attributes:true,attributeFilter:['open']});
+  document.addEventListener('flightchange',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pagehide',()=>{asleep=true;refresh()});
+  window.addEventListener('pageshow',()=>{asleep=false;refresh()});
+  motion.addEventListener('change',()=>{playing=!motion.matches;refresh()});
   size();
 })();

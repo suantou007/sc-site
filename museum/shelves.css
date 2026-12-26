@@ -1,0 +1,96 @@
+/* Decorative, non-interactive. Use only the free space between title and controls. */
+:is(#s-games,#s-fun,#s-tools,#s-docs) .sh-art {
+  --sh-gold:#f5c078;
+  flex:1 1 0;
+  min-width:0;
+  margin-right:-10px;
+  padding-right:10px;
+  color:var(--accent);
+  line-height:0;
+  pointer-events:none;
+  user-select:none;
+}
+.light :is(#s-games,#s-fun,#s-tools,#s-docs) .sh-art {--sh-gold:#b16b12}
+:is(#s-games,#s-fun,#s-tools,#s-docs) .sh-art svg {
+  display:block;
+  fill:currentColor;
+  width:auto;
+  max-width:100%;
+  height:1.48em;
+  font-size:clamp(20px,1.65vw,27px);
+}
+:is(#s-games,#s-fun,#s-tools,#s-docs) .sh-gold {fill:var(--sh-gold)}
+#s-games .sh-art svg {overflow:visible}
+#s-games .sh-run {transform:translate(88px,7px)}
+#s-games .sh-puff {opacity:0}
+#s-fun .sh-bar,#s-fun .sh-note,#s-docs .sh-star,#s-tools .sh-bracket,#s-tools .sh-slash {
+  transform-box:fill-box;
+  transform-origin:center;
+}
+#s-docs .heading h2 {position:relative}
+#s-docs .sh-line {
+  position:absolute;
+  top:98%;
+  width:100%;
+  left:0;
+  height:7px;
+  stroke:var(--accent);
+  stroke-width:1.6;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+#s-docs .sh-page {transform-origin:22px 18px}
+@media (max-width:420px) {
+  #s-fun .sh-art svg {width:78px;height:22px}
+  #s-tools .sh-art svg {width:68px;height:24px}
+}
+@media (max-width:372px) {
+  #s-fun .sh-art svg,#s-tools .sh-art svg {height:17px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #s-games .sh-active .sh-run {animation:sh-jump 2.55s .08s linear both}
+  #s-games .sh-active .sh-feet {animation:sh-stride .17s steps(2) 14}
+  #s-games .sh-active .sh-token {animation:sh-collect 2.55s .08s ease both}
+  #s-games .sh-active .sh-puff {animation:sh-spark .41s 1.61s ease-out both;transform-origin:75px 11px}
+  #s-fun .sh-active .sh-bar {animation:sh-pulse .88s var(--sh-delay) ease-in-out 3 both}
+  #s-fun .sh-active .sh-note {animation:sh-beat .88s ease-out 3 both}
+  #s-tools .sh-active .sh-build {stroke-dasharray:1;animation:sh-type .88s .24s steps(12) both}
+  #s-tools .sh-active .sh-bracket {animation:sh-pair .45s 1.13s both}
+  #s-tools .sh-active .sh-slash {animation:sh-cursor 1.9s .18s both}
+  #s-docs .sh-active .sh-line path {stroke-dasharray:1;animation:sh-type .85s .15s ease-out both}
+  #s-docs .sh-active .sh-page {animation:sh-turn .82s .56s ease-in-out 2 both}
+  #s-docs .sh-active .sh-star {animation:sh-beat .85s 1s ease-out 2}
+}
+@keyframes sh-jump {
+  0% {transform:translate(0,7px)}
+  16% {transform:translate(12px,7px)}
+  26% {transform:translate(23px,-4px)}
+  32% {transform:translate(29px,-5px)}
+  42% {transform:translate(37px,2px)}
+  50% {transform:translate(43px,2px)}
+  58% {transform:translate(53px,-6px)}
+  64% {transform:translate(61px,-7px)}
+  70% {transform:translate(68px,-4px)}
+  78% {transform:translate(73px,7px)}
+  88% {transform:translate(82px,4px)}
+  100% {transform:translate(88px,7px)}
+}
+@keyframes sh-stride {50%{transform:translateX(2px)}}
+@keyframes sh-collect {0%,59%,100%{opacity:1}61%,91%{opacity:0}}
+@keyframes sh-spark {0%{opacity:0;transform:scale(.42)}30%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+@keyframes sh-pulse {0%,100%{transform:scaleY(1)}28%{transform:scaleY(.28)}62%{transform:scaleY(1.3)}79%{transform:scaleY(.66)}}
+@keyframes sh-beat {30%{transform:scale(1.24)}}
+@keyframes sh-type {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sh-pair {0%{opacity:.37;transform:scale(.86)}65%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes sh-cursor {
+  0%,14%{transform:translate(-55px,0) skewX(19deg);opacity:1}
+  28%{transform:translate(-31px,0) skewX(19deg)}
+  47%{transform:translate(-17px,0) skewX(19deg)}
+  58%{opacity:0}
+  70%{transform:translate(0,0) skewX(19deg);opacity:1}
+  86%{transform:skewX(-9deg)}
+  100%{transform:none}
+}
+@keyframes sh-turn {0%{transform:scaleX(1);opacity:0}20%,80%{opacity:1}100%{transform:scaleX(-1);opacity:0}}

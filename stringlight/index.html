@@ -3,8 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>弦光工作室 · 苏畅</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css">
-<script defer src="shaders.js"></script><script defer src="studio.js"></script>
+<script>if(new URLSearchParams(location.search).get('preview')==='1')document.documentElement.classList.add('preview')</script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css?v=orbit3">
+<script defer src="shaders.js"></script><script defer src="studio.js?v=orbit3"></script>
+<style>
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes scOpen {from {clip-path:circle(0 at 50% 50%)} to {clip-path:circle(72% at 50% 50%)}}
+  html.from-gallery{background:#071425}
+  .from-gallery body{animation:scOpen .46s cubic-bezier(.17,.75,.34,1)}
+}
+</style>
+<script>if(new URLSearchParams(location.search).get('from')==='foyer')document.documentElement.classList.add('from-gallery')</script>
 </head>
 <body>
 <header>

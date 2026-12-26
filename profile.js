@@ -2,6 +2,8 @@ window.profile = {
   name: '苏畅',
   alias: '蒜头',
   role: 'AI 产品经理',
+  phone: '18206018361',
+  email: 'suchang007@qq.com',
   github: 'https://github.com/suantou007',
   school: '西安交通大学 · 软件工程本科',
   education: '2022.09 – 2026.06',

@@ -39,3 +39,7 @@ p{margin-top:14px;padding-top:13px;border-top:1px solid var(--edge)}
 :is(:fullscreen,.full) .transport:hover,:is(:fullscreen,.full) .transport:focus-within,#player.awake .transport{opacity:1}
 @media(max-width:860px){main{grid-template-columns:100%}small{display:none}body{padding:0 4vw 1rem}header{padding:18px 0;flex-wrap:wrap}a{order:-1;width:100%}#open{margin-left:auto}h1{font-size:20px}.panel{padding:12px}.heading{gap:8px}.heading h2{font-size:15px}#start{display:none}time{font-size:12px}#sound{padding:5px}#play,#expand{width:32px;height:32px}.progress{height:35px}form{gap:13px}}
 [hidden]{display:none!important}
+.preview,.preview body{overflow:hidden;background:#070b14;padding:0;margin:0;max-width:none}
+.preview :is(header,aside,.heading,.transport){display:none}
+.preview :is(main,#player,.screen){display:block;border:none;border-radius:0;padding:0}
+.preview :is(#scene,video){position:fixed;inset:0;width:100%;height:100%;object-fit:cover}

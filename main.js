@@ -70,8 +70,32 @@
   if (get('theme') === 'light') body.classList.add('light');
 
   const brand = '<a href="#home" class="brand"><img width="42" height="42" alt="" src="./logo.svg">蒜头的小站</a>';
+  function contacts() {
+    const phone=e(user.phone),email=e(user.email);
+    const handset='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"><path d="M5 3h3l2 5-2.1 2.2a14 14 0 0 0 5.9 5.9L16 14l5 2v3c0 1.2-1 2.1-2.2 2A18 18 0 0 1 3 5.2C2.9 4 3.8 3 5 3Z"/></svg>';
+    const part=(href,icon,text,kind,value)=>
+      `<span><a href="${href}" title="${kind}">${icon}${text}</a><button data-copy="${value}" title="复制${kind}" aria-label="复制${kind}">${I('Copy',14)}</button></span>`;
+    return `<div class="contact" role="group" aria-label="联系方式">
+      ${part('mailto:'+email,I('Mail',16),email,'邮箱',email)}
+      ${part('tel:+86'+phone,handset,phone.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3'),'电话',phone)}
+    </div>`;
+  }
+  async function copyContact(button){
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      button.innerHTML=I('Check',15);
+      notice(button.title.slice(2)+'已复制');
+      setTimeout(()=>button.innerHTML=I('Copy',14),1800);
+    } catch {
+      const range=document.createRange();
+      range.selectNodeContents(button.previousElementSibling);
+      const selection=getSelection();
+      selection.removeAllRanges();selection.addRange(range);
+      notice('已选中联系方式，可按复制快捷键或长按复制');
+    }
+  }
   function masthead() {
-    $('#mast').innerHTML = `<div class="wrap">${brand}<div class="head-links">
+    $('#mast').innerHTML = `<div class="wrap">${brand}${contacts()}<div class="head-links">
       <button class="search" data-search aria-label="站内搜索">${I('Search',17)}<span>搜索作品和文档</span><kbd>⌘ K</kbd></button>
       <a class="square" aria-label="苏畅的 GitHub" title="GitHub" href="${safe(user.github)}" ${out}>${I('Github',21)}</a>
       <button class="square" data-audio aria-label="开启海浪声" aria-pressed="false" title="开启海浪声">${I('VolumeX', 17)}</button>
@@ -117,7 +141,7 @@
         ${items.map(screen).join('')}
       </div>
       <div class="signature wrap"><h1>苏畅</h1>
-        <div class="actions">${btn('#about', '关于我', 'ArrowUpRight','ivory')}${btn('./resume.html', '个人简历', 'ArrowUpRight', 'ghost')}</div>
+        <div class="actions">${btn('#about', '关于我', 'ArrowUpRight','ivory')}${btn('./resume.html', '详细简历', 'ArrowUpRight', 'resume-link')}</div>
       </div>
       <div class="deck wrap">
         <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">${String(items.length).padStart(2,'0')}</span></div>
@@ -127,8 +151,9 @@
           <div id="show-dots" role="group" aria-label="选择作品"></div></div>
           <button id="show-next" aria-label="下一件作品">${I('ChevronRight',21)}</button>
         </div>
-        <div class="how"><span>横滑旋转 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
+        <div class="how"><span>悬停暂停 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
       </div>
+      <a class="explore" href="#games" aria-label="向下探索游戏与互动">${I('ChevronDown',19)}</a>
       <span id="object-tag" aria-hidden="true" hidden></span>
     </section>`;
   }
@@ -264,7 +289,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
         if(!drag||drag.id!==ev.pointerId)return;
         if(drag.moved) {
           const dx=ev.clientX-drag.x;
-          const shift=Math.abs(dx)>32?Math.sign(dx)*Math.max(1,Math.round(Math.abs(dx)/stride())):0;
+          const shift=Math.abs(dx)>32?Math.sign(dx):0;
           rail.classList.remove('dragging');
           rail.scrollTo({left:drag.left-shift*stride(),behavior:'instant'});
         }
@@ -384,7 +409,7 @@ ${related ? '<div class="related">延伸阅读与体验</div>' + row(related) : 
     const a = byId('aboutme');
     return (
       topbar() +
-      `<article class="bio"><img class="big-logo" src="logo.svg" alt=""><div class="sub">ABOUT ME</div><h2>你好，我是苏畅。</h2><div class="prose">
+      `<article class="bio"><img class="big-logo" src="logo.svg" alt=""><div class="sub">ABOUT ME</div><h2>你好，我是苏畅。</h2>${contacts()}<div class="prose">
 <p>${e(user.intro)}</p><p>我在网上也叫蒜头。架子鼓、钢琴、手鼓、吉他、口琴，都学了大约 0.1 级。小时候想当设计师，后来把喜欢的东西一件件摆进了自己的网页房间。</p>
 <p>还有一个写了很久的飞书文档，名字叫「sc 叨叨叨」。从读书笔记到试用 AI 的感受，想起来就往里添一笔。</p></div>
 <div class="actions">${a ? btn(a.url, 'About Me · 飞书原文') : ''}${btn('./resume.html', '个人简历', 'ArrowRight', 'outline')}</div>
@@ -549,13 +574,13 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     if(modal) hide();
     base=id;
     const dest=$('#s-'+(id==='all'?'games':id));
-    if(dest)dest.scrollIntoView({block:'start'});
+    if(dest)dest.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     else window.scrollTo(0,0);
   }
 
   function action(ev) {
     const hit = ev.target.closest('button,a');
-    if (!hit) return;
+    if (!hit || ev.defaultPrevented) return;
     const d = hit.dataset;
     if (hit.tagName === 'A') {
       const h = hit.getAttribute('href') || '';
@@ -567,7 +592,8 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
         }
         route();
       } else if (modal === 'search') hide();
-    } else if ('close' in d) dismiss();
+    } else if ('copy' in d) copyContact(hit);
+    else if ('close' in d) dismiss();
     else if ('search' in d) search();
     else if ('audio' in d) toggleAudio();
     else if ('theme' in d) {

@@ -1,2 +1,3 @@
-# The bundled viewer contains whitespace-sensitive shader and regular-expression literals.
+# The bundled renderers contain whitespace-sensitive shader and regular-expression literals.
 earth/assets/model-viewer-*.js linguist-generated=true -whitespace
+museum/zhulong/clock.js linguist-generated=true -whitespace

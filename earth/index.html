@@ -20,7 +20,15 @@
       @font-face{font-family:"Museum Display";src:url(./fonts/EarthGalleryDisplay.woff2) format("woff2");font-weight:400;font-display:swap}
       @font-face{font-family:LXGW WenKai Screen;src:url(./fonts/EarthGalleryHand.woff2)format("woff2");font-weight:400;font-display:swap}
     </style>
-  </head>
+  <style>
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes scOpen {from {clip-path:circle(0 at 50% 50%)} to {clip-path:circle(72% at 50% 50%)}}
+  html.from-gallery{background:#071425}
+  .from-gallery body{animation:scOpen .46s cubic-bezier(.17,.75,.34,1)}
+}
+</style>
+<script>if(new URLSearchParams(location.search).get('from')==='foyer')document.documentElement.classList.add('from-gallery')</script>
+</head>
   <body>
     <div id="root"></div>
   </body>
