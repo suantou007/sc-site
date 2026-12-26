@@ -69,13 +69,12 @@
   }
   if (get('theme') === 'light') body.classList.add('light');
 
-  const spark =
-    '<svg aria-hidden="true" class="spark" viewBox="0 0 30 30" fill="currentColor" shape-rendering="crispEdges"><path d="M13 1h4v7h4v4h7v5h-7v4h-4v7h-4v-7H9v-4H2v-5h7V8h4z"/></svg>';
   const brand = '<a href="#home" class="brand"><img width="42" height="42" alt="" src="./logo.svg">蒜头的小站</a>';
   function masthead() {
     $('#mast').innerHTML = `<div class="wrap">${brand}<div class="head-links">
       <button class="search" data-search aria-label="站内搜索">${I('Search',17)}<span>搜索作品和文档</span><kbd>⌘ K</kbd></button>
       <a class="square" aria-label="苏畅的 GitHub" title="GitHub" href="${safe(user.github)}" ${out}>${I('Github',21)}</a>
+      <button class="square" data-audio aria-label="开启海浪声" aria-pressed="false" title="开启海浪声">${I('VolumeX', 17)}</button>
       <button class="theme" data-theme></button></div></div>`;
     theme();
   }
@@ -98,16 +97,22 @@
     return `<a class="btn ${style}" href="${safe(u)}" ${external(u) ? out : ''}>${start ? I(start, 17) : ''}${e(text)}${icon ? I(icon, 17) : ''}</a>`;
   }
   function hero() {
-    const dots = Array.from(
-      { length: 24 },
-      (_, i) => `<i style="--x:${((i * 47) % 96) + 3}%;--y:${((i * 13) % 32) + 5}%;--d:-${i * 0.73}s"></i>`,
-    ).join('');
-    return `<section class="hero"><div class="sky" aria-hidden="true">${dots}<b></b></div>
-<div class="intro"><div class="eyebrow"><span></span> SU CHANG <i>/</i> SUANTOU007</div>
-<h1>你好，我是<span>苏畅</span><em>${spark}${spark}</em></h1>
-<p>AI 产品经理，断断续续的游戏开发者。<br>朋友们叫我蒜头，我喜欢把好奇心做成作品。</p>
-<div class="actions">${btn('#about', '关于我', 'ArrowRight')}${btn('#resume', '个人简历', '', 'ghost', 'FileText')}</div></div>
-<button class="ocean" data-audio aria-label="开启海浪声" aria-pressed="false" title="开启海浪声">${I('VolumeX', 17)}</button></section>`;
+    return `<section class="rotunda" aria-label="苏畅">
+      <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="作品转台。左右拖动或按方向键切换，点后排作品转到面前，点正面作品或按回车进入。"></div>
+      <div class="signature wrap"><h1>苏畅</h1>
+        <div class="actions">${btn('#about', '关于我', 'ArrowUpRight','ivory')}${btn('./resume.html', '个人简历', 'ArrowUpRight', 'ghost')}</div>
+      </div>
+      <div class="deck wrap">
+        <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">05</span></div>
+        <div class="rotor" role="group" aria-label="切换作品">
+          <button id="show-prev" aria-label="上一件作品">${I('ChevronLeft',21)}</button>
+          <div class="caption"><a id="show-name" href="./room/index.html" aria-live="polite" aria-atomic="true"><span>My Favorite Room</span>${I('ArrowUpRight',18)}</a>
+          <div id="show-dots" role="group" aria-label="选择作品"></div></div>
+          <button id="show-next" aria-label="下一件作品">${I('ChevronRight',21)}</button>
+        </div>
+        <div class="how"><span>左右拖动旋转</span><button id="show-spin" aria-label="暂停轮播" aria-pressed="true" title="暂停轮播">${I('Play',15)}</button></div>
+      </div>
+    </section>`;
   }
   function art(x) {
     if(x.frames?.length && !x.cover) return `<div class="pic frame-wall">${x.frames.map(f=>
@@ -364,20 +369,9 @@ ${related ? '<div class="related">延伸阅读与体验</div>' + row(related) : 
       `<article class="bio"><img class="big-logo" src="logo.svg" alt=""><div class="sub">ABOUT ME</div><h2>你好，我是苏畅。</h2><div class="prose">
 <p>${e(user.intro)}</p><p>我在网上也叫蒜头。架子鼓、钢琴、手鼓、吉他、口琴，都学了大约 0.1 级。小时候想当设计师，后来把喜欢的东西一件件摆进了自己的网页房间。</p>
 <p>还有一个写了很久的飞书文档，名字叫「sc 叨叨叨」。从读书笔记到试用 AI 的感受，想起来就往里添一笔。</p></div>
-<div class="actions">${a ? btn(a.url, 'About Me · 飞书原文') : ''}${btn('#resume', '个人简历', 'ArrowRight', 'outline')}</div>
+<div class="actions">${a ? btn(a.url, 'About Me · 飞书原文') : ''}${btn('./resume.html', '个人简历', 'ArrowRight', 'outline')}</div>
 <div class="related">从这里继续</div>
 ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
-    );
-  }
-  function resume() {
-    return (
-      topbar() +
-      `<article><div class="sub">简历　/　RESUME</div><h2>${e(user.name)} <small>${e(user.role)}</small></h2>
-<div class="prose"><p>${e(user.school)}　${e(user.education)}</p></div>
-<div class="actions"><a class="btn primary" href="./assets/su-chang.pdf" download="苏畅-个人简历.pdf">${I('Download', 18)}下载 PDF</a>${btn('./resume.html', '单独查看', 'ArrowRight', 'outline')}</div>
-<h3>工作与实习经历</h3><div class="timeline">${user.jobs.map(([co, role, topic, d]) => `<div><strong>${e(co)}</strong> <span>${e(role)}</span><div>${e(topic)}</div><p>${e(d)}</p></div>`).join('')}</div>
-<h3>个人项目</h3>${['room', 'earth', 'mazu'].map(byId).filter(Boolean).map(row).join('')}
-<h3>更多关于我</h3><div class="prose"><p>${e(user.extra)}</p></div></article>`
     );
   }
   function hide() {
@@ -427,7 +421,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       const items = [
         ...list,
         { title: '关于我', summary: '苏畅 / 蒜头 · About Me', type: 'doc', id: 'about', group: 'self' },
-        { title: '个人简历', summary: '工作与实习经历 · 下载 PDF', type: 'doc', id: 'resume', group: 'self' },
+        { title: '个人简历', summary: '工作与实习经历 · 下载 PDF', type: 'doc', id: 'resume', group: 'self', url: './resume.html' },
       ];
       const found = items.filter((x) =>
         q.every((bit) =>
@@ -529,8 +523,9 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     const item=byId(hash);
     const id=item||Object.hasOwn(pages,hash)?hash:'home';
     document.title=id==='home'?'蒜头的小站 · 苏畅':(item?.title||pages[id])+' · 蒜头的小站';
-    if(item||['about','resume'].includes(id)){
-      show(id,item?article(item):id==='resume'?resume():biography());
+    if (id==='resume') {location.replace('./resume.html');return;}
+    if(item || id==='about'){
+      show(id,item?article(item):biography());
       return;
     }
     if(modal) hide();

@@ -1,220 +1,220 @@
-// Keep the local GLBs separate so only the selected exhibit is loaded.
-const collection = [
-  {key:"camera", title:"借来的相机", en:"A borrowed camera", label:"镜头里那一点高光，是一颗小小的球。转到侧面，就能看清它的位置。"},
-  {key:"beads", title:"像素花", en:"Pixel flower", label:"六块圆角拼豆围成一朵花。换个角度，花瓣从平面的色块变成了立体的小方糖。"},
-  {key:"cocktail", title:"阵雨过后", en:"After the shower", label:"从杯口俯看，柠檬片、吸管和冰块叠在一起，像一幅薄荷色的静物画。"}
-];
-const $ = id => document.getElementById(id);
-const stage = $("stage"), preview = $("preview");
-let index = 0;
-let viewer;
-const cards = collection.map((item,i) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  const img = document.createElement("img");
-  img.src = item.key+".webp"; img.alt = "";
-  button.append(img, item.title);
-  button.onclick = () => select(i);
-  $("shelf").append(button);
-  return button;
-});
-window.glassCase = {};
-const models = new Map();
-function loadModel(key) {
-  if (!models.has(key)) models.set(key, new Promise((resolve,reject) => {
-    const script = document.createElement("script");
-    script.src = key+".js";
-    script.onload = () => {
-      const raw=atob(window.glassCase[key]);
-      const binary=new Uint8Array(raw.length);
-      for(let j=0;j<raw.length;j++)binary[j]=raw.charCodeAt(j);
-      new MuseumKit.GLTFLoader().parse(binary.buffer,"",data=>resolve(data.scene),reject);
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const exhibits = [
+    {id:'beads',title:'像素花',en:'Pixel flower',text:'把一粒粒拼豆排成一朵花。转到侧面，平面的色块有了厚度，像一块块小方糖。',r:.95,h:1.07,scale:1.09,focus:1.98},
+    {id:'camera',title:'借来的相机',en:'A borrowed camera',text:'镜头里那一点高光，是一颗小小的球。转到侧面，就能看清它的位置。',r:1.16,h:1.32,scale:1.22,focus:2.03},
+    {id:'cocktail',title:'阵雨过后',en:'After the shower',text:'从杯口俯看，柠檬片、吸管和冰块叠在一起，像一幅薄荷色的静物画。',r:.98,h:1.07,scale:1.12,focus:1.97}
+  ];
+  const stage=$('stage'), detail=$('detail');
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  let selected=-1, spin=!media.matches, app, unavailable=false;
+  const buttons=exhibits.map((item,i)=>{
+    const button=document.createElement('button');
+    button.innerHTML=`<img src="./${item.id}.webp" alt=""><span>${item.title}</span>`;
+    button.onclick=()=>select(i);
+    $('shelf').appendChild(button);
+    return button;
+  });
+  function spinning(value){
+    spin=value;
+    $('spin').title=value?'暂停转动':'自动转动';
+    $('spin').setAttribute('aria-pressed',String(value));
+    $('spin').setAttribute('aria-label',$('spin').title);
+    app?.wake();
+  }
+  function select(i,write=true) {
+    selected=i;
+    const item=exhibits[i];
+    document.body.classList.toggle('focused',!!item);
+    detail.hidden=$('controls').hidden=!item;
+    if(item) {
+      $('edition').textContent=`0${i+1}　 /　 ${item.en}`;
+      $('title').textContent=item.title;
+      $('story').textContent=item.text;
+      $('still').src=item.id+'.webp';
+      $('still').alt=item.title;
+    }
+    $('hint').textContent=unavailable?'静态预览 · 点选展品':item?'拖动旋转 · 双指或滚轮缩放':'拖动环顾 · 点选展品';
+    stage.setAttribute('aria-label',item?item.title+'，拖动旋转，按 Esc 回到展厅。':'展厅全景，拖动环顾，点选展品。方向键切换展品。');
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    if(write)history.replaceState(null,'',item?'#'+item.id:location.pathname+location.search);
+    app?.reset();
+  }
+  const navigate=delta=>select(selected===-1 ? delta>0?0:2 : (selected+delta+3)%3);
+  $('prev').onclick=()=>navigate(-1);
+  $('next').onclick=()=>navigate(1);
+  $('hall').onclick=()=>select(-1);
+  $('spin').onclick=()=>spinning(!spin);
+  media.addEventListener('change',()=>spinning(!media.matches));
+  function setRoute(){
+    select(exhibits.findIndex(x=>x.id===location.hash.slice(1)),false);
+  }
+  window.addEventListener('hashchange',setRoute);
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Escape')select(-1);
+    else if(e.key==='ArrowRight'||e.key==='ArrowLeft')navigate(e.key==='ArrowRight'?1:-1);
+    else if(e.key==='+'||e.key==='=')app?.zoom(1.15);
+    else if(e.key==='-')app?.zoom(1/1.15);
+    else if(e.key==='0')app?.reset();
+    else return;
+    e.preventDefault();
+  });
+  function makeApp(){
+    const T=window.MuseumKit;
+    const hall=createRotunda(T,stage,false);
+    const {lens,group,scene,canvas}=hall;
+    const make=makeObjects(T);
+    const works=exhibits.map((x,i)=>{
+      const base=group(scene);
+      const stand=hall.plinth(0,0,x.r,x.h,'0'+(i+1));
+      hall.bake(stand.baseGroup);base.add(stand.baseGroup);
+      const obj=make[x.id]();
+      const pivot=group(base,0,x.h+.012,0);
+      obj.scale.setScalar(x.scale);litObject(obj);pivot.add(obj);
+      const hit=new T.Mesh(new T.CylinderGeometry(x.r,x.r,2.85,20),new T.MeshBasicMaterial({visible:false}));
+      hit.position.y=1.425;
+      hit.userData.idx=i;
+      base.add(hit);
+      return {base,pivot,hit};
+    });
+    const ray=new T.Raycaster();
+    const look=new T.Vector3(0,1.8,0);
+    const end=new T.Vector3(), target=new T.Vector3();
+    const points=new Map();
+    let angle=0, velocity=0, pitch=.26, scale=1, easeScale=1, seconds=0, pinch=0, lean=0, lift=0, first=true;
+    let narrow=false, portrait=false, focusRadius=4.9, focusOffset=0, wake=()=>{};
+    function frameExhibit(){
+      focusRadius=Math.max(4.9,(narrow?3.65:6.12)/lens.aspect);
+      focusOffset=0;
+      if(!narrow||selected<0)return;
+      // Reserve the actual space occupied by the caption and zoom controls.
+      const top=detail.getBoundingClientRect().bottom+10;
+      const space=Math.max(120,$('controls').getBoundingClientRect().top-top);
+      focusRadius=Math.max(focusRadius,3.32*innerHeight/space);
+      focusOffset=Math.min(.025,.5-top/innerHeight-1.5/focusRadius);
+    }
+    function resize(){
+      narrow=innerWidth<=730 && (innerHeight>540 || lens.aspect<1.2);
+      portrait=lens.aspect<.93;
+      const spacing=portrait?2.22:3.14;
+      works.forEach(({base},i)=>base.position.set((i-1)*spacing,0,portrait?(i===1?1.25:-1.98):(i===1?.39:-.63)));
+      lens.clearViewOffset();lens.fov=35;
+      frameExhibit();
+      lens.updateProjectionMatrix();
+    }
+    function frame(dt,now){
+      const focused=selected>=0;
+      const animate=spin&&!points.size;
+      if(!points.size) {
+        angle+=velocity*dt;
+        velocity*=Math.exp(-dt*5.4);
+      }
+      if(animate)seconds+=dt;
+      if(!focused)angle=clamp(angle,-.63,.63);
+      const smoothing=media.matches||first?1:1-Math.exp(-dt*6.4);
+      easeScale+=(scale-easeScale)*smoothing;
+      const ratio=lens.aspect;
+      if(!focused){
+        const radius=Math.max(8.85,(portrait?10.53:15.45)/ratio);
+        const yaw=angle+Math.sin(seconds*.28)*.108;
+        const tilt=portrait?.26:.11;
+        target.set(0,portrait?1.45:1.7,0);
+        end.set(Math.sin(yaw)*radius*Math.cos(tilt),target.y+radius*Math.sin(tilt),Math.cos(yaw)*radius*Math.cos(tilt));
+      }else{
+        const active=works[selected],item=exhibits[selected];
+        target.copy(active.base.position);target.y=item.focus;
+        const radius=focusRadius/easeScale;
+        end.copy(target).add(new T.Vector3(0,radius*Math.sin(pitch),radius*Math.cos(pitch)));
+      }
+      const dx=focused&&!narrow?-.17:0;
+      const dy=focused?focusOffset:0;
+      lean+=(dx-lean)*smoothing; lift+=(dy-lift)*smoothing;
+      lens.position.lerp(end,smoothing);look.lerp(target,smoothing);
+      // Portrait framing pulls the camera back. Preserve exhibit contrast at that distance.
+      scene.fog.density=Math.min(.034,.305/lens.position.distanceTo(look));
+      lens.setViewOffset(innerWidth,innerHeight,lean*innerWidth,lift*innerHeight,innerWidth,innerHeight);
+      lens.lookAt(look);
+      let turning=false;
+      for(const [i,work] of works.entries()){
+        const desired=focused&&i===selected ? angle+Math.sin(seconds*.8)*.66 :
+          (1-i)*.19+Math.sin(seconds*.6+i*1.2)*.17;
+        const difference=desired-work.pivot.rotation.y;
+        const delta=Math.atan2(Math.sin(difference),Math.cos(difference));
+        work.pivot.rotation.y+=delta*(points.size?1:smoothing);
+        if(Math.abs(delta)>.001)turning=true;
+      }
+      first=false;
+      canvas.dataset.active=exhibits[selected]?.id||'hall';
+      return animate||turning||Math.abs(velocity)>.002||points.size>0||lens.position.distanceTo(end)>.001||Math.abs(dx-lean)>.001||Math.abs(dy-lift)>.001||Math.abs(scale-easeScale)>.001;
+    }
+    function reset(){
+      seconds=0;scale=1;pitch=.26;angle=velocity=0;
+      frameExhibit();
+      wake();
+    }
+    function zoom(by){if(selected<0)return;scale=clamp(scale*by,.78,1.62);wake()}
+    wake=runGallery(hall,stage,frame,resize);
+    $('more').onclick=()=>zoom(1.15);
+    $('less').onclick=()=>zoom(1/1.15);
+    $('reset').onclick=reset;
+    stage.addEventListener('wheel',e=>{
+      if(e.ctrlKey||selected<0)return;
+      e.preventDefault();zoom(Math.exp(-.0013*e.deltaY));
+    },{passive:false});
+    const distance=()=>{
+      const [a,b]=[...points.values()];
+      return Math.hypot(a.x-b.x,a.y-b.y);
     };
-    script.onerror = reject;
-    document.body.append(script);
-  }));
-  return models.get(key);
-}
-const isTouch = matchMedia("(pointer:coarse)").matches;
-function fallback() {
-  preview.hidden = false;
-  $("buttons").hidden = true;
-  $("hint").textContent = "静态预览 · 可切换藏品";
-  if (stage.querySelector("canvas")) stage.querySelector("canvas").hidden = true;
-  stage.removeAttribute("tabindex");
-  stage.setAttribute("aria-label","展品封面");
-  stage.style.touchAction = "auto";
-}
-async function select(target) {
-  index = ((target % collection.length) + collection.length) % collection.length;
-  const entry = collection[index];
-  $("title").textContent = entry.title;
-  $("original").textContent = entry.en;
-  $("label").textContent = entry.label;
-  $("edition").textContent = "藏品 "+String(index+1).padStart(2,"0")+" / "+String(collection.length).padStart(2,"0");
-  preview.src = entry.key+".webp"; preview.alt = entry.title;
-  cards.forEach((card,j)=>card.setAttribute("aria-pressed",String(j===index)));
-  if(!viewer) return fallback();
-  if(!models.has(entry.key)){
-    preview.hidden=false;
-    stage.querySelector("canvas").style.visibility="hidden";
-    $("hint").textContent="正在布展…";
-  }
-  try {
-    const model = await loadModel(entry.key);
-    if(collection[index]!==entry) return;
-    viewer.show(model);
-    stage.querySelector("canvas").style.visibility="";
-    preview.hidden=true;
-    $("buttons").hidden=false;
-    $("hint").textContent=isTouch?"拖动旋转 · 双指缩放":"拖动旋转 · 滚轮缩放";
-  } catch(e) { if(collection[index]===entry) fallback(); }
-}
-$("prev").onclick = ()=>select(index-1);
-$("next").onclick = ()=>select(index+1);
-function makeViewer() {
-  const T=MuseumKit;
-  const canvas=document.createElement("canvas");
-  const gl=canvas.getContext("webgl2",{alpha:true,antialias:true});
-  if (!gl) return null;
-  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-  stage.append(canvas);
-  const scene=new T.Scene();
-  const camera=new T.PerspectiveCamera(28,1,.05,35);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=T.PCFShadowMap;
-  renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=.90;
-  const pmrem=new T.PMREMGenerator(renderer);
-  const room=new T.RoomEnvironment();
-  scene.environment=pmrem.fromScene(room,.025).texture;
-  scene.environmentIntensity=.61;
-  room.dispose();pmrem.dispose();
-  scene.add(new T.HemisphereLight(0xbadfff,0x7b808a,1.2));
-  const key=new T.DirectionalLight(0xffead5,2.5);
-  key.position.set(-2,6,3);
-  key.castShadow=true;
-  key.shadow.mapSize.set(1024,1024);
-  key.shadow.bias=-.00025; key.shadow.normalBias=.009; key.shadow.radius=4;
-  Object.assign(key.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6,near:1,far:12});
-  key.shadow.camera.updateProjectionMatrix();
-  scene.add(key);
-  const rim=new T.DirectionalLight(0x99ffe9,2.1);
-  rim.position.set(3,3,-4);scene.add(rim);
-  const pivot=new T.Group();scene.add(pivot);
-  const plane=new T.Mesh(new T.CircleGeometry(1.8,128), new T.ShadowMaterial({opacity:.17,depthWrite:false}));
-  plane.rotation.x=-Math.PI/2;
-  plane.receiveShadow=true; scene.add(plane);
-  function contact() {
-    const tex=document.createElement("canvas");tex.width=tex.height=256;
-    const draw=tex.getContext("2d");
-    const grad=draw.createRadialGradient(128,128,0,128,128,128);
-    for(const [p,c] of [[0,.95],[.5,.78],[.62,.42],[.75,.2],[1,0]])grad.addColorStop(p,'rgba(0,4,16,'+c+')');
-    draw.fillStyle=grad;draw.fillRect(0,0,256,256);
-    const m=new T.Mesh(new T.PlaneGeometry(2.6,2.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(tex),transparent:true,depthWrite:false}));
-    m.rotation.x=-Math.PI/2; m.position.y=-.001;
-    return m;
-  }
-  const shadow=contact();scene.add(shadow);
-  let y=-.09, pitch=.32, speed=0, zoom=1, target=1, moving=false;
-  let base=.65, radius=1, count=0, spinning=false;
-  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  function spin(on) {
-    spinning=on;
-    $("spin").setAttribute("aria-pressed",String(on));
-    redraw();
-  }
-  function reset() {
-    y=-.09;pitch=.32;speed=0;target=1;spin(false);
-  }
-  function changeZoom(amount) {target=clamp(amount,.72,1.72);redraw();}
-  $("reset").onclick=reset;
-  $("spin").onclick=()=>spin(!spinning);
-  $("less").onclick=()=>changeZoom(target/1.17);
-  $("more").onclick=()=>changeZoom(target*1.17);
-  let last=0, task=0;
-  function redraw(){if(!task)task=requestAnimationFrame(frame)}
-  function frame(now) {
-    task=0;
-    if (!count) return;
-    const dt=Math.min(.05,(now-last)/1000);last=now;
-    if(!moving)y+=dt*(speed+(spinning ? .39 : 0));
-    speed*=Math.exp(-5.7*dt);
-    zoom+=(target-zoom)*.23;
-    pivot.rotation.y=y;
-    const dist=radius / Math.tan(camera.fov*Math.PI/360) * Math.max(1,1/camera.aspect) / zoom;
-    camera.position.set(0,base+dist*Math.sin(pitch),dist*Math.cos(pitch));
-    camera.lookAt(0,base,0);
-    renderer.render(scene,camera);
-    if(spinning||Math.abs(speed)>.001||Math.abs(target-zoom)>.001) redraw();
-  }
-  const resize=()=>{
-    const {clientWidth:w,clientHeight:h}=stage;
-    if(!w||!h) return;
-    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-    redraw();
-  };
-  new ResizeObserver(resize).observe(stage);resize();
-  const fingers=new Map();
-  let pinch=0, prevT=0;
-  function separation(){const [a,b]=Array.from(fingers.values());return Math.hypot(a.x-b.x,a.y-b.y)}
-  stage.addEventListener("pointerdown",e=>{
-    if(e.button!==0)return;
-    stage.setPointerCapture(e.pointerId);
-    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    prevT=e.timeStamp;speed=0;moving=true;spin(false);
-    if(fingers.size===2)pinch=separation();
-  });
-  stage.addEventListener("pointermove",e=>{
-    if(!fingers.has(e.pointerId))return;
-    const p=fingers.get(e.pointerId);
-    const dx=e.clientX-p.x,dy=e.clientY-p.y;
-    p.x=e.clientX;p.y=e.clientY;
-    if(fingers.size===2) {
-      const d=separation();
-      if(pinch>3) changeZoom(target*d/pinch);
-      pinch=d;
-    } else {
-      y+=dx*.011;
-      pitch=clamp(pitch+dy*.008,.05,1.27);
-      speed=clamp(dx*9/Math.max(8,e.timeStamp-prevT),-3,3);
+    let moved=false;
+    stage.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      points.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+      stage.setPointerCapture(e.pointerId);
+      velocity=0;moved=points.size>1;
+      if(points.size===2)pinch=distance();
+    });
+    stage.addEventListener('pointermove',e=>{
+      const p=points.get(e.pointerId);if(!p)return;
+      const dx=e.clientX-p.x,dy=e.clientY-p.y;
+      if(!moved&&Math.hypot(dx,dy)<4)return;
+      if(!moved)spinning(false);
+      moved=true;
+      const dt=Math.max(12,e.timeStamp-p.t);
+      Object.assign(p,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+      if(points.size>=2) {
+        const d=distance();
+        if(pinch>5)zoom(d/pinch);
+        pinch=d;
+      }else{
+        const change=dx*(selected<0?-.0035:.011);
+        angle+=change;velocity=clamp(change*1000/dt,-3,3);
+        if(selected>=0)pitch=clamp(pitch+dy*.004,.035,1.18);
+      }
+      wake();
+    });
+    function up(e){
+      const p=points.get(e.pointerId);
+      if(!p)return;
+      points.delete(e.pointerId);
+      if(media.matches||e.timeStamp-p.t>100)velocity=0;
+      if(!moved&&!points.size&&e.type==='pointerup'){
+        const rect=stage.getBoundingClientRect();
+        ray.setFromCamera(new T.Vector2((e.clientX-rect.x)*2/rect.width-1,1-(e.clientY-rect.y)*2/rect.height),lens);
+        const hit=ray.intersectObjects(works.map(w=>w.hit),false)[0];
+        if(hit) select(hit.object.userData.idx);
+        else if(selected>=0)select(-1);
+      }
+      wake();
     }
-    prevT=e.timeStamp;
-    redraw();
-  });
-  function up(e){
-    if(!fingers.delete(e.pointerId))return;
-    moving=fingers.size>0;
-    if(e.timeStamp-prevT>80) speed=0;
-    redraw();
+    for(const event of ['pointerup','lostpointercapture','pointercancel'])stage.addEventListener(event,up);
+    return {reset,zoom,wake};
   }
-  for(const type of ["pointerup","pointercancel","lostpointercapture"]) stage.addEventListener(type,up);
-  stage.addEventListener("wheel",e=>{
-    if(e.ctrlKey)return;
-    e.preventDefault();changeZoom(target*Math.exp(-.0014*e.deltaY));
-  },{passive:false});
-  stage.addEventListener("dblclick",reset);
-  stage.addEventListener("keydown",e=>{
-    const action={ArrowRight:()=>y+=.24,ArrowLeft:()=>y-=.24,ArrowDown:()=>pitch=clamp(pitch+.13,.05,1.27),ArrowUp:()=>pitch=clamp(pitch-.13,.05,1.27),"+":()=>changeZoom(target*1.1),"=":()=>changeZoom(target*1.1),"-":()=>changeZoom(target/1.1),"0":reset}[e.key];
-    if(action){e.preventDefault();spin(false);action();redraw();}
-  });
-  return {
-    show(model) {
-      pivot.clear();pivot.add(model);canvas.dataset.active=collection[index].key;canvas.dataset.mesh=model.children[0].name;
-      model.traverse(mesh=>{if(mesh.isMesh)mesh.castShadow=mesh.receiveShadow=true});
-      const bounds=new T.Box3().setFromObject(model);
-      const h=bounds.max.y;
-      base=h*.45;
-      const width=index===0 ? .8 : .62;
-      radius=Math.max(h*.62+.10,width*1.29);
-      shadow.scale.setScalar(width/.8);
-      reset();zoom=1;
-      count++;
-      canvas.hidden=false;
-      redraw();
-    }
-  };
-}
-try { viewer=makeViewer(); } catch { viewer=null; }
-select(0);
+  try{app=makeApp()}catch(error){
+    unavailable=true;console.warn('Gallery preview only',error);stage.querySelector('canvas')?.remove();document.body.classList.add('unavailable');
+  }
+  spinning(!media.matches);
+  setRoute();
+})();

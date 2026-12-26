@@ -1,50 +1,49 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<link rel="icon" href="../logo.svg" type="image/svg+xml">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#091321">
-  <meta name="description" content="Earth Online 个人博物馆的三件 3D 纪念物。转动展品，从另一个角度观察生活。">
-  <title>Earth Online · 个人博物馆</title>
-  <link rel="stylesheet" href="gallery.css">
-  <script defer src="three.min.js"></script>
-  <script defer src="gallery.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07121d">
+  <meta name="description" content="苏畅的个人博物馆。走进夜色下的圆形展厅，看借来的相机、像素花和阵雨过后。">
+  <title>Earth Online · 苏畅的个人博物馆</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="gallery.css?v=rotunda">
+  <script defer src="three.min.js?v=orbit2"></script>
+  <script defer src="objects.js"></script>
+  <script defer src="hall.js"></script>
+  <script defer src="gallery.js?v=rotunda"></script>
 </head>
 <body>
   <header>
-    <a href="../index.html#earth"><svg viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></svg>返回主页</a>
-    <div class="brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Earth Online</div>
-    <span class="tag">个人博物馆</span>
+    <a class="exit" href="../index.html#games"><svg viewBox="0 0 24 24"><path d="M20 12H4m6 7-7-7 7-7"/></svg><span>苏畅</span></a>
+    <h1>Earth Online</h1>
+    <div class="label">个人博物馆</div>
   </header>
   <main>
-    <section id="caption" aria-live="polite">
-      <div class="serial"><i></i><span id="edition">藏品 01 / 03</span></div>
-      <h1 id="title">借来的相机</h1>
-      <div id="original" lang="en">A borrowed camera</div>
-      <p id="label">镜头里那一点高光，是另一颗小小的球。转到侧面，就能看清它的位置。</p>
-    </section>
-    <section class="studio" aria-label="三维展台">
-      <div id="stage" tabindex="0" role="group" aria-label="拖动旋转，双指缩放。键盘方向键旋转，加减键缩放，零键复位。">
-        <img id="preview" alt="借来的相机" src="camera.webp">
+    <div id="stage" tabindex="0" role="group" aria-label="3D 展厅，拖动环顾，点选藏品。按左右键切换藏品，按 Esc 返回全景。"></div>
+    <div id="static"><img alt="" id="still"></div>
+    <aside id="detail" hidden>
+      <button id="hall"><svg viewBox="0 0 24 24"><path d="M3 10 12 4 21 10M3 20h18M5 10h14M6 13v4m6-4v4m6-4v4"/></svg>回到展厅</button>
+      <div aria-live="polite">
+        <div id="edition"></div>
+        <h2 id="title"></h2>
+        <p id="story"></p>
       </div>
-      <div id="tools">
-        <div id="buttons">
-          <button id="spin" type="button" title="自动旋转" aria-label="自动旋转" aria-pressed="false">
-            <svg viewBox="0 0 24 24"><path d="m5 8-3 3 4 1.5M3 10c1.6-6.5 19-6 19 1 0 4.3-7 6.9-13 5.1M12 3v17"/></svg>
-          </button>
-          <button id="less" type="button" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-          <button id="more" type="button" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-          <button id="reset" type="button" aria-label="复位" title="复位"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 2 8"/></svg></button>
-        </div>
-        <div id="hint">拖动旋转 · 滚轮缩放</div>
-      </div>
-    </section>
+    </aside>
+    <div id="controls" hidden aria-label="查看方式">
+      <button id="less" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="more" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="reset" title="复位" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M3.5 10a8.5 8.5 0 1 1 2 8"/></svg></button>
+    </div>
   </main>
-  <nav aria-label="选择藏品">
-    <button id="prev" aria-label="上一件" type="button"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-    <div id="shelf"></div>
-    <button id="next" aria-label="下一件" type="button"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-  </nav>
+  <footer>
+    <p id="hint">拖动环顾 · 点选展品</p>
+    <nav aria-label="选择展品">
+      <button id="prev" aria-label="上一件"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div id="shelf"></div>
+      <button id="next" aria-label="下一件"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="spin" title="暂停转动" aria-label="暂停转动" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></svg></button>
+    </nav>
+  </footer>
 </body>
 </html>

@@ -34,18 +34,18 @@ window.entries = [
   {
     "id": "earth",
     "title": "Earth Online",
-    "summary": "把日常做成 3D 藏品，给自己办场展览。",
+    "summary": "我把三段日常做成了藏品，在夜色里开了一间 3D 博物馆。",
     "group": "self",
     "type": "project",
     "featured": true,
-    "cover": "./museum/camera.webp",
+    "cover": "./museum/overview.webp",
     "url": "./museum/index.html",
     "label": "个人博物馆",
     "action": "进入展厅",
-    "body": "我想把游戏里收集物品的快乐带回现实。一张照片、一段经历，能不能也变成一件可以拿在手里端详的纪念物？\n\n我为 Earth Online 做了展台和展品，也尝试让 AI 把图文记录转化为纪念章和 3D 纪念物。选哪件展品、怎么讲这段经历，仍然由亲历者决定。\n\n这里展出相机、拼豆花和饮品三件作品。拖动它们，换个角度看。",
+    "body": "我想把游戏里收集物品的快乐带回现实。一张照片、一段经历，能不能也变成一件可以拿在手里端详的纪念物？\n\n我为 Earth Online 做了展台和展品，也尝试让 AI 把图文记录转化为纪念章和 3D 纪念物。选哪件展品、怎么讲这段经历，仍然由亲历者决定。\n\n夜色里的圆形展厅，陈列着一朵像素花、一台借来的相机和一杯「阵雨过后」。点选展品，再拖动旋转，换个角度看。",
     "video": "./assets/earth.mp4",
     "duration": "00:11",
-    "poster": "./museum/camera.webp"
+    "poster": "./museum/overview.webp"
   },
   {
     "id": "mazu",

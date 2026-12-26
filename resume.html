@@ -1,21 +1,192 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>苏畅 · 个人简历</title><link rel="icon" href="logo.svg">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0d131f;font-family:'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;color:#344050;line-height:1.7}nav{max-width:810px;margin:20px auto;display:flex;justify-content:space-between;padding:0 16px;gap:12px}nav a{color:#c1d2e1;text-decoration:none}nav a:last-child{color:#70eaca}main{padding:52px 62px;margin:0 auto 40px;max-width:810px;background:#fff;border-radius:14px}header{display:flex;gap:22px;align-items:center}h1{font-size:38px;margin:0;letter-spacing:.1em;color:#091a28}header strong{font-size:19px;color:#147364}a{color:#147364;text-decoration:none}h2{color:#0e665b;font-size:18px;border-bottom:1px solid #92b6b6;padding-bottom:4px;margin:22px 0 12px}h3{margin:13px 0 4px;font-size:16px;color:#0d2032}i{font-style:normal;font-weight:400;font-size:13px;color:#516474;margin-left:12px}p{margin:5px 0}footer{margin-top:22px;padding-top:14px;border-top:1px solid #ced7da;display:flex;flex-wrap:wrap;gap:18px}small{font-size:13px}header p{margin:0}b{color:#162e41}
-@media(max-width:620px){main{padding:26px 20px;margin:14px 8px}header{gap:12px}h1{font-size:29px}header strong{font-size:16px}h3 i{display:block;margin:0}}
-@page{size:A4;margin:0}@media print{body{background:#fff;font-size:10.5pt;line-height:1.65}nav{display:none}main{padding:16mm 17mm 9mm;margin:0;max-width:none}h2{margin:19px 0 10px}h3{margin:12px 0 3px}footer{margin-top:20px}}
-</style>
-</head><body>
-<nav><a href="./index.html">← 返回小站</a><a href="assets/su-chang.pdf" download="苏畅-个人简历.pdf">下载 PDF ↓</a></nav>
-<main id="cv"></main>
-<script src="content.js"></script><script src="profile.js"></script>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10182a">
+  <title>苏畅 · 个人简历</title>
+  <link rel="icon" href="./logo.svg">
+  <link rel="stylesheet" href="./resume.css">
+</head>
+<body>
+<header>
+  <a class="home" href="./index.html" aria-label="返回苏畅的主页">
+    <svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7-7 7 7 7"/></svg>苏畅
+  </a>
+  <div class="zoom" role="group" aria-label="缩放">
+    <button type="button" id="less" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button type="button" id="fit" aria-label="重置缩放" title="重置缩放"><output>100%</output></button>
+    <button type="button" id="more" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+  <nav aria-label="简历文件">
+    <a href="./assets/su-chang.pdf" target="_blank" rel="noopener" aria-label="打开 PDF 原件" title="打开 PDF 原件">
+      <span>原版 PDF</span><svg viewBox="0 0 24 24"><path d="M10 5h9v9m0-9L5 19"/></svg>
+    </a>
+    <a class="download" href="./assets/su-chang.pdf" download="苏畅-简历-V26.pdf" aria-label="下载 PDF 原件" title="下载 PDF 原件">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载</span>
+    </a>
+  </nav>
+</header>
+<main aria-label="苏畅的个人简历，共两页" tabindex="0">
+  <div class="pages">
+    <section class="paper" aria-label="第 1 页">
+      <img width="1786" height="2526" alt="" fetchpriority="high" src="./assets/cv-page-1.webp">
+      <div class="text">
+        <p style="left:24.374%;top:4.595%;width:3.528%;height:2.494%"><span>苏</span></p>
+        <p style="left:29.997%;top:4.595%;width:3.528%;height:2.494%"><span>畅</span></p>
+        <p style="left:27.734%;top:9.701%;width:7.391%;height:1.307%"><span>毕业时间</span></p>
+        <p style="left:36.771%;top:9.644%;width:6.672%;height:1.307%"><span>2026.06</span></p>
+        <p style="left:60.658%;top:9.745%;width:7.055%;height:1.247%"><span>现任岗位</span></p>
+        <p style="left:69.284%;top:9.690%;width:9.273%;height:1.302%"><span>AI 产品经理</span></p>
+        <p style="left:27.734%;top:12.195%;width:7.391%;height:1.307%"><span>联系电话</span></p>
+        <p style="left:36.771%;top:12.138%;width:12.802%;height:1.307%"><span>182-0601-8361</span></p>
+        <p style="left:60.658%;top:12.195%;width:1.848%;height:1.307%"><span>邮</span></p>
+        <p style="left:65.799%;top:12.195%;width:1.848%;height:1.307%"><span>箱</span></p>
+        <p style="left:69.301%;top:12.138%;width:18.716%;height:1.307%"><span>suchang007@qq.com</span></p>
+        <p style="left:9.592%;top:17.738%;width:8.063%;height:1.425%"><span>背景信息</span></p>
+        <p style="left:6.064%;top:20.421%;width:8.819%;height:1.247%"><span>我的个人站</span></p>
+        <p style="left:21.182%;top:20.404%;width:17.495%;height:1.265%"><span>About me｜sc 叨叨叨</span></p>
+        <p style="left:6.064%;top:22.507%;width:14.104%;height:1.307%"><span>2022.09-2026.06</span></p>
+        <p style="left:41.172%;top:22.565%;width:11.087%;height:1.307%"><span>西安交通大学</span></p>
+        <p style="left:69.729%;top:22.507%;width:13.623%;height:1.364%"><span>软件工程 | 本科</span></p>
+        <p style="left:6.064%;top:24.728%;width:63.186%;height:1.265%"><span>程序设计、数据结构实验、面向对象程序设计实验等专业课成绩位列年级前 1%。</span></p>
+        <p style="left:9.592%;top:27.478%;width:14.110%;height:1.425%"><span>工作与实习经历</span></p>
+        <p style="left:6.064%;top:30.169%;width:10.885%;height:1.364%"><span>2025.11 至今</span></p>
+        <p style="left:30.253%;top:30.226%;width:7.391%;height:1.307%"><span>字节跳动</span></p>
+        <p style="left:63.010%;top:30.169%;width:9.709%;height:1.364%"><span>AI 产品经理</span></p>
+        <p style="left:6.064%;top:32.816%;width:88.190%;height:1.247%"><span>为丰富虚拟分身的社交玩法、提升用户留存，抖音推出「造世界编辑器」，让开发者搭建供用户与好友同玩的游戏</span></p>
+        <p style="left:6.064%;top:34.777%;width:48.563%;height:1.270%"><span>场景。我负责编辑器的场景生成、3D 模型生成和开发者体验。</span></p>
+        <p style="left:6.064%;top:37.437%;width:86.426%;height:1.285%"><span>【生成效果与迭代规划】用开发者的真实创作任务对比模型的生成质量和耗时，判断迭代方向，优化生成流程。</span></p>
+        <p style="left:6.568%;top:39.878%;width:87.661%;height:1.265%"><span>• 场景生成（PCG）与研发跑通图生 3D 地图工作流，按图生成地形并撒点布景。优化地形拉伸和物体分布，单张</span></p>
+        <p style="left:22.190%;top:41.862%;width:55.535%;height:1.265%"><span>地图生成耗时压缩至 7 分钟。与参评国产模型对比，盲评胜率达 80%。</span></p>
+        <p style="left:6.568%;top:44.486%;width:11.036%;height:1.204%"><span>• 3D 模型生成</span></p>
+        <p style="left:22.190%;top:44.439%;width:72.576%;height:1.265%"><span>与国产模型对比，GSB 评测胜出样例占 85%，生成耗时缩短约 30%。打通评测、计费、安审</span></p>
+        <p style="left:22.190%;top:46.440%;width:72.316%;height:1.247%"><span>与回收链路，新模型一周内上线。联合研发设计几何与拓扑混合生成方案，通过大模型生成的</span></p>
+        <p style="left:22.190%;top:48.401%;width:55.988%;height:1.270%"><span>代码控制部件结构，减少后期拆件。可动模型效果优于 Tripo 和 Rodin。</span></p>
+        <p style="left:6.064%;top:51.098%;width:73.114%;height:1.307%"><span>【开发者生态建设】让开发者共享创作工具，借助抖音的 IP 资源和创作活动制作、推广游戏。</span></p>
+        <p style="left:6.568%;top:53.608%;width:13.786%;height:1.204%"><span>• 插件与 SkillHub</span></p>
+        <p style="left:22.190%;top:53.557%;width:72.761%;height:1.270%"><span>开发者已自发分享工具，官方更新受编辑器发版周期限制。将 SkillHub 规划为三期，首期实现</span></p>
+        <p style="left:22.190%;top:55.545%;width:72.501%;height:1.265%"><span>技能独立下发，无需等待编辑器发版。利用约 3 周的开发期，联合运营定向征集技能，在自助</span></p>
+        <p style="left:22.190%;top:57.524%;width:59.331%;height:1.270%"><span>投稿上线前验证审核、发布与反馈流程。SkillHub 单月覆盖 15% 的开发者。</span></p>
+        <p style="left:6.568%;top:60.153%;width:7.122%;height:1.204%"><span>• IP 二创</span></p>
+        <p style="left:22.190%;top:60.101%;width:73.114%;height:1.270%"><span>分析抖音二创内容，筛选合作 IP 并推动跨部门立项。接入二创版权平台和「世界书」，二创资</span></p>
+        <p style="left:22.190%;top:62.085%;width:59.793%;height:1.270%"><span>源覆盖 130 余个 IP。联合运营围绕重点 IP 策划游戏创作赛，设计参赛激励。</span></p>
+        <p style="left:6.064%;top:65.007%;width:14.104%;height:1.307%"><span>2025.06-2025.08</span></p>
+        <p style="left:30.253%;top:65.065%;width:20.326%;height:1.307%"><span>腾讯计算机系统有限公司</span></p>
+        <p style="left:63.010%;top:65.065%;width:12.935%;height:1.307%"><span>产品策划实习生</span></p>
+        <p style="left:6.064%;top:67.632%;width:87.980%;height:1.270%"><span>腾讯视频推出智能助手「小 V」，为用户提供找片、聊剧和客服答疑服务，促进端内内容消费。我负责优化多轮对</span></p>
+        <p style="left:6.064%;top:69.638%;width:31.748%;height:1.247%"><span>话理解和知识召回，设计错答诊断工具。</span></p>
+        <p style="left:6.064%;top:72.216%;width:10.583%;height:1.247%"><span>【错答诊断】</span></p>
+        <p style="left:22.190%;top:72.216%;width:70.552%;height:1.247%"><span>把上线前的批量测试和线上错答排查整合到同一工具，自动定位错误出在意图识别、问题改</span></p>
+        <p style="left:22.190%;top:74.182%;width:53.099%;height:1.265%"><span>写、知识召回还是答案生成。每周排查耗时从 4 小时缩短至半小时。</span></p>
+        <p style="left:6.064%;top:76.777%;width:14.110%;height:1.247%"><span>【多轮对话改写】</span></p>
+        <p style="left:22.190%;top:76.759%;width:57.114%;height:1.265%"><span>用历史对话补全用户追问，遇到歧义时主动确认，对话准确率提升 12%。</span></p>
+        <p style="left:6.064%;top:79.354%;width:12.347%;height:1.247%"><span>【知识库管理】</span></p>
+        <p style="left:22.190%;top:79.337%;width:72.988%;height:1.265%"><span>搭建知识切片工具，支持自动切分文档、关联相似问法，召回覆盖率提升 35%。为疑似过期的</span></p>
+        <p style="left:22.190%;top:81.321%;width:40.937%;height:1.265%"><span>知识增加预警，运营响应时间从 3 天缩短至 2 小时。</span></p>
+        <p style="left:6.064%;top:84.238%;width:14.104%;height:1.307%"><span>2025.02-2025.04</span></p>
+        <p style="left:30.253%;top:84.295%;width:18.478%;height:1.307%"><span>小米科技有限责任公司</span></p>
+        <p style="left:63.010%;top:84.295%;width:22.174%;height:1.307%"><span>大模型平台产品经理实习生</span></p>
+        <p style="left:6.064%;top:86.863%;width:87.560%;height:1.270%"><span>小米搭建 CloudML 平台，集中管理各部门的大模型训练任务和算力资源，为内部开发者提供统一训练入口。我负</span></p>
+        <p style="left:6.064%;top:88.869%;width:38.804%;height:1.247%"><span>责设计训练异常自助排查工具和跨部门工作空间。</span></p>
+        <p style="left:6.064%;top:91.446%;width:10.583%;height:1.247%"><span>【机器列表】</span></p>
+        <p style="left:22.190%;top:91.424%;width:72.501%;height:1.270%"><span>从用户群里反复出现的排障问题入手，访谈 3 位开发者，设计并上线机器列表。训练异常时，</span></p>
+        <p style="left:22.190%;top:93.412%;width:53.586%;height:1.265%"><span>开发者可自行查看任务所在机器的状态，用户群相关提问减少 80%。</span></p>
+        <p style="left:6.064%;top:96.007%;width:10.583%;height:1.247%"><span>【工作空间】</span></p>
+        <p style="left:22.190%;top:95.990%;width:60.641%;height:1.265%"><span>两周内完成资源隔离、权限和审批方案，首期上线后相关负面反馈减少 50%。</span></p>
+      </div>
+      <a href="https://my.feishu.cn/wiki/Ohhaw8Pw3ixh6hkibowcrg09neg?from=from_parent_docx" target="_blank" rel="noopener noreferrer" aria-label="About me · 飞书原文" title="About me · 飞书原文" style="left:21.164%;top:19.718%;width:17.506%;height:2.079%"></a>
+      <a href="mailto:suchang007@qq.com" aria-label="发送电子邮件" title="发送电子邮件" style="left:69.283%;top:11.165%;width:18.732%;height:2.494%"></a>
+      <a href="tel:+8618206018361" aria-label="拨打简历中的电话" title="拨打简历中的电话" style="left:36.753%;top:11.165%;width:12.811%;height:2.494%"></a>
+    </section>
+    <section class="paper" aria-label="第 2 页">
+      <img width="1786" height="2526" alt="" fetchpriority="auto" src="./assets/cv-page-2.webp">
+      <div class="text">
+        <p style="left:9.592%;top:2.534%;width:8.063%;height:1.425%"><span>项目经历</span></p>
+        <p style="left:6.064%;top:5.476%;width:13.523%;height:1.366%"><span>游戏编辑器调研</span></p>
+        <p style="left:6.064%;top:8.187%;width:7.055%;height:1.247%"><span>项目内容</span></p>
+        <p style="left:16.647%;top:8.170%;width:76.994%;height:1.265%"><span>体验并调研 40 余款游戏编辑器，沉淀「视频转调研文档」Skill，自动提取录屏关键帧，分析产品操</span></p>
+        <p style="left:16.647%;top:10.248%;width:38.199%;height:1.265%"><span>作流程并生成图文报告，单次调研节省 40 分钟。</span></p>
+        <p style="left:16.647%;top:12.322%;width:76.432%;height:1.270%"><span>为 100 余人的项目组搭建调研平台 GAGE，按产品归档体验录屏、版本更新与技术拆解。平台收录</span></p>
+        <p style="left:16.647%;top:14.406%;width:38.098%;height:1.265%"><span>80 余篇调研文档，已向 250 余人开放阅读权限。</span></p>
+        <p style="left:6.064%;top:17.078%;width:7.367%;height:1.247%"><span>Learning</span></p>
+        <p style="left:16.647%;top:17.125%;width:0.588%;height:1.188%"><span>•</span></p>
+        <p style="left:18.831%;top:17.073%;width:76.406%;height:1.270%"><span>产物水位和行业生态位决定产品设计。 轻量 H5 游戏（Rosebud AI）追求快速验证与传播，支持一</span></p>
+        <p style="left:18.831%;top:19.152%;width:76.339%;height:1.270%"><span>键生成、链接试玩。持续运营的 UGC 游戏（Roblox Studio）需要长期打磨，AI 助手支持直接修改</span></p>
+        <p style="left:18.831%;top:21.253%;width:17.638%;height:1.247%"><span>工程内的对象和脚本。</span></p>
+        <p style="left:16.647%;top:23.717%;width:0.588%;height:1.188%"><span>•</span></p>
+        <p style="left:18.831%;top:23.688%;width:76.322%;height:1.247%"><span>主动构建自己的行业「信息茧房」。 进入陌生领域时，主动筛选媒体、开发者和行业社区，改变日</span></p>
+        <p style="left:18.831%;top:25.767%;width:56.442%;height:1.247%"><span>常的信息摄入结构，让自己持续浸泡在行业环境中，加速建立行业认知。</span></p>
+        <p style="left:6.064%;top:29.529%;width:7.727%;height:1.366%"><span>妈祖小岛</span></p>
+        <p style="left:6.064%;top:32.240%;width:7.055%;height:1.247%"><span>项目内容</span></p>
+        <p style="left:16.647%;top:32.240%;width:77.607%;height:1.247%"><span>使用自己参与设计的抖音「造世界编辑器」，以家乡莆田的妈祖文化为主题制作海岛地图。上线后，</span></p>
+        <p style="left:16.647%;top:34.301%;width:45.422%;height:1.265%"><span>单张地图新增粉丝 1,000+，平均游玩时长高于大盘 25%。</span></p>
+        <p style="left:6.064%;top:36.974%;width:7.367%;height:1.247%"><span>Learning</span></p>
+        <p style="left:16.647%;top:37.020%;width:0.588%;height:1.188%"><span>•</span></p>
+        <p style="left:18.831%;top:36.969%;width:75.818%;height:1.270%"><span>AI 是一门实验科学。 对 AI 能力的理解很难单靠逻辑推演获得。带着真实的创作目标，亲自完成从</span></p>
+        <p style="left:18.831%;top:39.070%;width:58.206%;height:1.247%"><span>素材选择、场景搭建到地图发布的全过程，才能真正认识模型的能力边界。</span></p>
+        <p style="left:16.647%;top:41.534%;width:0.588%;height:1.188%"><span>•</span></p>
+        <p style="left:18.831%;top:41.505%;width:76.322%;height:1.247%"><span>匹配玩家目标比炫技更重要。 创作之初便锚定抖音上对妈祖文化感兴趣的用户，围绕游览、打卡、</span></p>
+        <p style="left:18.831%;top:43.584%;width:63.497%;height:1.247%"><span>祈福的需求设计玩法。明确作品的消费群体，创作过程中的许多取舍也随之清晰。</span></p>
+        <p style="left:6.064%;top:47.286%;width:11.370%;height:1.366%"><span>Earth Online</span></p>
+        <p style="left:6.064%;top:50.057%;width:7.055%;height:1.247%"><span>项目内容</span></p>
+        <p style="left:16.647%;top:50.035%;width:77.028%;height:1.270%"><span>设计并开发 3D 个人博物馆，制作展台、展品等 3D 资产。AI 根据用户的照片与文字生成 2D 纪念章</span></p>
+        <p style="left:16.647%;top:52.118%;width:55.333%;height:1.265%"><span>或 3D 纪念物。用户可借助 AI 策展功能，将个人收藏组织成主题展览。</span></p>
+        <p style="left:6.064%;top:54.791%;width:7.367%;height:1.247%"><span>Learning</span></p>
+        <p style="left:16.647%;top:54.837%;width:0.588%;height:1.188%"><span>•</span></p>
+        <p style="left:18.831%;top:54.786%;width:75.886%;height:1.270%"><span>AI 的最后一公里没有捷径。 AI 很容易将作品做到 80 分，剩下 20 分的差距需要自己去发现。制作</span></p>
+        <p style="left:18.831%;top:56.865%;width:75.021%;height:1.270%"><span>3D 展品时，反复与优秀作品对比，从光照、材质、构图到接触阴影，寻找差异、调整、再比较。</span></p>
+        <p style="left:16.647%;top:59.351%;width:0.588%;height:1.188%"><span>•</span></p>
+        <p style="left:18.831%;top:59.322%;width:74.559%;height:1.247%"><span>保持与生活的摩擦。 从每一段亲身经历中挖掘自己想要记录的瞬间，思考当时的感受与记录的欲</span></p>
+        <p style="left:18.831%;top:61.378%;width:50.184%;height:1.270%"><span>望。这些源于个人经历的思考，恰恰是人与 AI 创作差异的来源。</span></p>
+        <p style="left:9.592%;top:65.784%;width:10.079%;height:1.425%"><span>更多关于我</span></p>
+        <p style="left:6.064%;top:69.466%;width:8.819%;height:1.247%"><span>辩论与课程</span></p>
+        <p style="left:21.182%;top:69.448%;width:68.688%;height:1.265%"><span>任仲英辩论队队长，和队友把辩论训练做成学分课《走进辩论》，122 名同学通过课程。</span></p>
+        <p style="left:6.064%;top:73.029%;width:7.055%;height:1.247%"><span>支教活动</span></p>
+        <p style="left:21.182%;top:73.029%;width:52.108%;height:1.247%"><span>组织 百余名队员 前往蓝田县支教，为当地学生开展多场教学活动。</span></p>
+        <p style="left:6.064%;top:76.593%;width:7.055%;height:1.247%"><span>工作之外</span></p>
+        <p style="left:21.182%;top:76.593%;width:63.497%;height:1.247%"><span>喜欢弹吉他、写随笔，也曾和同学把课间玩的拍手游戏做成一款回合制对战游戏。</span></p>
+        <p style="left:6.064%;top:80.139%;width:11.036%;height:1.265%"><span>AI 山海经游戏</span></p>
+        <p style="left:21.182%;top:80.194%;width:7.055%;height:1.247%"><span>山海图鉴</span></p>
+      </div>
+    </section>
+  </div>
+</main>
 <script>
-const p=window.profile,cv=document.querySelector('#cv'),ab=entries.find(o=>o.id==='aboutme');
-function add(tag,txt,parent=cv){const el=document.createElement(tag);el.textContent=txt;parent.append(el);return el}
-let head=add('header','');add('h1',p.name,head);add('strong',p.role,head);add('p',p.intro);
-add('h2','教育背景');let edu=add('h3',p.school);add('i',p.education,edu);
-add('h2','工作与实习经历');p.jobs.forEach(([c,role,title,d])=>{let t=add('h3',c+'　'+role);add('i',title,t);add('p',d)});
-add('h2','个人项目');p.projects.forEach(([n,d])=>{let r=add('p','');add('b',n+'　',r);r.append(d)});
-add('h2','更多关于我');add('p',p.extra);const f=add('footer','');add('a','github.com/suantou007',f).href=p.github;
-if(ab&&ab.url.startsWith('https://'))add('a',ab.title,f).href=ab.url;
-</script></body></html>
+  const view = document.querySelector('main');
+  const pages = document.querySelector('.pages');
+  const less = document.querySelector('#less');
+  const more = document.querySelector('#more');
+  const levels = [.65, .8, .9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3];
+  let step = levels.indexOf(1);
+  function zoom(next) {
+    const x = view.getBoundingClientRect().left + view.clientWidth / 2;
+    const y = view.getBoundingClientRect().top + view.clientHeight / 2;
+    const before = pages.getBoundingClientRect();
+    const centerX = (x - before.left) / before.width;
+    const centerY = (y - before.top) / before.height;
+    const atStart = view.scrollTop < 1;
+    step = next;
+    pages.style.setProperty('--zoom', levels[step]);
+    const after = pages.getBoundingClientRect();
+    view.scrollLeft += after.left + centerX * after.width - x;
+    if (!atStart) view.scrollTop += after.top + centerY * after.height - y;
+    less.disabled = step === 0;
+    more.disabled = step === levels.length - 1;
+    document.querySelector('output').value = Math.round(levels[step] * 100) + '%';
+  }
+  less.onclick = () => zoom(step - 1);
+  more.onclick = () => zoom(step + 1);
+  document.querySelector('#fit').onclick = () => zoom(levels.indexOf(1));
+
+  // Align each selectable text run to the bounds reported by the original PDF.
+  const spans = [...document.querySelectorAll('.text span')];
+  function alignText() {
+    const factors = spans.map(el => el.parentElement.clientWidth / Math.max(el.offsetWidth, 1));
+    spans.forEach((el, i) => el.style.transform = 'scaleX(' + factors[i] + ')');
+  }
+  new ResizeObserver(alignText).observe(pages);
+  document.fonts.ready.then(alignText);
+</script>
+</body>
+</html>
