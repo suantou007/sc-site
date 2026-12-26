@@ -14,10 +14,10 @@
 
   function init(entries) {
     const rows = JSON.parse(JSON.stringify(entries));
-    const reserved = new Set('home games fun self docs all resume about search'.split(' '));
+    const reserved = new Set('home games fun self docs all resume about search tools'.split(' '));
     const groups = {games:'游戏探索',fun:'趣味实验',self:'自我探索'};
     const types = {doc:'文章',video:'视频',music:'音乐',project:'项目',game:'游戏',repo:'开源工具'};
-    const props = ['title','summary','group','type','url','featured','cover','body','action','source','id'];
+    const props = ['title','summary','group','type','url','video','featured','cover','body','action','source','id'];
     const auto = new WeakSet();
     const orig = new Map(rows.map(r=>[r,r.id]));
     const short = value => JSON.stringify(value);
@@ -154,7 +154,7 @@
     for(const field of props){
       $(field).oninput=ev=>{
         const t=ev.target;
-        set(field,field==='featured'?t.checked:['url','id','source','cover'].includes(field)?t.value.trim():t.value);
+        set(field,field==='featured'?t.checked:['url','id','source','cover','video'].includes(field)?t.value.trim():t.value);
       };
     }
     form.onsubmit=e=>e.preventDefault();
@@ -221,8 +221,9 @@
           return problem(row,'id','请使用唯一的英文或数字标识，避免与站点栏目重名。');
         }
         ids.add(row.id);
-        if(!row.url&&!row.body?.trim()&&!row.source)return problem(row,'url','请填写作品链接、源码链接或正文，方便访客打开。');
-        for(const field of ['url','cover','source']){
+        if(!row.url&&!row.body?.trim()&&!row.source&&!row.video)return problem(row,'url','请填写作品链接、源码链接或正文，方便访客打开。');
+        if(row.video&&!/\.(mp4|webm)([?#].*)?$/i.test(row.video))return problem(row,'video','请填写 MP4 或 WebM 视频直链，作品页链接可写入第一栏。');
+        for(const field of ['url','cover','source','video']){
           if(!safe(row[field],field==='cover'))return problem(row,field,'请使用 http、https 或站点内相对路径。');
         }
       }

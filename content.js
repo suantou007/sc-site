@@ -10,7 +10,9 @@ window.entries = [
     "url": "./room/index.html",
     "action": "走进房间",
     "label": "互动体验",
-    "keywords": "我的房间 最喜欢的房间 原创互动网站 收集"
+    "keywords": "我的房间 最喜欢的房间 原创互动网站 收集",
+    "video": "./assets/room.mp4",
+    "duration": "00:11"
   },
   {
     "id": "shanhai",
@@ -24,7 +26,10 @@ window.entries = [
     "source": "https://github.com/suantou007/shanhai-tujian",
     "action": "在线试玩",
     "label": "3D 游戏",
-    "body": "如果从一张图鉴出发，亲自走进《山海经》里的山川，会碰上什么？\n\n《山海图鉴 · 五境行》是一款可以在浏览器里玩的 3D 动作游戏。从大荒出发，穿过山水，寻找异兽。你可以停下来观察它们，也可以试着在交手中找到闪避和反击的时机。\n\n我把试玩入口和公开的项目代码都放在这里。"
+    "body": "如果从一张图鉴出发，亲自走进《山海经》里的山川，会碰上什么？\n\n《山海图鉴 · 五境行》是一款可以在浏览器里玩的 3D 动作游戏。从大荒出发，穿过山水，寻找异兽。你可以停下来观察它们，也可以试着在交手中找到闪避和反击的时机。\n\n我把试玩入口和公开的项目代码都放在这里。",
+    "video": "./assets/shanhai.mp4",
+    "duration": "00:10",
+    "poster": "./assets/battle.webp"
   },
   {
     "id": "earth",
@@ -37,7 +42,10 @@ window.entries = [
     "url": "./museum/index.html",
     "label": "个人博物馆",
     "action": "进入展厅",
-    "body": "我想把游戏里收集物品的快乐带回现实。一张照片、一段经历，能不能也变成一件可以拿在手里端详的纪念物？\n\n我为 Earth Online 做了展台和展品，也尝试让 AI 把图文记录转化为纪念章和 3D 纪念物。选哪件展品、怎么讲这段经历，仍然由亲历者决定。\n\n这里展出相机、拼豆花和饮品三件作品。拖动它们，换个角度看。"
+    "body": "我想把游戏里收集物品的快乐带回现实。一张照片、一段经历，能不能也变成一件可以拿在手里端详的纪念物？\n\n我为 Earth Online 做了展台和展品，也尝试让 AI 把图文记录转化为纪念章和 3D 纪念物。选哪件展品、怎么讲这段经历，仍然由亲历者决定。\n\n这里展出相机、拼豆花和饮品三件作品。拖动它们，换个角度看。",
+    "video": "./assets/earth.mp4",
+    "duration": "00:11",
+    "poster": "./museum/camera.webp"
   },
   {
     "id": "mazu",
@@ -75,7 +83,8 @@ window.entries = [
     "video": "./assets/stringlight.mp4",
     "screenshot": "./assets/studio.webp",
     "body": "同一段鼓点，画成一朵花会是什么样？\n\n在弦光工作室里，导入一首歌，沿着波形校准节拍，再调线条的疏密、交汇频率和镜头运动。喜欢的搭配可以存成模板，换一首歌继续试，也可以直接导出 MP4。\n\n上方是用「镜像花阵」模板和模拟节拍渲染的 6 秒无声片段。下图是工作室界面。",
-    "related": "wish"
+    "related": "wish",
+    "duration": "00:06"
   },
   {
     "id": "farm",
@@ -90,25 +99,63 @@ window.entries = [
     "body": "第一天有 200 枚金币。小麦两天就能收成，草莓得多等几天。是把钱全用来买种子，还是留一点养只小鸡？\n\n原型用 AI 写每天的农场日记。这个试玩版会根据天气、作物和牲畜的状态，在本地生成当天的记录。"
   },
   {
+    "id": "letter",
+    "title": "给蒜头的信",
+    "summary": "“年底了，师傅来串个门。还想给你窗台上添样东西。”",
+    "group": "self",
+    "type": "doc",
+    "label": "2026 年度信",
+    "cover": "./assets/mail.svg",
+    "url": "./letter/index.html",
+    "action": "读信",
+    "keywords": "2026 年度信 年末信 年终信 Codex 装修师傅",
+    "related": "room"
+  },
+  {
     "id": "manual",
     "title": "蒜头的自我研究档案",
-    "summary": "把不同场景里的自己放在一起看，沿着问题找回当时的记录。",
+    "summary": "把自己当成一个研究对象，翻翻不同时间、不同场景里的我。",
     "group": "self",
     "type": "project",
     "label": "个人档案",
     "url": "https://suantou007.github.io/entp/",
     "source": "https://github.com/suantou007/entp",
     "action": "翻开档案",
-    "body": "把自己也当成一个值得长期观察的对象。\n\n这里收着我整理的自我探索资料，可以按课题、时间或场景阅读。部分原文沿用各自的访问权限。"
+    "body": "把自己也当成一个值得长期观察的对象。\n\n这里收着我整理的自我探索资料，可以按课题、时间或场景阅读。部分原文沿用各自的访问权限。",
+    "cover": "./assets/entp.webp",
+    "keywords": "ENTP 人格 个人探索 观察手记"
   },
   {
     "id": "tool",
     "title": "视频转调研文档 Skill",
-    "summary": "从体验录屏里提取关键帧，顺着操作过程整理图文调研文档。",
+    "summary": "把一段 11 秒的房间录屏整理成四步图文。",
     "group": "games",
     "type": "repo",
     "source": "https://github.com/suantou007/diaoyan-skill",
-    "body": "做游戏编辑器调研时，我经常拿着一段长录屏，来回拖动进度条找图。\n\n我把这套工作做成了一个 Skill。从录屏中提取关键帧，分析产品操作流程，再整理成图文。单次调研能省下约 40 分钟，留出时间比较每个工具真正做出了什么。"
+    "body": "做游戏编辑器调研时，我经常拿着一段长录屏，来回拖动进度条找图。\n\n我把这套工作做成了一个 Skill。从录屏中提取关键帧，分析产品操作流程，再整理成图文。单次调研能省下约 40 分钟，留出时间比较每个工具真正做出了什么。",
+    "frames": [
+      {
+        "src": "./assets/f05.jpg",
+        "title": "翻开桌上的书",
+        "caption": "第一张糖纸「书页里的风」随故事一起出现。"
+      },
+      {
+        "src": "./assets/f11.jpg",
+        "title": "点窗户入夜",
+        "caption": "房间暗下来。窗边和桌上的光变成蓝色，收集栏多了一张糖纸。"
+      },
+      {
+        "src": "./assets/f15.jpg",
+        "title": "打开落地灯",
+        "caption": "暖光照亮书桌和墙面，窗外依旧是夜晚。"
+      },
+      {
+        "src": "./assets/f19.jpg",
+        "title": "抱抱小熊",
+        "caption": "弹窗里出现「小熊的口袋」，第三张糖纸亮了。"
+      }
+    ],
+    "related": "room"
   },
   {
     "id": "pocket",

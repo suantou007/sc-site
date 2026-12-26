@@ -8,7 +8,7 @@
 <title>内容编辑室 · 蒜头的小站</title>
 <link rel="icon" href="./logo.svg">
 <link rel="stylesheet" href="./editor.css">
-<script defer src="./editor.js"></script>
+<script defer src="./editor.js?v=gallery1"></script>
 </head>
 <body>
 <header>
@@ -28,7 +28,7 @@
  <section id="workspace" hidden>
   <details class="guide" id="guide">
    <summary>如何更新网站？</summary>
-   <p>新增内容时，先粘贴原文或项目链接，也可以直接写一篇文章。列表的顺序就是展示顺序，勾选「首页精选」可在主页推荐这条内容。</p>
+   <p>新增内容时，先粘贴原文或项目链接，也可以直接写一篇文章。所有内容都会出现在首页。可在同一栏内调整顺序，勾选「首页精选」会优先展示。</p>
    <p>在电脑端的 Chrome 或 Edge 里点「保存到站点」，选择放有 editor.html 的站点文件夹。用其他浏览器时点「导出文件」，将下载的文件命名为 content.js，替换该文件夹里的同名文件。建议先备份旧文件。</p>
    <p>保存后刷新主页检查效果。编辑仅影响本地文件，更新线上网站时需同步发布改过的 content.js 和新增的资源。请检查公开链接的阅读权限。</p>
   </details>
@@ -48,6 +48,8 @@
      <div class="grid">
       <label class="full">作品或文档链接 <span>可直接粘贴飞书、GitHub 或 B 站链接</span>
        <input id="url" type="text" spellcheck="false" inputmode="url" placeholder="https://… 或 ./room/index.html"></label>
+      <label class="full">预览视频 <span>选填，支持 MP4 或 WebM 直链。B 站链接贴在上方。</span>
+       <input id="video" type="text" spellcheck="false" inputmode="url" placeholder="https://…/clip.mp4 或 ./assets/clip.mp4"></label>
       <label class="full">标题 <span>必填</span>
        <input id="title" required placeholder="给作品取个名字"></label>
       <label class="full">一句话介绍<input id="summary" placeholder="它有什么好玩的？"></label>

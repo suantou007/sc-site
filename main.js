@@ -3,7 +3,7 @@
   const $ = (s) => document.querySelector(s),
     body = document.body,
     main = $('#content'),
-    side = $('#sidebar'),
+
     dlg = $('#panel'),
     inside = $('#inside');
   const e = (s) =>
@@ -33,7 +33,8 @@
     group = (x) => groups[x.group] || groups.fun;
   const pages = {
     home: '个人主页',
-    docs: '文档站',
+    docs: '文档与随笔',
+    tools: '工具与开源项目',
     about: '关于我',
     resume: '个人简历',
     all: '全部作品',
@@ -47,11 +48,11 @@
   const external = (u) => /^https?:/i.test(u),
     safe = (u) => (linkOK(u) ? e(u) : '#home'),
     out = 'target="_blank" rel="noopener noreferrer"';
-  const tag = (x) => x.label || type(x)[0],
-    count = (n) => String(n).padStart(2, '0');
+  const tag = (x) => x.label || type(x)[0];
+
   let base = 'home',
     modal = '',
-    layout = 'grid',
+
     sourceFocus,
     toastTimer;
   function store(k, val) {
@@ -67,30 +68,18 @@
     }
   }
   if (get('theme') === 'light') body.classList.add('light');
-  if (get('layout') === 'list') layout = 'list';
+
   const spark =
     '<svg aria-hidden="true" class="spark" viewBox="0 0 30 30" fill="currentColor" shape-rendering="crispEdges"><path d="M13 1h4v7h4v4h7v5h-7v4h-4v7h-4v-7H9v-4H2v-5h7V8h4z"/></svg>';
-  const brand =
-    '<a href="#home" class="brand"><img width="42" height="42" alt="" src="./logo.svg">蒜头的小站</a>';
-  const nav = (href, icon, title, tail = '') =>
-    `<a class="nav" data-nav="${href}" href="#${href}">${I(icon, 20)}${title}${tail}</a>`;
-  function sidebar() {
-    side.innerHTML = `<div class="side-brand">${brand}<button data-menu aria-label="关闭导航" class="compact">${I('X')}</button></div>
-<button class="search" data-search>${I('Search', 17)}搜索站内<kbd>⌘ K</kbd></button>
-<nav aria-label="主导航">${nav('home', 'House', '个人主页')}${nav('about', 'UserRound', '关于我')}${nav('docs', 'BookOpen', '文档站')}${nav('resume', 'FileText', '个人简历')}
-<h3>探索</h3>${Object.entries(groups)
-      .map(([id, [title, i]]) =>
-        nav(id, i, title, `<span class="num">${count(list.filter((x) => x.group === id).length)}</span>`),
-      )
-      .join('')}
-<h3>更多</h3><a class="nav" href="./room/index.html">${I('DoorOpen', 20)}我的房间${I('ArrowUpRight', 15)}</a>
-<a class="nav" href="${user.github}" ${out}>${I('Github', 20)}GitHub${I('ArrowUpRight', 15)}</a>
-</nav>
-<div class="side-foot"><span class="status"><i></i><span>持续探索中</span></span><button class="theme" data-theme></button></div>`;
-    $('#mobile').innerHTML =
-      `<button data-menu class="square" aria-label="打开导航">${I('Menu', 22)}</button>${brand}<button data-search class="square" aria-label="搜索站内">${I('Search', 21)}</button>`;
+  const brand = '<a href="#home" class="brand"><img width="42" height="42" alt="" src="./logo.svg">蒜头的小站</a>';
+  function masthead() {
+    $('#mast').innerHTML = `<div class="wrap">${brand}<div class="head-links">
+      <button class="search" data-search aria-label="站内搜索">${I('Search',17)}<span>搜索作品和文档</span><kbd>⌘ K</kbd></button>
+      <a class="square" aria-label="苏畅的 GitHub" title="GitHub" href="${safe(user.github)}" ${out}>${I('Github',21)}</a>
+      <button class="theme" data-theme></button></div></div>`;
     theme();
   }
+
   function theme() {
     const b = $('[data-theme]'),
       light = body.classList.contains('light');
@@ -98,21 +87,7 @@
     b.title = light ? '切换至夜间模式' : '切换至浅色模式';
     b.setAttribute('aria-label', b.title);
   }
-  function navState(id) {
-    document
-      .querySelectorAll('[data-nav]')
-      .forEach((a) =>
-        a.dataset.nav === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'),
-      );
-  }
-  function menu(on) {
-    body.classList.toggle('show-nav', on);
-    $('#veil').hidden = !on;
-    side.inert = matchMedia('(max-width: 820px)').matches && !on;
-    main.inert = on;
-    $('#mobile').inert = on;
-    if (on) side.querySelector('[data-menu]').focus();
-  }
+
   function notice(s) {
     $('#notice').textContent = s;
     $('#notice').classList.add('shown');
@@ -135,78 +110,172 @@
 <button class="ocean" data-audio aria-label="开启海浪声" aria-pressed="false" title="开启海浪声">${I('VolumeX', 17)}</button></section>`;
   }
   function art(x) {
+    if(x.frames?.length && !x.cover) return `<div class="pic frame-wall">${x.frames.map(f=>
+      `<img src="${safe(f.src)}" alt="" loading="lazy">`).join('')}<span class="badge">${I('Film',14)}图文样例</span></div>`;
     const img = linkOK(x.cover) || /^data:image\/(png|webp|jpeg|avif|gif);base64,/.test(x.cover || '');
     return `<div class="pic ${img ? '' : 'fallback'}" data-art="${e(x.id)}">${img ? `<img alt="" loading="${x.featured ? 'eager' : 'lazy'}" src="${e(x.cover)}">` : ''}
 <div class="deco">${x.id === 'manual' ? '<img src="./logo.svg" alt="">' : I(type(x)[1], 56)}</div>
-<span class="badge">${I(type(x)[1], 14)}${e(tag(x))}</span>${x.duration ? `<time>${e(x.duration)}</time>` : ''}
-${x.type === 'video' ? '<span class="play">' + I('Play', 19) + '</span>' : ''}</div>`;
+<span class="badge">${I(type(x)[1], 14)}${e(tag(x))}</span>${x.duration && !videoFile(x) ? `<time>${e(x.duration)}</time>` : ''}
+${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + '</span>' : ''}</div>`;
   }
+  const videoFile = x => {
+    const u = x.video || (x.type === 'video' ? x.url : '');
+    return linkOK(u) && /\.(?:mp4|webm)(?:[?#].*)?$/i.test(u) ? u : '';
+  };
   function target(x) {
-    if ((x.id === 'room' && x.url) || (!x.body && !x.source && x.url)) return x.url;
+    if (['manual','room','letter'].includes(x.id) && x.url) return x.url;
+    if (!x.body && !x.source && !videoFile(x) && x.url) return x.url;
     return '#' + x.id;
   }
-  function card(x) {
-    const u = target(x);
-    return `<a href="${safe(u)}" ${external(u) ? out : ''} class="card" data-card="${e(x.id)}">${art(x)}
-<div class="copy"><div class="cardtop"><h3>${e(x.title)}</h3>${I('ArrowUpRight', 19)}</div><p>${e(x.summary)}</p></div></a>`;
+  function link(u, html, cls='', more='') {
+    return `<a href="${safe(u)}" class="${cls}" ${external(u) ? out : ''} ${more}>${html}</a>`;
   }
   function row(x) {
     const u = target(x);
-    return `<a class="row" href="${safe(u)}" ${external(u) ? out : ''}><span class="row-i ${e(x.group)}">${I(type(x)[1], 20)}</span><div><strong>${e(x.title)}</strong><p>${e(x.summary)}</p></div><span class="cat">${e(group(x)[0])}</span>${I(external(u) ? 'ArrowUpRight' : 'ChevronRight', 17)}</a>`;
+    return link(u,`<span class="row-i ${e(x.group)}">${I(type(x)[1],20)}</span><div><strong>${e(x.title)}</strong><p>${e(x.summary)}</p></div><span class="cat">${e(external(u)? '打开原文' : group(x)[0])}</span>${I(external(u)?'ArrowUpRight':'ChevronRight',17)}`,'row');
   }
-  const feed = (xs, mode = 'grid') =>
-    `<div class="${mode === 'grid' ? 'cards' : 'rows'}">${xs.map(mode === 'grid' ? card : row).join('')}</div>`;
-  const title = (s, t = '', to = '') =>
-    `<div class="heading"><h2>${s}</h2>${t ? `<a class="more" href="#${to}">${t}${I('ArrowRight', 16)}</a>` : ''}</div>`;
-  const footer = () =>
-    `<footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp', 15)}</button></footer>`;
+  function card(x) {
+    const file = videoFile(x);
+    const u = linkOK(x.url) && x.url !== file ? x.url : linkOK(x.source) ? x.source : '#'+x.id;
+    const actionable = !u.startsWith('#');
+    const label = x.url && x.url !== file ? x.action || '打开作品' : actionable ? 'GitHub' : x.id === 'stringlight' ? '查看界面' : x.action || '查看详情';
+    const head = file
+      ? `<button class="sleeve" data-watch="${e(x.id)}" aria-label="播放${e(x.title)}预览">${art(x)}
+      <span class="clip-tag">${I('Play',14)}预览 ${e(x.duration || '')}</span></button>`
+      : link(x.frames?'#'+x.id:u,art(x),'sleeve',`aria-label="${e(x.frames?'打开样例':label)} · ${e(x.title)}"`);
+    const notes = x.frames ? link('#'+x.id, I('Image',15)+'看样例','note-link') :
+      x.body && actionable ? link('#'+x.id, I('NotebookText',15)+'手记','note-link',`aria-label="阅读${e(x.title)}手记"`) : '';
+    return `<div class="card" data-card="${e(x.id)}">
+      <div class="stage">${head}</div>
+      <div class="copy"><h3>${link(u,e(x.title))}</h3><p>${e(x.summary)}</p>
+      <div class="jump">${link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',15),'go')}${notes}</div></div>
+    </div>`;
+  }
+  function rail(id, title, items, paint=card) {
+    if(!items.length) return '';
+    return `<section class="strip" id="s-${id}" aria-labelledby="h-${id}">
+      <div class="heading"><h2 id="h-${id}">${title}</h2>
+        <div class="turn" hidden>
+          <span class="position"></span>
+          <button data-step="-1" aria-label="${title}，上一项">${I('ChevronLeft',18)}</button>
+          <button data-step="1" aria-label="${title}，下一项">${I('ChevronRight',18)}</button>
+        </div>
+      </div>
+      <div class="shelf${items.length===2?' pair':''}" tabindex="0" aria-label="${title}，左右滑动浏览">${items.map(paint).join('')}</div>
+    </section>`;
+  }
+  function personal(x) {
+    const letter = x.id === 'letter';
+    return link(x.url,`<div><small>${letter ? '年度信　/　2026' : 'ENTP　/　自我探索'}</small>
+      <h3>${e(x.title)}</h3><p>${e(x.summary)}</p>
+      <span>${letter?'拆开这封信':'去 ENTP 小站'}${I(letter?'ArrowRight':'ArrowUpRight',16)}</span></div>
+      <img src="${safe(x.cover)}" alt="" loading="lazy">`, 'personal '+(letter?'mail':'entp'),`data-card="${e(x.id)}"`);
+  }
   function home() {
-    const f = list.filter((x) => x.featured),
-      docs = list.filter((x) => x.type === 'doc').slice(0, 4);
-    return (
-      hero() +
-      `<div class="wrap home-wrap"><section>${title(f.length ? '精选作品' : '作品与探索', '查看全部', 'all')}${feed(f.length ? f : list.slice(0, 3))}</section>
-<section class="writing">${title('文档与随笔', '进入文档站', 'docs')}${feed(docs, 'rows')}</section>${footer()}</div>`
-    );
+    const pick = id => byId(id);
+    const shelves = {games:[],fun:[],self:[],tools:[],docs:[]};
+    for(const x of list) {
+      let section = x.id==='manual' || x.id==='letter' ? 'self' :
+        x.type==='doc' ? 'docs' :
+        x.type==='video' || x.type==='music' || x.id==='stringlight' ? 'fun' :
+        x.type==='repo' || x.id==='pocket' ? 'tools' :
+        x.type==='game' || x.group==='games' || x.id==='room' || x.id==='earth' ? 'games' : 'fun';
+      shelves[section].push(x);
+    }
+    for (const items of Object.values(shelves)) items.sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
+    const about = pick('aboutme');
+    const cards = shelves.self;
+    return hero()+`<div class="wrap home-wrap">
+      ${rail('games','游戏与互动',shelves.games)}
+      ${cards.length ? `<section id="s-self" class="portraits" aria-label="年度信和 ENTP">${cards.map(personal).join('')}</section>` : ''}
+      ${rail('fun','视频与趣味实验',shelves.fun)}
+      ${rail('tools','工具与开源项目',shelves.tools)}
+      ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2>${about?.url?link(about.url,'飞书文档站'+I('ArrowUpRight',16),'more'):''}</div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
+      <footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp',15)}</button></footer>
+    </div>`;
   }
-  function archive(id) {
-    const xs =
-      id === 'all'
-        ? list.filter((x) => x.type !== 'doc')
-        : id === 'docs'
-          ? list.filter((x) => x.type === 'doc' && x.id !== 'aboutme')
-          : list.filter((x) => x.group === id);
-    const about = byId('aboutme'),
-      docs = id === 'docs';
-    const desc =
-      groups[id]?.[2] ||
-      (docs
-        ? '我的阅记、产品体验和创作手记，原文也在飞书里持续更新。'
-        : '可以玩的、可以看的，还有我平时给自己做的小工具。');
-    return `<div class="wrap archive">
-<a class="back" href="#home">${I('ArrowLeft', 16)} 返回主页</a>
-<div class="page-title"><h1>${pages[id]}<sup>${count(xs.length)}</sup></h1><p>${desc}</p></div>
-${docs && about ? `<a class="feishu" href="${safe(about.url)}" ${out}><img src="./logo.svg" alt=""><div><strong>${e(about.title)}</strong><span>在飞书查看完整文档 ${I('ArrowUpRight', 16)}</span></div></a>` : ''}
-<div class="bar"><div class="tabs">${(id === 'all' || docs ? ['all', 'games', 'fun', 'self'] : ['all', 'works', 'docs']).map((s, i) => `<button data-filter="${s}" aria-pressed="${i === 0}">${groups[s]?.[0] || { all: '全部', works: '作品', docs: '文档' }[s]}</button>`).join('')}</div>
-<div class="views">${['grid', 'list'].map((s, i) => `<button aria-label="${i ? '列表' : '网格'}视图" data-view="${s}" aria-pressed="${(docs ? 'list' : layout) === s}">${I(i ? 'List' : 'LayoutGrid', 18)}</button>`).join('')}</div></div>
-<section id="results">${feed(xs, docs ? 'list' : layout)}</section>${id === 'self' ? '<div class="actions">' + btn('#resume', '个人简历', 'ArrowRight') + '</div>' : ''}${footer()}</div>`;
+  function initShelves() {
+    for (const rail of document.querySelectorAll('.shelf')) {
+      const controls = rail.previousElementSibling.querySelector('.turn');
+      const prev = controls.querySelector('[data-step="-1"]'), next = controls.querySelector('[data-step="1"]');
+      const stride = () => rail.children.length>1 ? rail.children[1].offsetLeft-rail.children[0].offsetLeft : rail.clientWidth;
+      function sync() {
+        const overflow = rail.scrollWidth-rail.clientWidth;
+        controls.hidden = overflow < 3;
+        rail.tabIndex = controls.hidden ? -1:0;
+        prev.disabled = rail.scrollLeft<2;
+        next.disabled = rail.scrollLeft>overflow-2;
+        const i = Math.min(rail.children.length-1,Math.max(0,Math.round(rail.scrollLeft/stride())));
+        const end = Math.min(rail.children.length,i+Math.max(1,Math.round(rail.clientWidth/stride())));
+        controls.querySelector('.position').textContent = (end>i+1 ? `${i+1}–${end}` : `${i+1}`)+' / '+rail.children.length;
+      }
+      function step(delta) {
+        rail.scrollBy({left:delta*stride(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant':'smooth'});
+      }
+      controls.onclick = ev => {
+        const btn=ev.target.closest('[data-step]');
+        if(btn)step(Number(btn.dataset.step));
+      };
+      rail.onkeydown=ev=>{
+        if(ev.target.closest('video')||!['ArrowLeft','ArrowRight'].includes(ev.key))return;
+        ev.preventDefault();step(ev.key==='ArrowLeft'?-1:1);
+      };
+      let drag;
+      rail.addEventListener('pointerdown', ev=>{
+        if(ev.pointerType!=='mouse'||ev.button!==0||ev.target.closest('video'))return;
+        drag={x:ev.clientX,left:rail.scrollLeft,id:ev.pointerId};
+      });
+      rail.addEventListener('dragstart',ev=>ev.preventDefault());
+      rail.addEventListener('pointermove',ev=>{
+        if(!drag||drag.id!==ev.pointerId||!(ev.buttons&1)||rail.scrollWidth<=rail.clientWidth)return;
+        const dx=ev.clientX-drag.x;
+        if(!drag.moved && Math.abs(dx)>6){
+          drag.moved=true;rail.setPointerCapture(ev.pointerId);rail.classList.add('dragging');
+        }
+        if(drag.moved)rail.scrollLeft=drag.left-dx;
+      });
+      const drop=ev=>{
+        if(!drag||drag.id!==ev.pointerId)return;
+        if(drag.moved) {
+          const dx=ev.clientX-drag.x;
+          const shift=Math.abs(dx)>32?Math.sign(dx)*Math.max(1,Math.round(Math.abs(dx)/stride())):0;
+          rail.classList.remove('dragging');
+          rail.scrollTo({left:drag.left-shift*stride(),behavior:'instant'});
+        }
+        drag=null;
+      };
+      rail.addEventListener('pointerup',drop);
+      rail.addEventListener('pointercancel',drop);
+      rail.addEventListener('scroll',sync,{passive:true});
+      new ResizeObserver(sync).observe(rail);
+      sync();
+    }
   }
-  function filter() {
-    const f = $('[data-filter][aria-pressed=true]').dataset.filter;
-    const mode = $('[data-view][aria-pressed=true]').dataset.view;
-    const xs = list.filter(
-      (x) =>
-        (base === 'docs'
-          ? x.type === 'doc' && x.id !== 'aboutme'
-          : base === 'all'
-            ? x.type !== 'doc'
-            : x.group === base) &&
-        (f === 'all' ||
-          f === x.group ||
-          (f === 'works' && x.type !== 'doc') ||
-          (f === 'docs' && x.type === 'doc')),
-    );
-    $('#results').innerHTML = xs.length ? feed(xs, mode) : '<p class="empty">这里暂时没有内容。</p>';
+  function startClip(button) {
+    const x=byId(button.dataset.watch);
+    const file=videoFile(x);
+    if(!file) return;
+    main.querySelectorAll('.stage video').forEach(v=>v.pause());
+    const stage=button.closest('.stage');
+    const video=document.createElement('video');
+    video.controls=video.playsInline=true;
+    video.setAttribute('aria-label',x.title+'预览');
+    if(linkOK(x.poster || x.cover))video.poster=x.poster || x.cover;
+    const close=document.createElement('button');
+    close.className='end-clip';
+    close.setAttribute('aria-label','关闭预览');
+    close.innerHTML=I('X',17);
+    close.onclick=()=>{
+      video.pause();video.remove();close.remove();
+      button.hidden=false;button.focus({preventScroll:true});
+    };
+    video.onended=()=>{if(document.activeElement===video)close.focus({preventScroll:true})};
+    video.onerror=()=>{if(video.isConnected){close.click();notice('视频暂未加载，请稍后重试或打开作品。')}};
+    button.hidden=true;
+    stage.append(video,close);
+    video.src=file;
+    video.play().catch(()=>{});
+    video.focus({preventScroll:true});
   }
 
   function section(text) {
@@ -226,8 +295,8 @@ ${docs && about ? `<a class="feishu" href="${safe(about.url)}" ${out}><img src="
       url = linkOK(x.url);
     return (
       topbar() +
-      (x.video && /^\.\/assets\/[a-zA-Z0-9_-]+\.mp4$/.test(x.video)
-        ? `<video controls playsinline muted preload="metadata" poster="${safe(x.cover)}" src="${safe(x.video)}" aria-label="${e(x.title)}演示"></video>`
+      (videoFile(x)
+        ? `<video controls playsinline muted preload="metadata" poster="${safe(x.poster || x.cover || x.screenshot)}" src="${safe(videoFile(x))}" aria-label="${e(x.title)}演示"></video>`
         : x.cover && x.type === 'video' && url
           ? `<a class="film-link" href="${safe(x.url)}" ${external(x.url) ? out : ''} aria-label="${e(x.action || '播放影片')}">${art(x)}</a>`
           : x.cover ? art(x) : '') +
@@ -235,6 +304,9 @@ ${docs && about ? `<a class="feishu" href="${safe(about.url)}" ${out}><img src="
 <div class="sub">${e(group(x)[0])}　/　${e(tag(x))}</div><h2>${e(x.title)}</h2>
 ${url || src ? `<div class="actions">${url ? btn(x.url, x.action || '查看作品', external(x.url) ? 'ArrowUpRight' : 'ArrowRight') : ''}${src ? btn(x.source, 'GitHub', 'ArrowUpRight', url ? 'outline' : 'primary', 'Github') : ''}</div>` : ''}
 <div class="prose">${section(x.body || x.summary)}</div>
+${x.frames ? `<h3>从一段房间录屏到四张关键帧</h3>
+<div class="prose"><p>点桌上的书，翻到一段故事，还能捡到一张糖纸。房间里的物件各自藏着什么？收集栏给了访客继续找下去的理由。</p></div>
+${x.frames.map((f,i)=>`<figure class="evidence"><img width="960" height="540" src="${safe(f.src)}" loading="lazy" alt="${e(f.title)}"><figcaption><strong>0${i+1}　${e(f.title)}</strong>${e(f.caption)}</figcaption></figure>`).join('')}` : ''}
 ${linkOK(x.screenshot) ? `<img class="detail-shot" src="${safe(x.screenshot)}" alt="${e(x.title)}应用界面" loading="lazy">` : ''}
 ${related ? '<div class="related">延伸阅读与体验</div>' + row(related) : ''}</article>`
     );
@@ -271,6 +343,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     sourceFocus = null;
   }
   function show(id, html) {
+    document.querySelectorAll("video").forEach(v=>v.pause());
     if (!dlg.open) sourceFocus = document.activeElement;
     modal = id;
     inside.innerHTML = html;
@@ -285,12 +358,12 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     hide();
     if (id !== 'search' && id) {
       history.replaceState(null, '', '#' + base);
-      navState(base);
+
       document.title = pages[base] + ' · 蒜头的小站';
     }
   }
   function search() {
-    menu(false);
+
     if (modal) dismiss();
     show(
       'search',
@@ -329,6 +402,12 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     }
     input.oninput = change;
     input.onkeydown = (ev) => {
+      if (ev.isComposing) return;
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        dismiss();
+        return;
+      }
       if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault();
         select(cursor + (ev.key === 'ArrowDown' ? 1 : -1));
@@ -396,27 +475,21 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     }
   }
   function route() {
-    menu(false);
-    const hash = location.hash.slice(1) || 'home';
-    const item = byId(hash);
-    const id = item || Object.hasOwn(pages, hash) ? hash : 'home';
-    const overlay = item || ['resume', 'about'].includes(id);
-    document.title = id === 'home' ? '蒜头的小站 · 苏畅' : (item?.title || pages[id]) + ' · 蒜头的小站';
-    if (overlay) {
-      if (!main.children.length) main.innerHTML = home();
-      navState(item ? base : id);
-      show(id, item ? article(item) : id === 'resume' ? resume() : biography());
+    const hash=location.hash.slice(1)||'home';
+    const item=byId(hash);
+    const id=item||Object.hasOwn(pages,hash)?hash:'home';
+    document.title=id==='home'?'蒜头的小站 · 苏畅':(item?.title||pages[id])+' · 蒜头的小站';
+    if(item||['about','resume'].includes(id)){
+      show(id,item?article(item):id==='resume'?resume():biography());
       return;
     }
-    if (modal) hide();
-    if (base !== id || !main.children.length) {
-      stopSound();
-      base = id;
-      main.innerHTML = id === 'home' ? home() : archive(id);
-    }
-    navState(base);
-    window.scrollTo(0, 0);
+    if(modal) hide();
+    base=id;
+    const dest=$('#s-'+(id==='all'?'games':id));
+    if(dest)dest.scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
   }
+
   function action(ev) {
     const hit = ev.target.closest('button,a');
     if (!hit) return;
@@ -431,7 +504,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
         }
         route();
       } else if (modal === 'search') hide();
-    } else if ('menu' in d) menu(!body.classList.contains('show-nav'));
+    } else if ('watch' in d) startClip(hit);
     else if ('close' in d) dismiss();
     else if ('search' in d) search();
     else if ('audio' in d) toggleAudio();
@@ -440,17 +513,6 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       store('theme', body.classList.contains('light') ? 'light' : 'dark');
       theme();
     } else if ('top' in d) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else if ('filter' in d || 'view' in d) {
-      const v = 'view' in d;
-      document
-        .querySelectorAll(v ? '[data-view]' : '[data-filter]')
-        .forEach((x) => x.setAttribute('aria-pressed', String(x === hit)));
-      if (v && base !== 'docs') {
-        layout = d.view;
-        store('layout', layout);
-      }
-      filter();
-    }
   }
   document.addEventListener('click', action);
   document.addEventListener(
@@ -470,17 +532,21 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     ev.preventDefault();
     dismiss();
   });
-  $('#veil').onclick = () => menu(false);
+
   document.addEventListener('keydown', (ev) => {
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
       search();
     }
-    if (ev.key === 'Escape' && body.classList.contains('show-nav')) menu(false);
+    if(ev.key==='Escape'&&!dlg.open)document.activeElement?.closest('.stage')?.querySelector('.end-clip')?.click();
   });
   window.addEventListener('hashchange', route);
   window.addEventListener('pagehide', stopSound);
-  matchMedia('(max-width:820px)').addEventListener('change', () => menu(false));
-  sidebar();
+  masthead();
+  main.innerHTML=home();
+  initShelves();
+  document.addEventListener('play',ev=>{
+    if(ev.target.tagName==='VIDEO')document.querySelectorAll('video').forEach(v=>{if(v!==ev.target)v.pause()});
+  },true);
   route();
 })();

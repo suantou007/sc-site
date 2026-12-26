@@ -1,0 +1,25 @@
+* {box-sizing:border-box}
+html {background:#f5efe4;color:#34383e}
+body {margin:0;background:linear-gradient(90deg,#fff7e765,transparent 23% 77%,#fff7e765);font:16px/1.8 "PingFang SC","Microsoft YaHei",sans-serif}
+a {text-decoration:none;color:#28486c}
+a:hover {text-decoration:underline}
+header div,main {max-width:820px;margin:auto}
+header div {display:flex;justify-content:space-between;align-items:center;padding:24px 8px;font-size:14px}
+article {box-shadow:0 8px 34px #744e1511,0 1px 4px #57442f0e;background:#fffcf5;padding:72px clamp(25px,8vw,93px);font:19px/2.06 "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;letter-spacing:.025em}
+.heading {text-align:center;color:#203d64}
+.heading small {font:14px/1.7 "PingFang SC",sans-serif;letter-spacing:.13em;color:#8d6541}
+h1 {font-weight:650;font-size:clamp(30px,5vw,44px);line-height:1.45;letter-spacing:.14em;margin:18px 0}
+.rule {display:flex;align-items:center;gap:18px;margin:2.35em auto 2em;color:#254972}
+.rule:before,.rule:after {content:'';flex:1;height:1px;background:#c9b99f}
+svg {width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+section:first-of-type p:first-of-type {color:#234976;font-size:1.16em}
+p {margin:0 0 .95em}
+.sign {margin:2em 0 0;text-align:right;color:#294d79}
+.sign p {margin:0;font-size:.92em}
+.sign p:nth-child(2) {font:italic 1.6em/1.65 Georgia,serif}
+footer {margin:30px auto 80px;text-align:center;font-size:14px}
+.room {display:flex;background:#152034;color:#c8cedc;text-align:left;gap:24px;align-items:center;font-size:14px;margin-bottom:24px;border-radius:15px;overflow:hidden}
+.room img {width:33%;height:148px;object-fit:cover}
+.room strong {display:block;font-size:clamp(15px,2.4vw,23px);color:#fff;margin-top:5px}
+@media(max-width:850px){header div {padding:18px 20px}article{padding:36px clamp(21px,6vw,50px);font-size:17.5px;line-height:1.98}footer{margin:20px 15px 50px}.rule{margin:1.6em auto}.room{gap:14px;font-size:12px;padding-right:9px}.room img{height:115px;width:29%}}
+@media print {header,footer{display:none}article{padding:0;box-shadow:none}}
