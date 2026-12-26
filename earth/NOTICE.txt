@@ -3,6 +3,7 @@ Earth Online · 公开作品体验版
 原项目自带样例图（仅作展示）来自 Pexels，Arina Krasnikova，https://www.pexels.com/photo/cold-drink-with-ice-cube-7376916/
 
 字体许可见 fonts/OFL-*.txt。
+Earth Gallery Serif、Hand 和 Display 为站点界面制作的字体子集，分别来自 Noto Serif SC、LXGW WenKai Lite 和 Smiley Sans Oblique。保留各原字体的 SIL Open Font License。
 
 @google/model-viewer 4.3.1 / Apache-2.0
 
