@@ -227,7 +227,7 @@ ${docs && about ? `<a class="feishu" href="${safe(about.url)}" ${out}><img src="
     return (
       topbar() +
       (x.video && /^\.\/assets\/[a-zA-Z0-9_-]+\.mp4$/.test(x.video)
-        ? `<video controls playsinline muted preload="none" poster="${safe(x.cover)}" src="${safe(x.video)}" aria-label="${e(x.title)}演示"></video>`
+        ? `<video controls playsinline muted preload="metadata" poster="${safe(x.cover)}" src="${safe(x.video)}" aria-label="${e(x.title)}演示"></video>`
         : x.cover && x.type === 'video' && url
           ? `<a class="film-link" href="${safe(x.url)}" ${external(x.url) ? out : ''} aria-label="${e(x.action || '播放影片')}">${art(x)}</a>`
           : x.cover ? art(x) : '') +
