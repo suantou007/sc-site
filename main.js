@@ -140,8 +140,11 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const actionable = !u.startsWith('#');
     const label = x.url && x.url !== file ? x.action || '打开作品' : actionable ? 'GitHub' : x.id === 'stringlight' ? '查看界面' : x.action || '查看详情';
     const head = file
-      ? `<button class="sleeve" data-watch="${e(x.id)}" aria-label="播放${e(x.title)}预览">${art(x)}
-      <span class="clip-tag">${I('Play',14)}预览 ${e(x.duration || '')}</span></button>`
+      ? `<button class="sleeve" data-watch="${e(x.id)}" aria-label="播放${e(x.title)}预览">
+      <video muted playsinline loop preload="none" aria-hidden="true" data-src="${safe(file)}"></video>
+      ${art(x)}
+      <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
+      <a class="expand-clip" href="#${e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
       : link(x.frames?'#'+x.id:u,art(x),'sleeve',`aria-label="${e(x.frames?'打开样例':label)} · ${e(x.title)}"`);
     const notes = x.frames ? link('#'+x.id, I('Image',15)+'看样例','note-link') :
       x.body && actionable ? link('#'+x.id, I('NotebookText',15)+'手记','note-link',`aria-label="阅读${e(x.title)}手记"`) : '';
@@ -251,31 +254,74 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       sync();
     }
   }
-  function startClip(button) {
-    const x=byId(button.dataset.watch);
-    const file=videoFile(x);
-    if(!file) return;
-    main.querySelectorAll('.stage video').forEach(v=>v.pause());
-    const stage=button.closest('.stage');
-    const video=document.createElement('video');
-    video.controls=video.playsInline=true;
-    video.setAttribute('aria-label',x.title+'预览');
-    if(linkOK(x.poster || x.cover))video.poster=x.poster || x.cover;
-    const close=document.createElement('button');
-    close.className='end-clip';
-    close.setAttribute('aria-label','关闭预览');
-    close.innerHTML=I('X',17);
-    close.onclick=()=>{
-      video.pause();video.remove();close.remove();
-      button.hidden=false;button.focus({preventScroll:true});
+  // IntersectionObserver includes clipping by both the horizontal shelf and the viewport.
+  const previews = new Map();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let suspended = false;
+  function watchClip(video) {
+    const button = video.closest('[data-watch]');
+    const title = button && byId(button.dataset.watch).title;
+    const area = button || video;
+    const inDialog = !button;
+    let inView = false;
+    let manual = null;
+    const visible = () => inView && !suspended && !document.hidden && dlg.open === inDialog;
+    function play() {
+      video.muted = true;
+      if (!video.hasAttribute('src')) video.src = video.dataset.src;
+      if (video.error) video.load();
+      // Low power mode may reject autoplay. Keep the cover and tap target available.
+      video.play().catch(() => {});
+    }
+    function sync() {
+      if (!visible() || !(manual ?? !reducedMotion.matches)) video.pause();
+      else if (video.paused && !video.error) play();
+    }
+    function updateButton() {
+      if (!button) return;
+      button.classList.toggle('playing', !video.paused);
+      button.setAttribute('aria-label', (video.paused ? '播放' : '暂停') + title + '预览');
+    }
+    video.onplaying = () => {
+      if (!visible()) { video.pause(); return; }
+      button?.classList.add('has-frame');
+      updateButton();
     };
-    video.onended=()=>{if(document.activeElement===video)close.focus({preventScroll:true})};
-    video.onerror=()=>{if(video.isConnected){close.click();notice('视频暂未加载，请稍后重试或打开作品。')}};
-    button.hidden=true;
-    stage.append(video,close);
-    video.src=file;
-    video.play().catch(()=>{});
-    video.focus({preventScroll:true});
+    video.onpause = () => {
+      if (!button && visible() && video.paused && !reducedMotion.matches) manual = false;
+      updateButton();
+    };
+    video.onerror = () => {
+      button?.classList.remove('has-frame','playing');
+      if (button) button.setAttribute('aria-label', '重试播放' + title + '预览');
+      if (manual && visible()) notice('视频暂未加载，请稍后重试或打开作品。');
+    };
+    if (button) {
+      button.onclick = () => {
+        manual = video.paused || !button.classList.contains('has-frame') || !!video.error;
+        if (manual) play();
+        else video.pause();
+      };
+    } else {
+      video.onplay = () => { if (manual === false || reducedMotion.matches) manual = true; };
+    }
+    const observer = new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1];
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+      sync();
+    }, {threshold: 0.5, rootMargin: button ? `-${$('#mast').offsetHeight}px 0px 0px` : '0px'});
+    observer.observe(area);
+    previews.set(video, {sync, observer});
+  }
+  function refreshClips() {
+    for (const {sync} of previews.values()) sync();
+  }
+  function clearDialogClip() {
+    const video = inside.querySelector('video');
+    if (!video) return;
+    previews.get(video)?.observer.disconnect();
+    previews.delete(video);
+    video.pause();
   }
 
   function section(text) {
@@ -335,15 +381,16 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     );
   }
   function hide() {
-    inside.querySelector('video')?.pause();
+    clearDialogClip();
     if (dlg.open) dlg.close();
     body.classList.remove('show-panel');
     modal = '';
     if (sourceFocus?.isConnected) sourceFocus.focus({ preventScroll: true });
     sourceFocus = null;
+    refreshClips();
   }
   function show(id, html) {
-    document.querySelectorAll("video").forEach(v=>v.pause());
+    clearDialogClip();
     if (!dlg.open) sourceFocus = document.activeElement;
     modal = id;
     inside.innerHTML = html;
@@ -351,6 +398,9 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     dlg.className = id === 'search' ? 'search-panel' : '';
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
+    const video = inside.querySelector('video');
+    if (video) watchClip(video);
+    refreshClips();
     inside.querySelector('input,button')?.focus({ preventScroll: true });
   }
   function dismiss() {
@@ -504,8 +554,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
         }
         route();
       } else if (modal === 'search') hide();
-    } else if ('watch' in d) startClip(hit);
-    else if ('close' in d) dismiss();
+    } else if ('close' in d) dismiss();
     else if ('search' in d) search();
     else if ('audio' in d) toggleAudio();
     else if ('theme' in d) {
@@ -538,15 +587,15 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       ev.preventDefault();
       search();
     }
-    if(ev.key==='Escape'&&!dlg.open)document.activeElement?.closest('.stage')?.querySelector('.end-clip')?.click();
   });
   window.addEventListener('hashchange', route);
-  window.addEventListener('pagehide', stopSound);
+  window.addEventListener('pagehide', () => { suspended = true; refreshClips(); stopSound(); });
+  window.addEventListener('pageshow', () => { suspended = false; refreshClips(); });
+  document.addEventListener('visibilitychange', refreshClips);
+  reducedMotion.addEventListener('change', refreshClips);
   masthead();
   main.innerHTML=home();
   initShelves();
-  document.addEventListener('play',ev=>{
-    if(ev.target.tagName==='VIDEO')document.querySelectorAll('video').forEach(v=>{if(v!==ev.target)v.pause()});
-  },true);
+  main.querySelectorAll('[data-watch] video').forEach(watchClip);
   route();
 })();

@@ -1138,7 +1138,7 @@ article .actions {
 .home-wrap > section + section {margin-top:clamp(38px,4vw,64px)}
 .turn {gap:9px}
 [hidden] { display:none!important }
-.turn button,.end-clip {
+.turn button,.expand-clip {
   display:grid;
   place-items:center;
   width:34px;
@@ -1179,8 +1179,22 @@ article .actions {
 .sleeve,.stage .pic,.stage video {display:block;width:100%;height:100%;text-align:left;position:absolute;inset:0}
 .stage .pic {display:grid}
 .sleeve:hover {color:inherit}
-.stage video{background:#080e17;object-fit:contain}
-.end-clip {position:absolute;top:9px;right:9px;background:#060d1dde;color:#fff}
+.stage video {background:#080e17;object-fit:contain;pointer-events:none}
+.stage [data-watch] .pic {transition:opacity .18s ease}
+.stage .has-frame .pic {opacity:0}
+.expand-clip {
+  position:absolute;bottom:10px;right:11px;
+  border-color:#ffffff32;background:#040b17c9;color:white;
+}
+.expand-clip:hover {color:var(--mint)}
+.stage [data-watch]:focus-visible {outline-offset:-3px}
+.clip-tag i,.playing .clip-tag svg {display:none}
+.playing .clip-tag i {
+  display:block;width:9px;height:11px;
+  border-inline:3px solid currentColor;
+}
+.playing .clip-tag,.stage:has(.playing) .expand-clip {opacity:.72}
+.stage:is(:hover,:focus-within) :is(.clip-tag,.expand-clip) {opacity:1}
 .copy {flex:1;display:flex;flex-direction:column}
 .copy h3 {font-size:clamp(18px,1.45vw,22px);line-height:1.4;font-weight:650;overflow-wrap:anywhere}
 .copy h3 a:hover,.jump a:hover,.personal:hover span {text-decoration:underline;text-underline-offset:4px}
