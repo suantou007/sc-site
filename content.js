@@ -2,17 +2,18 @@ window.entries = [
   {
     "id": "room",
     "title": "My Favorite Room",
-    "summary": "拉一下灯绳，找找藏在房间里的八张糖纸。",
+    "summary": "点亮落地灯，翻翻书，找出四张藏在房间里的糖纸。",
     "group": "fun",
     "type": "project",
     "featured": true,
-    "cover": "./room/night-on.webp",
-    "url": "./room/index.html",
+    "cover": "./assets/real-room.webp",
+    "url": "./my-favorite-room/index.html",
     "action": "走进房间",
     "label": "互动体验",
     "keywords": "我的房间 最喜欢的房间 原创互动网站 收集",
-    "video": "./assets/room.mp4",
-    "duration": "00:11"
+    "video": "./assets/real-room.mp4",
+    "duration": "00:11",
+    "ring": 1
   },
   {
     "id": "shanhai",
@@ -29,23 +30,25 @@ window.entries = [
     "body": "如果从一张图鉴出发，亲自走进《山海经》里的山川，会碰上什么？\n\n《山海图鉴 · 五境行》是一款可以在浏览器里玩的 3D 动作游戏。从大荒出发，穿过山水，寻找异兽。你可以停下来观察它们，也可以试着在交手中找到闪避和反击的时机。\n\n我把试玩入口和公开的项目代码都放在这里。",
     "video": "./assets/shanhai.mp4",
     "duration": "00:10",
-    "poster": "./assets/battle.webp"
+    "poster": "./assets/battle.webp",
+    "ring": 2
   },
   {
     "id": "earth",
     "title": "Earth Online",
-    "summary": "我把三段日常做成了藏品，在夜色里开了一间 3D 博物馆。",
+    "summary": "把日常做成纪念章和 3D 藏品，按主题给自己策一次展。",
     "group": "self",
     "type": "project",
     "featured": true,
-    "cover": "./museum/overview.webp",
-    "url": "./museum/index.html",
+    "cover": "./assets/earth-screen.webp",
+    "url": "./earth/index.html",
     "label": "个人博物馆",
-    "action": "进入展厅",
-    "body": "我想把游戏里收集物品的快乐带回现实。一张照片、一段经历，能不能也变成一件可以拿在手里端详的纪念物？\n\n我为 Earth Online 做了展台和展品，也尝试让 AI 把图文记录转化为纪念章和 3D 纪念物。选哪件展品、怎么讲这段经历，仍然由亲历者决定。\n\n夜色里的圆形展厅，陈列着一朵像素花、一台借来的相机和一杯「阵雨过后」。点选展品，再拖动旋转，换个角度看。",
-    "video": "./assets/earth.mp4",
+    "action": "打开博物馆",
+    "body": "我想把游戏里收集物品的快乐带回现实。一张照片、一段经历，能不能也变成一件可以拿在手里端详的纪念物？\n\n我为 Earth Online 做了展台和展品，也尝试让 AI 把图文记录转化为纪念章和 3D 纪念物。选哪件展品、怎么讲这段经历，仍然由亲历者决定。\n\n打开藏品，切换照片、2D 奖章与 3D 物品，还可以给三件藏品策展。网页版保留本地编辑与收藏，上线时关闭了需要私人服务的 AI 生成。",
+    "video": "./assets/earth-screen.mp4",
     "duration": "00:11",
-    "poster": "./museum/overview.webp"
+    "poster": "./assets/earth-screen.webp",
+    "ring": 3
   },
   {
     "id": "mazu",
@@ -70,7 +73,8 @@ window.entries = [
     "action": "去哔哩哔哩观看",
     "duration": "03:02",
     "body": "一次爬山，一个在山顶许愿的小女孩，后来有了这首歌。\n\n我给这次实验起过一个名字，叫《俗人许愿指南》。从写歌到把它做成 MV，我尝试了 Suno 和 Seedance 2.0。三分钟的短片，装下了几个很普通、也很可爱的愿望。",
-    "related": "making-mv"
+    "related": "making-mv",
+    "ring": 5
   },
   {
     "id": "stringlight",
@@ -81,10 +85,13 @@ window.entries = [
     "label": "音乐可视化",
     "cover": "./assets/stringlight.webp",
     "video": "./assets/stringlight.mp4",
+    "url": "./stringlight/index.html",
+    "action": "打开弦光",
     "screenshot": "./assets/studio.webp",
-    "body": "同一段鼓点，画成一朵花会是什么样？\n\n在弦光工作室里，导入一首歌，沿着波形校准节拍，再调线条的疏密、交汇频率和镜头运动。喜欢的搭配可以存成模板，换一首歌继续试，也可以直接导出 MP4。\n\n上方是用「镜像花阵」模板和模拟节拍渲染的 6 秒无声片段。下图是工作室界面。",
+    "body": "同一段鼓点，画成一朵花会是什么样？\n\n在弦光工作室里，导入一首歌，沿着波形校准节拍，再调线条的疏密、交汇频率和镜头运动。喜欢的搭配可以存成模板，换一首歌继续试，也可以直接导出 MP4。\n\n网页版沿用桌面版的着色器，可以调节画面，也可以选一段本地音频，看节拍怎样改变线条。音频留在自己的设备上。",
     "related": "wish",
-    "duration": "00:06"
+    "duration": "00:06",
+    "ring": 7
   },
   {
     "id": "farm",
@@ -93,10 +100,13 @@ window.entries = [
     "group": "games",
     "type": "game",
     "label": "农场模拟",
-    "cover": "./assets/farm.webp",
+    "cover": "./assets/farm-screen.webp",
+    "video": "./assets/farm.mp4",
+    "duration": "00:11",
     "url": "./farm/index.html",
     "action": "进入农场",
-    "body": "第一天有 200 枚金币。小麦两天就能收成，草莓得多等几天。是把钱全用来买种子，还是留一点养只小鸡？\n\n原型用 AI 写每天的农场日记。这个试玩版会根据天气、作物和牲畜的状态，在本地生成当天的记录。"
+    "body": "第一天有 200 枚金币。小麦两天就能收成，草莓得多等几天。是把钱全用来买种子，还是留一点养只小鸡？\n\n原型用 AI 写每天的农场日记。这个试玩版会根据天气、作物和牲畜的状态，在本地生成当天的记录。",
+    "ring": 11
   },
   {
     "id": "letter",
@@ -109,7 +119,9 @@ window.entries = [
     "url": "./letter/index.html",
     "action": "读信",
     "keywords": "2026 年度信 年末信 年终信 Codex 装修师傅",
-    "related": "room"
+    "related": "room",
+    "poster": "./assets/letter-screen.webp",
+    "ring": 8
   },
   {
     "id": "manual",
@@ -123,7 +135,9 @@ window.entries = [
     "action": "翻开档案",
     "body": "把自己也当成一个值得长期观察的对象。\n\n这里收着我整理的自我探索资料，可以按课题、时间或场景阅读。部分原文沿用各自的访问权限。",
     "cover": "./assets/entp.webp",
-    "keywords": "ENTP 人格 个人探索 观察手记"
+    "keywords": "ENTP 人格 个人探索 观察手记",
+    "poster": "./assets/manual-screen.webp",
+    "ring": 4
   },
   {
     "id": "tool",
@@ -155,7 +169,9 @@ window.entries = [
         "caption": "弹窗里出现「小熊的口袋」，第三张糖纸亮了。"
       }
     ],
-    "related": "room"
+    "related": "room",
+    "action": "查看调研 Skill",
+    "ring": 9
   },
   {
     "id": "pocket",
@@ -179,13 +195,19 @@ window.entries = [
   },
   {
     "id": "release",
-    "title": "Game Show",
+    "title": "发版室 · Game Show",
     "summary": "把三次工作交付变成一款可以跟着玩的网页游戏。",
     "group": "games",
     "type": "game",
     "label": "互动叙事",
     "source": "https://github.com/suantou007/game-show",
-    "body": "我试着把 AI 产品工作做成一个可以玩的过程。\n\n第一回，完成一件定义清楚的任务。第二回，把重复工作整理成可控的流程。第三回，从真实业务的反馈里判断下一次该改什么。"
+    "body": "我试着把 AI 产品工作做成一个可以玩的过程。\n\n第一回，完成一件定义清楚的任务。第二回，把重复工作整理成可控的流程。第三回，从真实业务的反馈里判断下一次该改什么。",
+    "url": "./game-show/index.html",
+    "cover": "./assets/game-show.webp",
+    "video": "./assets/game-show.mp4",
+    "duration": "00:10",
+    "action": "进入发版室",
+    "ring": 12
   },
   {
     "id": "wayline",
@@ -195,7 +217,24 @@ window.entries = [
     "type": "repo",
     "label": "效率工具",
     "source": "https://github.com/suantou007/Wayline",
-    "body": "给自己定下一个截止日期以后，接下来每天该做什么？\n\nWayline 是一个在本地使用的时间规划工具。把目标拆成有先后顺序的任务，放在时间线上，根据实际进展继续调整。"
+    "body": "给自己定下一个截止日期以后，接下来每天该做什么？\n\nWayline 是一个在本地使用的时间规划工具。把目标拆成有先后顺序的任务，放在时间线上，根据实际进展继续调整。",
+    "cover": "./assets/wayline.webp",
+    "action": "查看 GitHub 项目",
+    "ring": 10
+  },
+  {
+    "id": "cloudtest",
+    "title": "云测试 · Cloud Test",
+    "summary": "在一份游戏性能报告里，按机型比较启动耗时、帧率和内存占用。",
+    "group": "games",
+    "type": "repo",
+    "label": "交互原型",
+    "url": "./cloudtest/index.html",
+    "cover": "./assets/cloudtest.webp",
+    "source": "https://github.com/suantou007/cloudtest",
+    "action": "查看原型",
+    "body": "为小游戏做的云测试报告原型。可以按设备档位和系统筛选，选中一台设备，看看它和同档机型的表现差在哪。页面使用示例数据。",
+    "ring": 6
   },
   {
     "id": "aboutme",

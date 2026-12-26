@@ -57,7 +57,7 @@
         btn.type='button';
         btn.setAttribute('aria-current',String(selected===row));
         const name=document.createElement('b'),desc=document.createElement('small');
-        name.textContent=row.title||'新内容';desc.textContent=info;
+        name.textContent=row.title||'新内容';desc.textContent=(row.ring ? '展环 '+String(row.ring).padStart(2,'0')+' · ' : '')+info;
         btn.append(name,desc);
         if(row.featured){
           const star=document.createElement('em');star.textContent='★';star.setAttribute('aria-label','首页精选');btn.append(star);
@@ -124,9 +124,30 @@
         if(field==='featured') $(field).checked=!!row[field];
         else $(field).value=field==='cover'&&inlineImage(row[field])?'':row[field]||'';
       }
+      ringOptions();
       if(mobile) $('panel').scrollIntoView({block:'nearest'});
       preview();
     }
+    function ringOptions(){
+      const field = $('ring');
+      field.replaceChildren(new Option('仅在下方栏目展示', ''));
+      for(let n=1;n<=12;n++){
+        const other=rows.find(r=>r.ring===n);
+        field.add(new Option(String(n).padStart(2,'0')+'　'+(other ? other.title || '新作品' : '空位'), n));
+      }
+      field.value=selected.ring||'';
+    }
+    $('ring').onchange=()=>{
+      const slot=Number($('ring').value);
+      const other=rows.find(r=>r.ring===slot);
+      if(other){
+        if(selected.ring)other.ring=selected.ring;
+        else delete other.ring;
+      }
+      if(slot)selected.ring=slot;
+      else delete selected.ring;
+      ringOptions();list();sync();
+    };
     function detect(v) {
       try{
         const url=new URL(v);
@@ -138,6 +159,7 @@
     function set(field,value){
       if(field==='type')auto.delete(selected);
       selected[field]=value;
+      if(field==='title' && selected.ring)ringOptions();
       if(field==='url'&&auto.has(selected)){
         const type=detect(value);
         if(type){
@@ -221,6 +243,8 @@
           return problem(row,'id','请使用唯一的英文或数字标识，避免与站点栏目重名。');
         }
         ids.add(row.id);
+        if(row.ring&&!row.url&&!row.source&&!row.video)return problem(row,'url','请给展环上的作品填写一个原始链接。');
+        if(row.ring&&!row.poster&&!row.cover&&!row.frames?.length&&!row.video)return problem(row,'cover','请给展环上的作品选择一张封面或填写预览视频。');
         if(!row.url&&!row.body?.trim()&&!row.source&&!row.video)return problem(row,'url','请填写作品链接、源码链接或正文，方便访客打开。');
         if(row.video&&!/\.(mp4|webm)([?#].*)?$/i.test(row.video))return problem(row,'video','请填写 MP4 或 WebM 视频直链，作品页链接可写入第一栏。');
         for(const field of ['url','cover','source','video']){

@@ -1,37 +1,73 @@
 .rotunda {
   position:relative;
   isolation:isolate;
-  height:clamp(520px,min(49vw,80svh),900px);
+  height:clamp(540px,min(55vw,86svh),1080px);
   background:#08121f;
   color:#fbefd9;
   overflow:hidden;
 }
-.room-mount {position:absolute;inset:0;touch-action:pan-y pinch-zoom;cursor:grab;outline:0;
-  background:#081422 url(foyer.webp) center/cover no-repeat;-webkit-user-select:none;user-select:none}
-.room-mount.pick {cursor:pointer}
-.room-mount:active {cursor:grabbing}
-.room-mount:not(.drawn) canvas {visibility:hidden}
-.room-mount canvas {display:block;width:100%;height:100%}
+/* Real application footage, drawn by the browser on native video surfaces. */
+.room-mount {
+  position:absolute;inset:0;z-index:0;touch-action:pan-y pinch-zoom;cursor:grab;outline:0;
+  background:#081422 url(theatre.webp) center/cover no-repeat;
+  user-select:none;-webkit-user-select:none;
+  perspective:var(--distance,1400px);perspective-origin:50% 50%;
+}
 .room-mount:focus-visible {box-shadow:inset 0 0 0 2px #dbbd84}
+.screen {
+  display:block;position:absolute;left:50%;top:50%;
+  width:var(--film-width,52%);aspect-ratio:16/9;transform-origin:center;
+  transform:translate(-50%,-50%);border-radius:clamp(7px,1.15vw,21px);
+  padding:clamp(4px,.52vw,10px);
+  background:linear-gradient(113deg,#9e9379,#443d36 15%,#141c29 32%,#1a202c 72%,#675a42 90%,#e5bf7d);
+  box-shadow:inset 0 0 0 1px #efd9ad8a,0 6px 0 -1px #101925,0 7px 0 -1px #88714a,0 22px 36px -4px #020814cc;
+  transition:none;will-change:transform;
+
+  -webkit-user-drag:none;
+}
+.screen:not(:first-of-type){visibility:hidden}
+.drawn .screen{visibility:visible}
+.orbit {
+  position:absolute;left:6.5%;width:87%;height:40.7%;top:17.2%;
+  border:1px solid #edcc8f66;border-radius:50%;
+  box-shadow:0 0 14px #f5b24825,inset 0 0 18px #d6a35625;
+  pointer-events:none;
+}
+.orbit:after {content:"";position:absolute;inset:-2.4% -1%;border:1px solid #ecc79d42;border-radius:50%}
+.screen.front {-webkit-box-reflect:below 9px linear-gradient(transparent 76%,#0004)}
+.frame-strip {display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:100%;overflow:hidden;border-radius:7px;gap:3px}
+.screen .frame-strip img {min-height:0;min-width:0;border-radius:0}
+.screen video,.screen img {
+  display:block;width:100%;height:100%;pointer-events:none;background:#070e19;
+  object-fit:cover;border-radius:clamp(5px,.7vw,15px);
+  box-shadow:0 0 0 3px #070d16;
+}
+.screen:after {
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:rgba(2,10,22,var(--shade,0));box-shadow:inset 0 0 0 1px #f4dfa856;pointer-events:none;
+}
+.screen:hover:after {box-shadow:inset 0 0 0 2px #ffedbaaa}
+.room-mount.dragging,.room-mount.dragging .screen {cursor:grabbing}
 .rotunda:after {
   content:'';
   position:absolute;
-  inset:0;
-  background:linear-gradient(0deg,#060e1c 0%,#07111ee6 9%,#0613210a 30%,transparent 75%,#040f217d),
-    radial-gradient(ellipse 65% 90% at 50% 46%,transparent 40%,#040a17cb 100%);
+  inset:0;z-index:6;
+  background:linear-gradient(0deg,#060e1c 0%,#07111ee6 7%,transparent 18%,transparent 80%,#040f217d),
+    radial-gradient(ellipse 65% 90% at 50% 46%,transparent 44%,#040a17ba 100%);
   pointer-events:none;
 }
 .rotunda .signature,.rotunda .deck {
   position:absolute;
   inset:0 0 auto;
-  z-index:1;
+  z-index:8;
   display:flex;
   align-items:center;
   justify-content:space-between;
   pointer-events:none;
 }
-.rotunda .signature {top:5.4%}
+.rotunda .signature {top:3.8%}
 .signature h1 {
+  margin:0;
   font-family:"Songti SC",STSong,"Noto Serif CJK SC","SimSun",serif;
   font-size:clamp(48px,4.7vw,88px);
   line-height:1.14;
@@ -86,7 +122,7 @@
 @media(max-width:700px){
  .rotunda {height:clamp(424px,107vw,518px)}
  .rotunda .signature {top:5%}
- .room-mount {background-image:url(foyer-phone.webp)}
+ .room-mount {background-image:linear-gradient(180deg,#061120 0%,#071222e6 14%,transparent 35%),url(theatre-mobile.webp)}
  .signature h1 {font-size:39px;letter-spacing:.11em}
  .signature .btn {font-size:14px;gap:3px}
  .signature .actions {gap:15px}
@@ -119,20 +155,9 @@
   #show-dots button {height:15px}
 }
 
-/* Keep the main project link available alongside close inspection. */
-#look,.rotunda #inspection button,#look-link {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  color:inherit;
-  gap:8px;
-  pointer-events:auto;
-}
-#look {margin-left:10px;border-left:1px solid #ead2a646;padding:0 0 0 20px;font:14px/1.75 'PingFang SC',sans-serif;letter-spacing:.04em}
-#look:hover,#inspection #leave-look:hover {color:#f2c586}
 #object-tag {
   position:absolute;
-  z-index:3;
+  z-index:9;
   transform:translate(-50%,-100%);
   pointer-events:none;
   border:1px solid #f1ca8c6e;
@@ -142,114 +167,46 @@
   letter-spacing:.06em;
   border-radius:25px;
 }
-#show-dots button {min-width:24px;min-height:24px}
-.rotunda.looking>.signature,.rotunda.looking>.deck {visibility:hidden}
-.rotunda:before {content:"";position:absolute;pointer-events:none;inset:0;z-index:1;opacity:0;transition:opacity .38s ease}
-.rotunda.looking:before {opacity:1}
-.rotunda:before{
- background:linear-gradient(90deg,#08111e00 32%,#08131f33 50%,#07111eeb 67%,#07111ef5 98%),
- linear-gradient(0deg,#08111efa,transparent 22%,transparent 79%,#07101d8a);
-}
-#inspection {position:absolute;inset:0;pointer-events:none;z-index:4}
-#leave-look {position:absolute;top:5%;left:var(--gutter);min-height:40px;font-size:15px;letter-spacing:.07em;text-shadow:0 2px 5px #020815}
-#inspect-text {
-  position:absolute;
-  top:49%;left:64%;
-  width:min(31%,485px);
-  transform:translateY(-50%);
-  pointer-events:auto;
-}
-.catalog {display:flex;align-items:center;gap:16px;letter-spacing:.16em;color:#d4b484;font-size:14px}
-.catalog i {border-top:1px solid #d4b48488;width:42px}
-#look-no {font:italic 21px Georgia,serif}
-#look-title {margin:18px 0;font:500 clamp(29px,3.2vw,61px)/1.26 Georgia,"Songti SC",STSong,serif;letter-spacing:.012em;text-wrap:balance}
-#look-story {max-width:23em;color:#ded6c9;font-size:clamp(15px,1.21vw,20px);line-height:1.88;letter-spacing:.035em;text-wrap:pretty}
-#look-link {margin-top:32px;border-radius:28px;background:#f4deb7;color:#152331;font-size:15px;padding:12px 22px;font-weight:600}
-#look-link:hover {background:#fff2d9;transform:translateY(-2px)}
-#view-tools {position:absolute;left:32.9%;bottom:4.2%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;
-  color:#f3e3ca;font-size:13px;letter-spacing:.06em;white-space:nowrap}
-#view-tools button {height:38px;width:38px;border-radius:100%;background:#0c1527aa;border:1px solid #f2d7ab4a}
-#view-tools button:hover {background:#425363}
-#reset-look {position:absolute;left:calc(100% + 12px)}
-#model-pin {
-  position:absolute;top:0;left:0;
-  height:44px;width:44px;margin:-22px 0 0 -22px;
-  white-space:nowrap;transition:none;
-  -webkit-tap-highlight-color:transparent;
-}
-#model-pin i {
-  height:20px;width:20px;border:1px solid #fff2c8;background:#13213475;
-  border-radius:50%;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 0 0 5px #fff5d735,0 0 10px #0d1e30;
-  transition:transform .25s;
-}
-#model-pin i:before {content:'';width:8px;height:8px;border-radius:100%;background:#ffedbd}
-#model-pin span {
-  position:absolute;left:calc(100% + 6px);font-size:13px;line-height:1.6;letter-spacing:.06em;
-  border-radius:16px;padding:3px 12px;background:#0a1528e3;border:1px solid #f1d0938a;box-shadow:0 2px 9px #0004;
-}
-#model-pin span:before {content:'';position:absolute;width:16px;border-top:1px solid #ffe9c8c9;right:100%;top:50%}
-#model-pin.west span {right:calc(100% + 6px);left:auto}
-#model-pin.west span:before {left:100%;right:auto}
-#model-pin:hover i {transform:scale(1.18)}
-#model-pin:hover span {background:#0f2232;color:white}
-@media(prefers-reduced-motion:no-preference){
-  #inspect-text {animation:arrive .48s .13s both}
-  #model-pin span {animation:arrive .28s both}
-  @keyframes arrive {from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
-}
-@media(max-width:960px){
-  #look {margin-left:2px;padding-left:11px}
-  .catalog {gap:10px;font-size:12px}
-  #look-title {font-size:clamp(23px,3.35vw,33px)}
-  #look-story {font-size:14px;line-height:1.66}
-  #look-link {font-size:14px;margin-top:22px;padding:10px 18px}
-  #inspect-text {left:62%;width:34%}
+#show-dots button {min-width:20px;min-height:24px}
+#show-name span {max-width:50vw;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:700px){
+  #show-name span {max-width:calc(91vw - 180px)}
+  #show-dots button {min-width:0;padding:0 6px;height:30px}
+  #show-dots button[aria-current=true]:after {width:13px}
+  #show-dots {top:calc(100% + 3px)}
 }
 @media(max-width:700px){
-  .rotunda .deck {grid-template-columns:36px minmax(0,1fr) 36px}
-  .rotunda .folio {display:flex;justify-content:center}
-  .folio>span,.folio>i,#look span {display:none}
-  #look {width:36px;height:36px;margin:0;padding:0;border:1px solid #d2be9366;border-radius:50%;background:#0d182952}
-  .rotor {gap:0}
-  #show-name {font-size:clamp(15px,4.7vw,22px);gap:3px}
-  #show-name svg {width:14px}
-  .stills~.deck .rotor {grid-column:1/3}
-  .stills~.deck .folio {display:none}
+ .rotunda {height:clamp(408px,112vw,588px)}
+ .orbit{top:24%;left:6%;width:88%;height:36.1%}
+ .rotunda .signature {top:5.6%}
+ .rotunda .deck {grid-template-columns:36px minmax(0,1fr) 36px}
+ .rotunda .folio {display:flex;font-size:11px;gap:3px;letter-spacing:0;color:#dfd0b8}
+ .folio #show-index {font-size:14px}
+ .folio i {width:1px;height:10px;border-top:0;border-left:1px solid #d6c9b588;transform:rotate(22deg)}
+ .rotor {gap:0}
+ #show-name {font-size:clamp(15px,4.35vw,22px);gap:3px}
+ #show-name svg {width:14px}
 }
 @media(max-width:360px){
-  .rotunda .deck {gap:3px;grid-template-columns:32px minmax(0,1fr) 32px}
-  .rotor>button,.how button,#look {width:32px;height:34px}
-  #show-name {font-size:14px}
-  #show-name svg {width:12px}
+ .rotunda .deck {gap:3px;grid-template-columns:32px minmax(0,1fr) 32px}
+ .rotor>button,.how button {width:32px;height:32px}
+ #show-name {font-size:14px}
+ #show-name svg {width:12px}
+ .folio #show-index {font-size:12px}
 }
-@media(max-width:700px) and (min-height:501px), (max-width:700px) and (orientation:portrait) {
-  .rotunda.looking {height:clamp(534px,78svh,730px);--label-space:clamp(164px,24svh,194px)}
-  .rotunda.looking .room-mount {bottom:var(--label-space)}
-  .rotunda:before {background:linear-gradient(0deg,#07111e var(--label-space),transparent calc(var(--label-space) + 16%),transparent 85%,#07101d90)}
-  #leave-look {top:1.2%;font-size:14px}
-  #inspect-text {left:6%;width:88%;top:calc(100% - var(--label-space) + 8px);transform:none}
-  #view-tools {left:50%;bottom:calc(var(--label-space) + 5px);gap:9px;font-size:12px}
-  #view-tools button {height:32px;width:32px}
-  #reset-look {left:calc(100% + 9px)}
-  .catalog {gap:9px;font-size:11px;letter-spacing:.12em}
-  #look-no {font-size:15px}
-  #look-title {font-size:clamp(22px,6vw,29px);margin:8px 0}
-  #look-story {font-size:14px;line-height:1.7;max-width:100%}
-  #look-link {position:absolute;right:0;top:7px;margin:0;padding:8px 13px;font-size:13px;gap:4px}
-  .destinations svg {height:14px;width:14px}
+@media (orientation:landscape) and (max-height:500px){.rotunda {height:calc(100svh - 68px);min-height:270px}}
+
+@media(max-width:960px) and (min-width:701px) {
+ .rotunda .signature {top:2%}
+ .signature h1 {font-size:39px}
 }
-@media(max-width:369px) and (orientation:portrait) {
-  #look-title {font-size:19px}
-  #look-link {font-size:12px;padding:7px 10px}
-  #look-story {font-size:13px}
+@media(max-width:370px){
+ .rotunda .deck{grid-template-columns:29px minmax(0,1fr) 29px;gap:1px}
+ .rotor>button,.how button {width:29px;height:29px}
+ #show-name {font-size:clamp(12px,4vw,14px)}
+ #show-name span {max-width:calc(91vw - 138px)}
 }
-@media(max-height:500px) and (orientation:landscape){
-  #look-title {font-size:21px;margin:9px 0}
-  #look-story {font-size:13px;line-height:1.5}
-  #look-link {font-size:13px;padding:7px 16px;margin-top:14px}
-  #leave-look {top:1%}
-  #view-tools {bottom:2%;gap:7px}
-  #view-tools button {width:30px;height:30px}
+@media(orientation:landscape) and (max-height:500px){
+ .rotunda .signature {top:1%}
+ .signature h1 {font-size:28px}
 }
-@media(prefers-reduced-motion:reduce){.rotunda:before{transition:none}}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>弦光工作室 · 苏畅</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css">
+<script defer src="shaders.js"></script><script defer src="studio.js"></script>
+</head>
+<body>
+<header>
+<a href="../index.html?work=stringlight" aria-label="返回苏畅个人站">← 返回个人站</a>
+<div class="title"><svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="m8 23 3-11" stroke="#afacff"/><path d="m13 29 5-21" stroke="#66dfc3"/><path d="m20 25 3-13 5-1" stroke="#8ee3ff"/><path d="M28 6v8m-4-4h8" stroke="#cefef3" stroke-width="1.5"/></svg><h1>弦光工作室</h1><small>音乐卡点生成器</small></div>
+<button id="open">＋ 导入音乐</button><input type="file" accept="audio/*" id="track" hidden>
+</header>
+<main>
+<section id="player">
+<div class="panel screen">
+<div class="heading"><h2>实时预览</h2><span id="source">模拟节拍 · 无声</span><strong id="label">镜像花阵</strong></div>
+<canvas id="scene" width="896" height="504" aria-label="实时音乐可视化"></canvas><video muted playsinline loop hidden poster="../assets/stringlight.webp"></video>
+</div>
+<div class="panel transport">
+<div class="heading">
+<button id="play" aria-label="暂停"></button>
+<button id="start" aria-label="回到开头">回到开头</button>
+<time id="time"></time>
+<button id="sound" hidden>开启声音</button>
+<button id="expand" aria-label="全屏"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div>
+<div class="progress"><canvas id="wave" width="1200" height="80"></canvas><input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放位置"></div>
+</div>
+</section>
+<aside class="panel">
+<div class="heading"><h2>画面设置</h2><button id="reset">恢复初始</button></div>
+<form>
+<label>动效模板<select id="style"><option value="kaleido">镜像花阵</option><option value="folding">折叠空间</option><option value="loom">光谱织机</option><option value="metro">霓虹夜城</option></select></label>
+<label>色彩<select id="color"><option value="none">原始配色</option><option value="hue-rotate(85deg)">薄荷晴空</option><option value="hue-rotate(210deg)">琥珀晚霞</option><option value="grayscale(1)">黑白胶片</option></select></label>
+<h3>节奏与光效</h3>
+<label for="bpm">节拍速度 <output></output></label>
+<input id="bpm" type="range" min="60" max="180" value="120">
+<label for="light">光效强度 <output></output></label>
+<input id="light" type="range" min="25" max="180" value="100">
+<label for="zoom">画面缩放 <output></output></label>
+<input id="zoom" type="range" min="60" max="180" value="100">
+</form>
+<p id="tip" role="status">拖入音乐，低音和高音会驱动画面。音频仅在本机处理。</p>
+<button id="remove" hidden>移除音乐，恢复模拟节拍</button>
+</aside>
+</main>
+<audio loop></audio>
+</body></html>

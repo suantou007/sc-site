@@ -1,0 +1,2 @@
+# The bundled viewer contains whitespace-sensitive shader and regular-expression literals.
+earth/assets/model-viewer-*.js linguist-generated=true -whitespace
