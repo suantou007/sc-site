@@ -52,12 +52,12 @@ window.foyerWorks = function(T, hall) {
       mesh(wheel,new T.TorusGeometry(1.45,.013,7,96),brass).rotation.y=(i-.5)*.75;
     }
     mesh(wheel,new T.TorusGeometry(1.415,.007,6,112),emit(0xffe9ad));
-    root.userData.tick=t=>{
+    root.userData.tick=(t,bloom=0)=>{
       wheel.rotation.x=-.19;wheel.rotation.y=Math.sin(t*.67)*.27;
       layers.forEach((ring,i)=>{
-        ring.rotation.z=t*(.13+i*.052)*(i%2?-1:1)+i*.17;
-        ring.rotation.x=Math.cos(i*.7+t)*.28;
-        ring.rotation.y=Math.sin(i*.7+t)*.32;
+        ring.rotation.z=t*(.13+i*.052)*(i%2?-1:1)+i*.17+bloom*i*.46;
+        ring.rotation.x=Math.cos(i*.7+t)*.28+bloom*i*.36;
+        ring.rotation.y=Math.sin(i*.7+t)*.32+bloom*i*.37;
         ring.scale.setScalar(.975+.057*Math.sin(t*3-i*.66));
       });
     };

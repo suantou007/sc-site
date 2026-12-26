@@ -57,5 +57,12 @@
   </div>
 </dialog>
 <noscript>请启用 JavaScript，探索房间里的故事。</noscript>
+<script>
+if (new URLSearchParams(location.search).get('from')==='foyer') {
+  const back=document.querySelector('a.home');
+  back.href='../index.html?work=room';
+  back.setAttribute('aria-label','返回作品转台');
+}
+</script>
 </body>
 </html>

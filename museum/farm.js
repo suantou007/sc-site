@@ -125,6 +125,7 @@ window.buildFarm = function(T) {
   drum(gold,0,0,.078,.072,.046,.054,16,pi/2);
   target=root;
   root.add(rotor);
+  root.userData.hub=rotor.position.clone();
   root.userData.tick=t=>{rotor.rotation.z=.64+t*.55};
   root.userData.tick(0);
   // Apple orchard, a short bent gate and an understory of little shrubs.

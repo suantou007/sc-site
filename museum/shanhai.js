@@ -48,8 +48,9 @@ window.buildShanhai = function(T) {
   for(const r of [1.39,1.32,1.19,.98,.65])
     add(new T.TorusGeometry(r,.008,4,52).rotateX(Math.PI/2).translate(0,.186,0),r>1.35?gold:mint);
   const sun=[-.68,1.95,-.73];
+  const disc=light.clone();
   add(new T.CylinderGeometry(.545,.545,.064,64).rotateX(Math.PI/2).translate(...sun),
-    (i,a)=>new T.Color(0xff401a).lerp(new T.Color(0xffac46),.55*(2.5-a.getY(i))),light);
+    (i,a)=>new T.Color(0xff401a).lerp(new T.Color(0xffac46),.55*(2.5-a.getY(i))),disc);
   for(const r of [.544,.589])add(new T.TorusGeometry(r,.011,5,64).translate(...sun),pale,gilding);
   let seed=332;
   const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -193,5 +194,20 @@ window.buildShanhai = function(T) {
     pieces.forEach(g=>g.dispose());
     group.add(new T.Mesh(full,material));
   }
+  const face=group.children.find(o=>o.material===disc);
+  const tones=face.geometry.attributes.color;
+  const daytime=tones.array.slice(),lunar=new T.Color(0xa7e4ff);
+  let night=-1;
+  group.userData.sun=new T.Vector3(...sun);
+  group.userData.setNight=t=>{
+    if(t===night)return;
+    night=t;
+    for(let i=0;i<tones.count;i++){
+      tones.setXYZ(i,daytime[i*3]*(1-t)+lunar.r*t,daytime[i*3+1]*(1-t)+lunar.g*t,daytime[i*3+2]*(1-t)+lunar.b*t);
+    }
+    tones.needsUpdate=true;
+    enamel.emissive.setRGB(.004*t,.035*t,.077*t);
+    gilding.emissive.setRGB(.052*t,.034*t,.009*t);
+  };
   return group;
 };

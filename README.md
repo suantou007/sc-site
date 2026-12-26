@@ -14,11 +14,13 @@
 
 ## 首页作品转台
 
-拖拽转台、横滑、点后排作品或按左右键，把作品转到正面。点正面作品或按回车进入。手动切换后轮播暂停，可点播放键继续。系统开启「减少动态效果」时，作品直接切换。缺少 WebGL 2 时，转台使用实景快照。
+拖拽转台、横滑、点后排作品或按左右键，把作品转到正面。点正面的模型或按回车近看，左右拖动可转动单件模型。点击模型上的标记可切换灯光、吹动风车或打开收藏展品。按 Esc 返回。点转台上的标题可直接打开作品。手动切换后轮播暂停，可点播放键继续。系统开启「减少动态效果」时，作品直接切换。缺少 WebGL 2 时，转台使用实景快照，点击正面作品即可进入。
+
+分享时使用 [房间近景](https://suantou007.github.io/sc-site/?work=room&view=close) 这样的链接。work 可填写 room、shanhai、farm、stringlight、earth。去掉 view 参数即可让对应作品停在转台正面。
 
 转台展出 My Favorite Room、山海图鉴、Pastoral Dreams、弦光工作室和 Earth Online。标题与目的链接来自 content.js。修改这些作品的文案和链接后，保留原 id 即可同步。添加常规作品或文档只需使用编辑室。
 
-为新作品定制微缩模型时，在 museum/exhibits.js 登记模型函数，并在 museum/foyer.js 的 projects 清单加入 id。模型以 y=0 为底面、+Z 朝向观众，水平半径约 1.85，高约 2.5。更换转台阵容后同步更新 museum/foyer*.webp 的桌面和手机快照。
+为新作品定制微缩模型时，在 museum/exhibits.js 登记模型函数，在 museum/inspection.js 的 brief 中设置近景说明和标记，并在 museum/foyer.js 的 projects 清单加入 id。模型以 y=0 为底面、+Z 朝向观众，水平半径约 1.85，高约 2.5。更换转台阵容后同步更新 museum/foyer*.webp 的桌面和手机快照。
 
 ## 维护
 

@@ -45,5 +45,12 @@
       <button id="spin" title="暂停转动" aria-label="暂停转动" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></svg></button>
     </nav>
   </footer>
+<script>
+if (new URLSearchParams(location.search).get('from')==='foyer') {
+  const back=document.querySelector('a.exit');
+  back.href='../index.html?work=earth';
+  back.setAttribute('aria-label','返回作品转台');
+}
+</script>
 </body>
 </html>

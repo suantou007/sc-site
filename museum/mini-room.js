@@ -148,15 +148,16 @@ window.buildMiniRoom = function buildMiniRoom(T) {
   panel(model,floorShade,0,.005,0,5.18,5.18,[-turn,0,0]);
   // A brass lamp casts a baked pool of light on both walls.
   const lamp=pose(model,-1.86,0,-1.89);
+  const silk=lit.clone();
   shade(lamp,0,0,1.22,1.14);
   cyl(lamp,dark,0,.056,0,.3,.34,.112,undefined,brass);
   cyl(lamp,gold,0,.118,0,.25,.305,.044,undefined,brass);
   cyl(lamp,gold,0,1.4,0,.034,.04,2.7,undefined,brass);
   for(const y of [.17,.23,2.48])ball(lamp,0xa3622c,0,y,0,.072,.062,.072,undefined,brass);
-  cyl(lamp,0xffdc88,0,2.765,0,.238,.429,.565,undefined,lit,40);
+  cyl(lamp,0xffdc88,0,2.765,0,.238,.429,.565,undefined,silk,40);
   for(let i=0;i<36;i++){
     const a=2*p*i/36;
-    line(lamp,0xffefb8,[.237*Math.cos(a),3.045,.237*Math.sin(a)],[.428*Math.cos(a),2.485,.428*Math.sin(a)],.007,lit);
+    line(lamp,0xffefb8,[.237*Math.cos(a),3.045,.237*Math.sin(a)],[.428*Math.cos(a),2.485,.428*Math.sin(a)],.007,silk);
   }
   ring(lamp,oak,0,3.05,0,.239,.014);ring(lamp,0xad6934,0,2.483,0,.43,.018);
   line(lamp,gold,[.25,2.5,.1],[.25,2.1,.1],.01,brass);ball(lamp,gold,.25,2.1,.1,.04);
@@ -391,8 +392,46 @@ window.buildMiniRoom = function buildMiniRoom(T) {
     c.font='20px serif';c.fillText('S U   C H A N G    ·    2 0 2 6',234,163);
   });
   panel(tag,plate,0,0,.032,2.012,1.01);
+  // Room coordinates are baked into the batches. The moonlight therefore
+  // stays aligned to the two window panes when the miniature turns.
+  root.userData.lampPoint=new T.Vector3(0,2.765,0).applyMatrix4(lamp.matrixWorld);
+  const brightness={value:1};
+  root.userData.setLight=value=>{
+    brightness.value=light.opacity=Math.min(1,Math.max(0,value));
+  };
+  function nightLight(shader) {
+    shader.uniforms.lampBrightness=brightness;
+    shader.vertexShader='varying vec3 roomPos,roomNorm;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nroomPos=position;roomNorm=normal;');
+    shader.fragmentShader='uniform float lampBrightness;\nvarying vec3 roomPos,roomNorm;\n'+shader.fragmentShader
+      .replace('#include <opaque_fragment>',`
+        if(lampBrightness<1.0) {
+          vec3 n=normalize(roomNorm);
+          vec3 pane=roomPos-vec3(1.02,2.58,-2.392);
+          vec2 uv=pane.xy+vec2(.27,.82)*pane.z;
+          float edge=.014+.019*max(pane.z,0.);
+          float beam=(1.-smoothstep(1.04-edge,1.04+edge,abs(uv.x)))
+                    *(1.-smoothstep(.83-edge,.83+edge,abs(uv.y)))
+                    *smoothstep(.046-edge,.046+edge,abs(uv.x))
+                    *smoothstep(0.,.25,pane.z);
+          float incidence=max(0.,dot(n,normalize(vec3(.27,.82,-1.))));
+          float rim=1./(1.+.62*dot(pane,pane));
+          vec3 toLamp=roomPos-vec3(-1.86,2.985,-1.89);
+          float falloff=1./(1.+.64*dot(toLamp,toLamp));
+          vec3 toTV=roomPos-vec3(-1.5,1.39,.6);
+          float television=1./(1.+4.*dot(toTV,toTV));
+          float luma=dot(outgoingLight,vec3(.27,.63,.1));
+          vec3 diffuse=mix(outgoingLight,vec3(luma),.55);
+          vec3 cool=diffuse*vec3(.104,.22,.59)/(1.+6.*falloff*falloff);
+          cool+=vec3(.14,.42,1.)*(.054+luma)*(.32*rim+.59*beam*incidence);
+          cool+=vec3(.9,.31,.1)*(.045+luma)*television;
+          outgoingLight=mix(cool,outgoingLight,lampBrightness);
+        }
+        #include <opaque_fragment>`);
+  }
   const combine=T.mergeGeometries||T.BufferGeometryUtils.mergeGeometries;
   for(const [mat,batch] of batches){
+    if(mat.isMeshStandardMaterial||mat===silk||mat===ghost)mat.onBeforeCompile=nightLight;
     const m=new T.Mesh(combine(batch,false),mat);
     m.castShadow=!mat.transparent;m.receiveShadow=!mat.transparent;
     root.add(m);batch.forEach(g=>g.dispose());

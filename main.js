@@ -98,12 +98,14 @@
   }
   function hero() {
     return `<section class="rotunda" aria-label="苏畅">
-      <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="作品转台。左右拖动或按方向键切换，点后排作品转到面前，点正面作品或按回车进入。"></div>
+      <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="作品转台。左右拖动或按方向键切换，点后排作品转到面前，点正面作品或按回车近看，点下方标题直接进入作品。"></div>
       <div class="signature wrap"><h1>苏畅</h1>
         <div class="actions">${btn('#about', '关于我', 'ArrowUpRight','ivory')}${btn('./resume.html', '个人简历', 'ArrowUpRight', 'ghost')}</div>
       </div>
       <div class="deck wrap">
-        <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">05</span></div>
+        <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">05</span>
+          <button id="look" aria-label="近看作品" title="近看作品" hidden>${I('ScanLine',18)}<span>近看作品</span></button>
+        </div>
         <div class="rotor" role="group" aria-label="切换作品">
           <button id="show-prev" aria-label="上一件作品">${I('ChevronLeft',21)}</button>
           <div class="caption"><a id="show-name" href="./room/index.html" aria-live="polite" aria-atomic="true"><span>My Favorite Room</span>${I('ArrowUpRight',18)}</a>
@@ -112,6 +114,23 @@
         </div>
         <div class="how"><span>左右拖动旋转</span><button id="show-spin" aria-label="暂停轮播" aria-pressed="true" title="暂停轮播">${I('Play',15)}</button></div>
       </div>
+      <span id="object-tag" aria-hidden="true" hidden></span>
+      <aside id="inspection" aria-label="近看作品" hidden>
+        <button id="leave-look">${I('ArrowLeft',17)} 返回转台</button>
+        <button id="model-pin" hidden><i></i><span></span></button>
+        <div id="inspect-text">
+          <div class="catalog"><span id="look-no"></span><i></i><span id="look-kind"></span></div>
+          <h2 id="look-title"></h2>
+          <p id="look-story"></p>
+          <div class="destinations"><a id="look-link"><span></span>${I('ArrowUpRight',17)}</a></div>
+        </div>
+        <div id="view-tools">
+          <button id="turn-back" title="向左转动模型" aria-label="向左转动模型">${I('ChevronLeft',18)}</button>
+          <span>拖动旋转</span>
+          <button id="turn-on" title="向右转动模型" aria-label="向右转动模型">${I('ChevronRight',18)}</button>
+          <button id="reset-look" aria-label="复位" title="复位">${I('RefreshCw',15)}</button>
+        </div>
+      </aside>
     </section>`;
   }
   function art(x) {
