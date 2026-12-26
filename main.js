@@ -226,11 +226,16 @@ ${docs && about ? `<a class="feishu" href="${safe(about.url)}" ${out}><img src="
       url = linkOK(x.url);
     return (
       topbar() +
-      (x.cover ? art(x) : '') +
+      (x.video && /^\.\/assets\/[a-zA-Z0-9_-]+\.mp4$/.test(x.video)
+        ? `<video controls playsinline muted preload="none" poster="${safe(x.cover)}" src="${safe(x.video)}" aria-label="${e(x.title)}演示"></video>`
+        : x.cover && x.type === 'video' && url
+          ? `<a class="film-link" href="${safe(x.url)}" ${external(x.url) ? out : ''} aria-label="${e(x.action || '播放影片')}">${art(x)}</a>`
+          : x.cover ? art(x) : '') +
       `<article>
 <div class="sub">${e(group(x)[0])}　/　${e(tag(x))}</div><h2>${e(x.title)}</h2>
 ${url || src ? `<div class="actions">${url ? btn(x.url, x.action || '查看作品', external(x.url) ? 'ArrowUpRight' : 'ArrowRight') : ''}${src ? btn(x.source, 'GitHub', 'ArrowUpRight', url ? 'outline' : 'primary', 'Github') : ''}</div>` : ''}
 <div class="prose">${section(x.body || x.summary)}</div>
+${linkOK(x.screenshot) ? `<img class="detail-shot" src="${safe(x.screenshot)}" alt="${e(x.title)}应用界面" loading="lazy">` : ''}
 ${related ? '<div class="related">延伸阅读与体验</div>' + row(related) : ''}</article>`
     );
   }
@@ -258,6 +263,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     );
   }
   function hide() {
+    inside.querySelector('video')?.pause();
     if (dlg.open) dlg.close();
     body.classList.remove('show-panel');
     modal = '';

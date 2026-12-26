@@ -1509,3 +1509,19 @@ article .actions {
     background-position: right 20% bottom;
   }
 }
+#inside > video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 56vh;
+  background: #050a12;
+}
+.film-link { display: block; }
+.film-link:hover .play { transform: scale(1.12); }
+.detail-shot {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  border-radius: 12px;
+}
+#inside > .pic:is([data-art="farm"],[data-art="pocket"]) { aspect-ratio: 1.86; }

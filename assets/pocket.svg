@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="450" viewBox="0 0 840 450" fill="none">
+  <title>PocketStore · 电脑与手机的局域网应用分发示意</title>
+  <defs>
+    <linearGradient id="sky" x1=".1" y1=".9" x2=".9" y2=".1"><stop stop-color="#10263c"/><stop offset=".6" stop-color="#143f4a"/><stop offset="1" stop-color="#205662"/></linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#84f6ce"/><stop offset="1" stop-color="#41cda6"/></linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#ccfff3" opacity=".16"/></pattern>
+    <g id="apk"><rect width="80" height="80" rx="20" fill="url(#chip)"/><path d="m17 30 23-12 23 12v23L40 66 17 53Z" stroke="#12354b" stroke-width="4" stroke-linejoin="round"/><path d="m17 30 23 12 23-12M40 42v23M28 24l23 12" stroke="#12354b" stroke-width="4"/></g>
+    <path id="star" d="m0-12 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fbd996"/>
+  </defs>
+  <path d="M0 0H840V450H0Z" fill="url(#sky)"/>
+  <path d="M0 0H840V450H0Z" fill="url(#dots)"/>
+  <ellipse cx="429" cy="345" rx="289" ry="34" fill="#0d2437" opacity=".53"/>
+  <circle cx="407" cy="223" r="182" fill="#68e7bc" opacity=".04"/>
+  <circle cx="407" cy="223" r="155" fill="#68e7bc" opacity=".07"/>
+  <path d="M284 285h39l10 38h-59z" fill="#6d99a7"/>
+  <rect x="244" y="321" width="120" height="11" rx="5.5" fill="#b6d9dd"/>
+  <rect x="164" y="126" width="280" height="177" rx="18" fill="#b6d9dd"/>
+  <rect x="171" y="133" width="266" height="150" rx="12" fill="#0b2137"/>
+  <g transform="translate(268 161) scale(.9)"><use href="#apk"/></g>
+  <rect x="247" y="247" width="114" height="6" rx="3" fill="#28445a"/>
+  <rect x="247" y="247" width="86" height="6" rx="3" fill="#77edc9"/>
+  <rect x="554" y="116" width="126" height="225" rx="22" fill="#b6d9dd"/>
+  <rect x="561" y="123" width="112" height="211" rx="17" fill="#0b2137"/>
+  <rect x="596" y="129" width="42" height="6" rx="3" fill="#456178"/>
+  <g transform="translate(589 169) scale(.7)"><use href="#apk"/></g>
+  <rect x="580" y="246" width="74" height="28" rx="14" fill="#68edc0"/>
+  <path d="m609 259 6 6 11-11" stroke="#113345" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="599" y="322" width="36" height="4" rx="2" fill="#85a9bb"/>
+  <path d="M455 212h70" stroke="#84f6ce" stroke-width="6" stroke-dasharray="9 7"/>
+  <path d="m522 199 14 13-14 13" stroke="#84f6ce" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <use href="#star" x="491" y="143"/><use href="#star" x="715" y="243"/><use href="#star" x="127" y="276"/>
+</svg>

@@ -65,6 +65,31 @@ window.entries = [
     "related": "making-mv"
   },
   {
+    "id": "stringlight",
+    "title": "弦光工作室",
+    "summary": "把音乐的节拍变成会旋转、交错和盛开的 3D 线条。",
+    "group": "fun",
+    "type": "project",
+    "label": "音乐可视化",
+    "cover": "./assets/stringlight.webp",
+    "video": "./assets/stringlight.mp4",
+    "screenshot": "./assets/studio.webp",
+    "body": "同一段鼓点，画成一朵花会是什么样？\n\n在弦光工作室里，导入一首歌，沿着波形校准节拍，再调线条的疏密、交汇频率和镜头运动。喜欢的搭配可以存成模板，换一首歌继续试，也可以直接导出 MP4。\n\n上方是用「镜像花阵」模板和模拟节拍渲染的 6 秒无声片段。下图是工作室界面。",
+    "related": "wish"
+  },
+  {
+    "id": "farm",
+    "title": "Pastoral Dreams",
+    "summary": "从十二块田和一把小麦种子开始，种菜、养羊，等一场雨。",
+    "group": "games",
+    "type": "game",
+    "label": "农场模拟",
+    "cover": "./assets/farm.webp",
+    "url": "./farm/index.html",
+    "action": "进入农场",
+    "body": "第一天有 200 枚金币。小麦两天就能收成，草莓得多等几天。是把钱全用来买种子，还是留一点养只小鸡？\n\n原型用 AI 写每天的农场日记。这个试玩版会根据天气、作物和牲畜的状态，在本地生成当天的记录。"
+  },
+  {
     "id": "manual",
     "title": "蒜头的自我研究档案",
     "summary": "把不同场景里的自己放在一起看，沿着问题找回当时的记录。",
@@ -84,6 +109,16 @@ window.entries = [
     "type": "repo",
     "source": "https://github.com/suantou007/diaoyan-skill",
     "body": "做游戏编辑器调研时，我经常拿着一段长录屏，来回拖动进度条找图。\n\n我把这套工作做成了一个 Skill。从录屏中提取关键帧，分析产品操作流程，再整理成图文。单次调研能省下约 40 分钟，留出时间比较每个工具真正做出了什么。"
+  },
+  {
+    "id": "pocket",
+    "title": "PocketStore",
+    "summary": "把自己的 Windows 电脑变成一间 Android 应用商店。",
+    "group": "fun",
+    "type": "project",
+    "label": "跨端工具",
+    "cover": "./assets/pocket.svg",
+    "body": "自己写的手机应用，每改一版，都得想办法把安装包送到手机上。PocketStore 把这件事放进了家里的局域网。\n\n电脑和手机连上同一个网络，扫码配对。电脑端新建应用，手机上就会出现一张「待发布」卡片。放入签名 APK 后，在同一张卡片上就能安装和更新。\n\n文件共享默认关闭，需要时可以给单个应用开启。"
   },
   {
     "id": "inbox",

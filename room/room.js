@@ -174,5 +174,20 @@
   $('collection').onclick=album;
   $('hint').onclick=()=>{hints=!hints;display(false);store();toast(hints?'亮点标出了可以探索的物件':'提示已隐藏，仍可以点击物件')};
   display(false);updateRack();
-  for (const name of ['night-off','day-on','night-on']) {const image=new Image();image.src='./'+name+'.webp'}
+  // Start loading alternative scenes only when the first one is visible.
+  window.addEventListener('load', () => {
+    if (navigator.connection?.saveData) return;
+    const warm = () => {
+      const current = $('illustration').getAttribute('src');
+      for (const name of ['night-off','day-on','night-on','day-off']) {
+        const url = './'+name+'.webp';
+        if (url === current) continue;
+        const image = new Image();
+        image.fetchPriority = 'low';
+        image.src = url;
+      }
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(warm, {timeout: 2000});
+    else setTimeout(warm, 500);
+  }, {once:true});
 })();
