@@ -40,7 +40,7 @@
 
   function syncMedia(){
     const show=visible()&&playing&&(destination===null||Math.abs(position-destination)<.55);
-    scenes?.show(show ? front : -1);
+    scenes?.show(show&&!gesture&&destination===null ? front : -1);
     videos.forEach((video,i)=>{
       if(!video)return;
       if(!show||i!==front||films[i].classList.contains('live')){
@@ -229,20 +229,28 @@
     if(g.drag){
       const change=e.type==='pointerup'&&Math.abs(g.dx)>clamp(width*.055,22,44);
       go(g.base+(change?Math.sign(g.dx):0));
-    }else request();
+    }else {syncMedia();request()}
     if(e.pointerType==='mouse')hover(!!document.elementFromPoint(e.clientX,e.clientY)?.closest('.screen'));
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end);
-  let lastWheel=-Infinity, wheel=0, committed=false;
+  let lastWheel=-Infinity, wheel=0, previousDelta=0, committed=false;
   stage.addEventListener('wheel',e=>{
     if(e.ctrlKey||!e.deltaX||Math.abs(e.deltaX)<1.25*Math.abs(e.deltaY))return;
     e.preventDefault();
     if(gesture)return;
-    // Wait for a quiet gap, including the inertial tail, before accepting the next trackpad swipe.
-    if(e.timeStamp-lastWheel>210){wheel=0;committed=false}
-    lastWheel=e.timeStamp;
+    // A busy renderer can delay individual inertia events by hundreds of ms.
+    // A decaying tail stays attached to the swipe until input builds up again.
+    const delta=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?width:1);
+    const gap=e.timeStamp-lastWheel, amplitude=Math.abs(delta), prior=Math.abs(previousDelta);
+    const reversed=delta*previousDelta<0&&amplitude>6;
+    const renewed=amplitude>Math.max(9,prior*1.65);
+    if(gap>1800 || (gap>215&&(!committed||amplitude>=prior||reversed)) ||
+       (gap>65&&renewed) || (reversed&&gap>100)){
+      wheel=0;committed=false;
+    }
+    lastWheel=e.timeStamp;previousDelta=delta;
     if(committed)return;
-    wheel+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?width:1);
+    wheel+=delta;
     if(Math.abs(wheel)>=32){committed=true;step(Math.sign(wheel))}
   },{passive:false});
   const mast=$('mast');

@@ -130,6 +130,6 @@
   });
   addEventListener('keydown',e=>{if(e.key==='Escape'&&next&&!leaving)clear()});
   addEventListener('pagehide',clear);
-  addEventListener('pageshow',clear);
+  addEventListener('pageshow',e=>{if(e.persisted)clear()});
   reduced.addEventListener('change',()=>{if(reduced.matches){if(next)travel();else clear()}});
 })();
