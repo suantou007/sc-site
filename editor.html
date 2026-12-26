@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>内容编辑室 · 蒜头的小站</title>
+<link rel="icon" href="./logo.svg">
+<link rel="stylesheet" href="./editor.css">
+<script defer src="./editor.js"></script>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <a class="brand" href="./index.html" target="_blank" rel="noopener" title="在新标签页打开主页"><img src="logo.svg" width="42" height="42" alt="">蒜头的小站 <span>↗</span></a>
+  <div class="actions" hidden id="actions">
+   <span id="state" role="status"></span>
+   <button id="download" title="导出包含全部条目的 content.js">导出文件</button>
+   <button id="save" class="accent">保存到站点</button>
+  </div>
+ </div>
+</header>
+<main>
+ <h1>内容编辑室</h1>
+ <p id="loading">正在读取本地内容…</p>
+ <noscript>请开启 JavaScript，在本地使用编辑器。</noscript>
+ <section id="workspace" hidden>
+  <details class="guide" id="guide">
+   <summary>如何更新网站？</summary>
+   <p>新增内容时，先粘贴原文或项目链接，也可以直接写一篇文章。列表的顺序就是展示顺序，勾选「首页精选」可在主页推荐这条内容。</p>
+   <p>在电脑端的 Chrome 或 Edge 里点「保存到站点」，选择放有 editor.html 的站点文件夹。用其他浏览器时点「导出文件」，将下载的文件命名为 content.js，替换该文件夹里的同名文件。建议先备份旧文件。</p>
+   <p>保存后刷新主页检查效果。编辑仅影响本地文件，更新线上网站时需同步发布改过的 content.js 和新增的资源。请检查公开链接的阅读权限。</p>
+  </details>
+  <div class="layout">
+   <aside>
+    <div class="top"><h2>全部内容 <span id="count"></span></h2><button class="accent" id="create">＋ 新增</button></div>
+    <label class="search"><input type="search" id="filter" aria-label="筛选标题" placeholder="查找标题或分类"></label>
+    <nav id="items" aria-label="内容列表"></nav>
+   </aside>
+   <section id="panel">
+    <div id="empty" hidden>点「新增」，写下第一条内容。</div>
+    <form id="fields" autocomplete="off">
+     <div class="top">
+      <h2 id="editing">编辑内容</h2>
+      <div class="moves"><button type="button" id="up">↑ 上移</button><button type="button" id="down">↓ 下移</button><button type="button" class="delete" id="remove">删除</button></div>
+     </div>
+     <div class="grid">
+      <label class="full">作品或文档链接 <span>可直接粘贴飞书、GitHub 或 B 站链接</span>
+       <input id="url" type="text" spellcheck="false" inputmode="url" placeholder="https://… 或 ./room/index.html"></label>
+      <label class="full">标题 <span>必填</span>
+       <input id="title" required placeholder="给作品取个名字"></label>
+      <label class="full">一句话介绍<input id="summary" placeholder="它有什么好玩的？"></label>
+      <label>探索方向<select id="group"><option value="games">游戏探索</option><option value="fun">趣味实验</option><option value="self">自我探索</option></select></label>
+      <label>内容类型<select id="type"><option value="project">项目</option><option value="game">游戏</option><option value="doc">文章</option><option value="video">视频</option><option value="music">音乐</option><option value="repo">开源工具</option></select></label>
+      <label class="full">正文 <span>直接写文章时在这里分段，也可以只填上面的链接</span>
+       <textarea id="body" rows="6" placeholder="写点故事、创作过程或新的想法…"></textarea></label>
+      <label class="full check"><input type="checkbox" id="featured">首页精选</label>
+      <section class="full cover"><div class="top"><h3>封面</h3><button type="button" id="clearCover" class="plain">移除封面</button></div>
+       <label class="pick"><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif"><span id="pickText">＋ 选择本地图片</span></label>
+       <p>图片会压缩后随内容一起保存，也可以直接填写图片路径。</p>
+       <input aria-label="封面路径" id="cover" type="text" spellcheck="false" placeholder="assets/cover.webp 或 https://…">
+       <button type="button" id="remote" hidden>加载外部封面</button>
+      </section>
+      <details class="full extra" id="extra"><summary>按钮、源码与链接标识</summary>
+       <label>按钮文字<input id="action" placeholder="例如「立即试玩」"></label>
+       <label>源码链接<input id="source" type="text" spellcheck="false" placeholder="https://github.com/…"></label>
+       <label>链接标识 <span>自动生成。修改已有标识会影响旧链接。</span><input id="id" spellcheck="false" required></label>
+      </details>
+     </div>
+    </form>
+   </section>
+   <aside class="right">
+    <div class="top"><h2>预览</h2><a href="./index.html" target="_blank" rel="noopener">打开主页 ↗</a></div>
+    <article>
+     <div class="picture"><img src="logo.svg" width="68" height="68" alt="" class="placeholder"><img alt="封面预览" hidden id="art" referrerpolicy="no-referrer"></div>
+     <div class="copy"><span id="kicker"></span><h3 id="cardTitle"></h3><p id="cardSummary"></p></div>
+    </article>
+    <p id="previewInfo"></p><p class="muted">重载主页可查看保存后的排版。编辑和导出均在本机完成。</p>
+   </aside>
+  </div>
+ </section>
+</main>
+<div id="notice" role="status" hidden></div>
+</body></html>

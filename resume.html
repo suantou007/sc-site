@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>苏畅 · 个人简历</title><link rel="icon" href="logo.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d131f;font-family:'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;color:#344050;line-height:1.7}nav{max-width:810px;margin:20px auto;display:flex;justify-content:space-between;padding:0 16px;gap:12px}nav a{color:#c1d2e1;text-decoration:none}nav a:last-child{color:#70eaca}main{padding:52px 62px;margin:0 auto 40px;max-width:810px;background:#fff;border-radius:14px}header{display:flex;gap:22px;align-items:center}h1{font-size:38px;margin:0;letter-spacing:.1em;color:#091a28}header strong{font-size:19px;color:#147364}a{color:#147364;text-decoration:none}h2{color:#0e665b;font-size:18px;border-bottom:1px solid #92b6b6;padding-bottom:4px;margin:22px 0 12px}h3{margin:13px 0 4px;font-size:16px;color:#0d2032}i{font-style:normal;font-weight:400;font-size:13px;color:#516474;margin-left:12px}p{margin:5px 0}footer{margin-top:22px;padding-top:14px;border-top:1px solid #ced7da;display:flex;flex-wrap:wrap;gap:18px}small{font-size:13px}header p{margin:0}b{color:#162e41}
+@media(max-width:620px){main{padding:26px 20px;margin:14px 8px}header{gap:12px}h1{font-size:29px}header strong{font-size:16px}h3 i{display:block;margin:0}}
+@page{size:A4;margin:0}@media print{body{background:#fff;font-size:10.5pt;line-height:1.65}nav{display:none}main{padding:16mm 17mm 9mm;margin:0;max-width:none}h2{margin:19px 0 10px}h3{margin:12px 0 3px}footer{margin-top:20px}}
+</style>
+</head><body>
+<nav><a href="./index.html">← 返回小站</a><a href="assets/su-chang.pdf" download="苏畅-个人简历.pdf">下载 PDF ↓</a></nav>
+<main id="cv"></main>
+<script src="content.js"></script><script src="profile.js"></script>
+<script>
+const p=window.profile,cv=document.querySelector('#cv'),ab=entries.find(o=>o.id==='aboutme');
+function add(tag,txt,parent=cv){const el=document.createElement(tag);el.textContent=txt;parent.append(el);return el}
+let head=add('header','');add('h1',p.name,head);add('strong',p.role,head);add('p',p.intro);
+add('h2','教育背景');let edu=add('h3',p.school);add('i',p.education,edu);
+add('h2','工作与实习经历');p.jobs.forEach(([c,role,title,d])=>{let t=add('h3',c+'　'+role);add('i',title,t);add('p',d)});
+add('h2','个人项目');p.projects.forEach(([n,d])=>{let r=add('p','');add('b',n+'　',r);r.append(d)});
+add('h2','更多关于我');add('p',p.extra);const f=add('footer','');add('a','github.com/suantou007',f).href=p.github;
+if(ab&&ab.url.startsWith('https://'))add('a',ab.title,f).href=ab.url;
+</script></body></html>
