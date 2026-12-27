@@ -14,10 +14,10 @@
 
   function init(entries) {
     const rows = JSON.parse(JSON.stringify(entries));
-    const reserved = new Set('home story window games fun self docs all resume about search tools'.split(' '));
+    const reserved = new Set('home games fun self docs all resume about search tools'.split(' '));
     const groups = {games:'游戏探索',fun:'趣味实验',self:'自我探索'};
     const types = {doc:'文章',video:'视频',music:'音乐',project:'项目',game:'游戏',repo:'开源工具'};
-    const props = ['title','summary','group','type','url','video','featured','cover','body','action','source','id'];
+    const props = ['title','summary','detail','group','type','url','video','featured','cover','body','action','source','id'];
     const auto = new WeakSet();
     const orig = new Map(rows.map(r=>[r,r.id]));
     const short = value => JSON.stringify(value);
@@ -89,6 +89,9 @@
       $('kicker').textContent=groups[selected.group]+' / '+types[selected.type];
       $('cardTitle').textContent=selected.title||'新内容';
       $('cardSummary').textContent=selected.summary||'';
+      const hasDetail = selected.type!=='doc' && !['manual','letter'].includes(selected.id);
+      $('detailField').hidden=!hasDetail;
+      $('cardDetail').textContent=hasDetail ? selected.detail || '' : '';
       const src=selected.cover||'';
       const inline=inlineImage(src);
       $('clearCover').disabled=!src;

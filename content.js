@@ -2,7 +2,8 @@ window.entries = [
   {
     "id": "room",
     "title": "My Favorite Room",
-    "summary": "点亮落地灯，翻翻书，找出四张藏在房间里的糖纸。",
+    "summary": "在一间可以切换昼夜的小屋里，找齐 4 张藏起来的糖纸。",
+    "detail": "点窗户让夜色落下来，再打开落地灯。翻一翻桌上的书，或是抱抱柜子上的小熊，试试哪些物件藏着线索。",
     "group": "fun",
     "type": "project",
     "featured": true,
@@ -18,7 +19,8 @@ window.entries = [
   {
     "id": "shanhai",
     "title": "山海图鉴",
-    "summary": "走进山海五境，和上古异兽过几招。",
+    "summary": "一款可以在浏览器里玩的 3D 动作游戏，取材于《山海经》。",
+    "detail": "从大荒出发，穿行五境，寻找图鉴中的异兽。交手时观察它们的起手动作，抓住闪避和反击的时机。",
     "group": "games",
     "type": "game",
     "featured": true,
@@ -36,7 +38,8 @@ window.entries = [
   {
     "id": "earth",
     "title": "Earth Online",
-    "summary": "把日常做成纪念章和 3D 藏品，按主题给自己策一次展。",
+    "summary": "把一张照片、一段经历，变成个人博物馆里的展品。",
+    "detail": "在照片、2D 纪念章和 3D 纪念物之间切换。网页版提供 3 件藏品，可以调整展陈、编辑说明，给自己策一次展。",
     "group": "self",
     "type": "project",
     "featured": true,
@@ -53,7 +56,8 @@ window.entries = [
   {
     "id": "mazu",
     "title": "妈祖小岛",
-    "summary": "用自己参与设计的编辑器，把家乡莆田做成了一张游戏地图。",
+    "summary": "用我参与设计的抖音「造世界」编辑器，把家乡莆田的妈祖文化做成海岛地图。",
+    "detail": "玩家沿途打卡、上香，了解当地习俗。单张地图带来 1,000+ 新增关注，平均游玩时长比平台大盘高 25%。",
     "cover": "./assets/island.webp",
     "group": "games",
     "type": "game",
@@ -64,7 +68,8 @@ window.entries = [
   {
     "id": "wish",
     "title": "胖人许愿指北",
-    "summary": "爬山回来，我把一个在山顶许愿的故事做成了音乐短片。",
+    "summary": "一部 3 分 02 秒的原创音乐短片，灵感来自山顶许愿的小女孩。",
+    "detail": "我把几个平常的愿望写进歌里，用 Suno 做音乐，再用 Seedance 2.0 生成画面，剪成 MV。",
     "group": "fun",
     "type": "video",
     "label": "音乐 MV",
@@ -79,7 +84,8 @@ window.entries = [
   {
     "id": "stringlight",
     "title": "弦光工作室",
-    "summary": "把音乐的节拍变成会旋转、交错和盛开的 3D 线条。",
+    "summary": "导入一段音乐，看节拍如何改变 3D 线条的形状。",
+    "detail": "从镜像花阵到霓虹夜城，4 套动效模板可调节拍、光效和画面缩放。支持模拟节拍，导入的音频只在本机处理。",
     "group": "fun",
     "type": "project",
     "label": "音乐可视化",
@@ -96,7 +102,7 @@ window.entries = [
   {
     "id": "letter",
     "title": "给蒜头的信",
-    "summary": "“年底了，师傅来串个门。还想给你窗台上添样东西。”",
+    "summary": "Codex 写给我的 2026 年度信，附 4 页原版信纸。",
     "group": "self",
     "type": "doc",
     "label": "2026 年度信",
@@ -111,7 +117,7 @@ window.entries = [
   {
     "id": "manual",
     "title": "蒜头的自我研究档案",
-    "summary": "把自己当成一个研究对象，翻翻不同时间、不同场景里的我。",
+    "summary": "按课题、时间或生活场景，查阅我的自我探索笔记。",
     "group": "self",
     "type": "project",
     "label": "个人档案",
@@ -127,7 +133,8 @@ window.entries = [
   {
     "id": "tool",
     "title": "视频转调研文档 Skill",
-    "summary": "把一段 11 秒的房间录屏整理成四步图文。",
+    "summary": "从产品录屏中提取关键帧，还原操作流程，自动整理成图文调研文档。",
+    "detail": "用它调研游戏编辑器，每份报告约省 40 分钟。示例把一段 11 秒的房间录屏拆成了 4 个操作步骤。",
     "group": "games",
     "type": "repo",
     "source": "https://github.com/suantou007/diaoyan-skill",
@@ -156,26 +163,30 @@ window.entries = [
     ],
     "related": "room",
     "action": "查看调研 Skill",
-    "ring": 8
+    "ring": 8,
+    "label": "调研自动化"
   },
   {
     "id": "pocket",
     "title": "PocketStore",
-    "summary": "把自己的 Windows 电脑变成一间 Android 应用商店。",
+    "summary": "把 Windows 电脑变成一间局域网里的 Android 应用商店。",
+    "detail": "手机扫码配对后，在电脑端放入签名 APK，就能在手机的同一张应用卡片上安装或更新。文件共享可按应用单独开启。",
     "group": "fun",
     "type": "project",
     "label": "跨端工具",
     "cover": "./assets/pocket.svg",
-    "body": "自己写的手机应用，每改一版，都得想办法把安装包送到手机上。PocketStore 把这件事放进了家里的局域网。\n\n电脑和手机连上同一个网络，扫码配对。电脑端新建应用，手机上就会出现一张「待发布」卡片。放入签名 APK 后，在同一张卡片上就能安装和更新。\n\n文件共享默认关闭，需要时可以给单个应用开启。"
+    "body": "自己写的手机应用，每改一版，都得想办法把安装包送到手机上。PocketStore 把这件事放进了家里的局域网。\n\n电脑和手机连上同一个网络，扫码配对。电脑端新建应用，手机上就会出现一张「待发布」卡片。放入签名 APK 后，在同一张卡片上就能安装和更新。\n\n文件共享默认关闭，需要时可以给单个应用开启。",
+    "action": "查看功能介绍"
   },
   {
     "id": "inbox",
     "title": "InboxCapture",
-    "summary": "在手机上随手收藏灵感，把记录直接写进 Obsidian。",
+    "summary": "在手机上收藏社交平台内容、记录力量训练，统一写入 Obsidian 笔记库。",
+    "detail": "原项目由 leonard8381 开发。我在自己的 GitHub 账号下保留了一份 Fork。",
     "group": "fun",
     "type": "repo",
     "source": "https://github.com/suantou007/InboxCapture",
-    "body": "这是我从 leonard8381/InboxCapture Fork 到自己账户 的开源项目。它把社交平台的收藏和力量训练记录保存在 Obsidian 笔记库里。",
+    "body": "这个仓库是 leonard8381/InboxCapture 的 Fork。它把社交平台的收藏和力量训练记录保存在 Obsidian 笔记库里。",
     "label": "GitHub · Fork"
   },
   {

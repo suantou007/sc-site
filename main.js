@@ -33,8 +33,6 @@
     group = (x) => groups[x.group] || groups.fun;
   const pages = {
     home: '个人主页',
-    story: '那些舍不得扔的念头',
-    window: '窗台上的花',
     docs: '文档与随笔',
     tools: '工具与开源项目',
     about: '关于我',
@@ -155,7 +153,7 @@
         </div>
         <div class="how"><span>悬停暂停 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
       </div>
-      <a class="explore" href="#story">往下读我的故事${I('ChevronDown',17)}</a>
+      <a class="explore" href="#games">浏览全部作品${I('ChevronDown',17)}</a>
       <span id="object-tag" aria-hidden="true" hidden></span>
     </section>`;
   }
@@ -196,25 +194,25 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
       <a class="expand-clip" href="#${e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
       : link(x.frames?'#'+x.id:u,art(x),'sleeve',`aria-label="${e(x.frames?'打开样例':label)} · ${e(x.title)}"`);
-    const notes = x.frames ? link('#'+x.id, I('Image',15)+'看样例','note-link') :
-      x.body && actionable ? link('#'+x.id, I('NotebookText',15)+'手记','note-link',`aria-label="阅读${e(x.title)}手记"`) : '';
-    return `<div class="card" data-card="${e(x.id)}">
+    const notes = x.frames ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
+      x.body && actionable ? link('#'+x.id, I('NotebookText',16)+(x.type==='repo' ? '项目说明' : '创作手记'),'note-link',`aria-label="阅读${e(x.title)}详情"`) : '';
+    const source = linkOK(x.source) && x.source!==u ? link(x.source,I('Github',16)+'源码','note-link') : '';
+    return `<article class="card" data-card="${e(x.id)}">
       <div class="stage">${head}</div>
-      <div class="copy"><h3>${link(u,e(x.title))}</h3><p>${e(x.summary)}</p>
-      <div class="jump">${link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',15),'go')}${notes}</div></div>
-    </div>`;
+      <div class="copy">
+        <span class="work-kind">${I(type(x)[1],16)}${e(tag(x))}</span>
+        <h3>${link(u,e(x.title))}</h3>
+        ${x.summary ? `<p class="work-summary">${e(x.summary)}</p>` : ''}
+        ${x.detail ? `<p class="work-detail">${e(x.detail)}</p>` : ''}
+        <div class="jump">${link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',16),'go')}${notes}${source}</div>
+      </div>
+    </article>`;
   }
-  function rail(id, title, items, paint=card) {
+  function collection(id, title, items) {
     if(!items.length) return '';
     return `<section class="strip" id="s-${id}" aria-labelledby="h-${id}">
-      <div class="heading"><h2 id="h-${id}">${title}</h2>
-        <div class="turn" hidden>
-          <span class="position"></span>
-          <button data-step="-1" aria-label="${title}，上一项">${I('ChevronLeft',18)}</button>
-          <button data-step="1" aria-label="${title}，下一项">${I('ChevronRight',18)}</button>
-        </div>
-      </div>
-      <div class="shelf${items.length===2?' pair':''}" tabindex="0" aria-label="${title}，左右滑动浏览">${items.map(paint).join('')}</div>
+      <div class="heading"><h2 id="h-${id}">${title}</h2></div>
+      <div class="shelf">${items.map(card).join('')}</div>
     </section>`;
   }
   function personal(x) {
@@ -239,72 +237,14 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const about = pick('aboutme');
     const cards = shelves.self;
     return hero()+`<div class="wrap home-wrap">
-      ${rail('games','游戏与互动',shelves.games)}
-      ${rail('fun','视频与趣味实验',shelves.fun)}
-      ${rail('tools','工具与开源项目',shelves.tools)}
+      ${collection('games','游戏与互动',shelves.games)}
+      ${collection('fun','视频与趣味实验',shelves.fun)}
+      ${collection('tools','工具与开源项目',shelves.tools)}
       ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2>${about?.url?link(about.url,'飞书文档站'+I('ArrowUpRight',16),'more'):''}</div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
-      ${cards.length ? `<section id="s-self" class="portraits" aria-label="年度信和 ENTP">${cards.map(personal).join('')}</section>` : ''}
+      ${cards.length ? `<section id="s-self" aria-labelledby="h-self"><div class="heading"><h2 id="h-self">更多关于我</h2></div><div class="portraits">${cards.map(personal).join('')}</div></section>` : ''}
     </div>
     <div class="wrap"><footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp',15)}</button></footer></div>`;
   }
-  function initShelves() {
-    for (const rail of document.querySelectorAll('.shelf')) {
-      const controls = rail.previousElementSibling.querySelector('.turn');
-      const prev = controls.querySelector('[data-step="-1"]'), next = controls.querySelector('[data-step="1"]');
-      const stride = () => rail.children.length>1 ? rail.children[1].offsetLeft-rail.children[0].offsetLeft : rail.clientWidth;
-      function sync() {
-        const overflow = rail.scrollWidth-rail.clientWidth;
-        controls.hidden = overflow < 3;
-        rail.tabIndex = controls.hidden ? -1:0;
-        prev.disabled = rail.scrollLeft<2;
-        next.disabled = rail.scrollLeft>overflow-2;
-        const i = Math.min(rail.children.length-1,Math.max(0,Math.round(rail.scrollLeft/stride())));
-        const end = Math.min(rail.children.length,i+Math.max(1,Math.round(rail.clientWidth/stride())));
-        controls.querySelector('.position').textContent = (end>i+1 ? `${i+1}–${end}` : `${i+1}`)+' / '+rail.children.length;
-      }
-      function step(delta) {
-        rail.scrollBy({left:delta*stride(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant':'smooth'});
-      }
-      controls.onclick = ev => {
-        const btn=ev.target.closest('[data-step]');
-        if(btn)step(Number(btn.dataset.step));
-      };
-      rail.onkeydown=ev=>{
-        if(ev.target.closest('video')||!['ArrowLeft','ArrowRight'].includes(ev.key))return;
-        ev.preventDefault();step(ev.key==='ArrowLeft'?-1:1);
-      };
-      let drag;
-      rail.addEventListener('pointerdown', ev=>{
-        if(ev.pointerType!=='mouse'||ev.button!==0||ev.target.closest('video'))return;
-        drag={x:ev.clientX,left:rail.scrollLeft,id:ev.pointerId};
-      });
-      rail.addEventListener('dragstart',ev=>ev.preventDefault());
-      rail.addEventListener('pointermove',ev=>{
-        if(!drag||drag.id!==ev.pointerId||!(ev.buttons&1)||rail.scrollWidth<=rail.clientWidth)return;
-        const dx=ev.clientX-drag.x;
-        if(!drag.moved && Math.abs(dx)>6){
-          drag.moved=true;rail.setPointerCapture(ev.pointerId);rail.classList.add('dragging');
-        }
-        if(drag.moved)rail.scrollLeft=drag.left-dx;
-      });
-      const drop=ev=>{
-        if(!drag||drag.id!==ev.pointerId)return;
-        if(drag.moved) {
-          const dx=ev.clientX-drag.x;
-          const shift=Math.abs(dx)>32?Math.sign(dx):0;
-          rail.classList.remove('dragging');
-          rail.scrollTo({left:drag.left-shift*stride(),behavior:'instant'});
-        }
-        drag=null;
-      };
-      rail.addEventListener('pointerup',drop);
-      rail.addEventListener('pointercancel',drop);
-      rail.addEventListener('scroll',sync,{passive:true});
-      new ResizeObserver(sync).observe(rail);
-      sync();
-    }
-  }
-  // IntersectionObserver includes clipping by both the horizontal shelf and the viewport.
   const previews = new Map();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let suspended = false;
@@ -470,7 +410,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       ];
       const found = items.filter((x) =>
         q.every((bit) =>
-          [x.title, x.body, x.summary, x.keywords, x.label, x.id, type(x)[0], group(x)[0]]
+          [x.title, x.body, x.summary, x.detail, x.keywords, x.label, x.id, type(x)[0], group(x)[0]]
             .join(' ')
             .toLowerCase()
             .includes(bit),
@@ -641,8 +581,6 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   const fitHeader = () => main.style.setProperty('--mast-height', mast.offsetHeight + 'px');
   fitHeader();
   new ResizeObserver(fitHeader).observe(mast);
-  window.mountStory?.(main);
-  initShelves();
   main.querySelectorAll('[data-watch] video').forEach(watchClip);
   route();
 })();

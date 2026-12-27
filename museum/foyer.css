@@ -255,8 +255,10 @@
  padding:0 16px;border-radius:8px;box-shadow:0 4px 24px #09132640;text-shadow:none;font-weight:700}
 .signature .btn.resume-link svg{color:currentColor}
 .signature .btn.resume-link:hover {color:#132237;background:#fff2d3;transform:translateY(-2px)}
-.explore{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:8;
- width:56px;height:clamp(22px,3.35dvh,40px);display:grid;place-items:center;color:#f0cf9e}
+.explore{position:absolute;left:50%;transform:translateX(-50%);z-index:8;
+ width:auto;white-space:nowrap;gap:7px;grid-auto-flow:column;bottom:6px;min-height:32px;
+ display:grid;place-items:center;font-size:13px;letter-spacing:.15em;color:#f9d9a9}
+.explore:hover{color:#fff8eb}
 .explore svg{animation:descend 2.4s ease-in-out infinite}
 @keyframes descend{0%,100%{transform:translateY(-1px);opacity:.6}55%{transform:translateY(3px);opacity:1}}
 .rotunda .deck{bottom:clamp(45px,6.25dvh,78px)}
@@ -275,7 +277,7 @@
  .contact svg{width:14px}
  .signature .btn.resume-link{min-height:34px;padding-inline:11px;font-size:14px}
  .rotunda .deck{bottom:clamp(52px,7.5dvh,94px)}
- .explore{height:30px}
+ .explore{bottom:10px;min-height:36px}
 }
 @media(max-width:365px){
  .contact a{font-size:11px;gap:3px}
