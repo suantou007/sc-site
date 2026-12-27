@@ -179,17 +179,6 @@ window.entries = [
     "action": "查看功能介绍"
   },
   {
-    "id": "inbox",
-    "title": "InboxCapture",
-    "summary": "在手机上收藏社交平台内容、记录力量训练，统一写入 Obsidian 笔记库。",
-    "detail": "原项目由 leonard8381 开发。我在自己的 GitHub 账号下保留了一份 Fork。",
-    "group": "fun",
-    "type": "repo",
-    "source": "https://github.com/suantou007/InboxCapture",
-    "body": "这个仓库是 leonard8381/InboxCapture 的 Fork。它把社交平台的收藏和力量训练记录保存在 Obsidian 笔记库里。",
-    "label": "GitHub · Fork"
-  },
-  {
     "id": "aboutme",
     "title": "About Me｜sc 叨叨叨",
     "group": "self",

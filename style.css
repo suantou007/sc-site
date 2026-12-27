@@ -349,9 +349,6 @@ footer button,
 .pic[data-art='tool'] {
   background: linear-gradient(150deg, #164546, #142736);
 }
-.pic[data-art='inbox'] {
-  background: linear-gradient(145deg, #553452, #252843);
-}
 .badge,
 .pic time,
 .play {
