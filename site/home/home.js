@@ -584,7 +584,8 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   if(scenes.length){
     gallery=window.sceneGallery($('#s-scenes'),scenes,{
       start:location.hash.split('/')[1],
-      onSelect:x=>{
+      onSelect:(x,manual)=>{
+        if(!manual)return;
         const newHash='#scenes/'+x.id;
         if(location.hash!==newHash)history.replaceState(null,'',newHash);
         base='scenes';

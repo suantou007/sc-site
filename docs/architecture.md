@@ -35,9 +35,9 @@ docs/                   内容指南、设计决策和本说明
 
 ## 场景预览
 
-[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载选中项，同一时间只挂载一个预览。切换时移除旧的 iframe。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
+[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。五件作品共用一个 Three.js 场景。展厅、地板和纪念物沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
 
-妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。重新构建子站时须保留这些模式，并检查普通试玩和参观入口。GLB 模型由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
+展台上的小岛模型从公开试玩场景提取，井、树和直升机使用合并网格并压缩贴图的副本，见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
 
 ## 子站和公开链接
 
