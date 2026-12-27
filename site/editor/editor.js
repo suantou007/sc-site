@@ -14,10 +14,12 @@
 
   function init(entries) {
     const rows = JSON.parse(JSON.stringify(entries));
-    const reserved = new Set('home games fun self docs all resume about search tools'.split(' '));
-    const groups = {games:'游戏探索',fun:'趣味实验',self:'自我探索'};
-    const types = {doc:'文章',video:'视频',music:'音乐',project:'项目',game:'游戏',repo:'开源工具'};
-    const props = ['title','summary','detail','group','type','url','video','featured','cover','body','action','source','id'];
+    const {groups, types, pages, cardSections, sectionFor} = window.siteCatalog;
+    const reserved = new Set([...Object.keys(pages), 'search']);
+    for (const [value,label] of Object.entries(cardSections)) {
+      $('section').add(new Option(label, value));
+    }
+    const props = ['title','summary','detail','section','group','type','url','video','featured','cover','body','action','source','id'];
     const auto = new WeakSet();
     const orig = new Map(rows.map(r=>[r,r.id]));
     const short = value => JSON.stringify(value);
@@ -51,7 +53,7 @@
       $('count').textContent = rows.length;
       const frag=document.createDocumentFragment();
       rows.forEach(row => {
-        const info=groups[row.group]+' · '+types[row.type];
+        const info=groups[row.group]+' · '+types[row.type][0];
         if(q && !(row.title+' '+info).toLowerCase().includes(q)) return;
         const btn=document.createElement('button');
         btn.type='button';
@@ -86,10 +88,13 @@
       } catch { return false; }
     }
     function preview(force=false) {
-      $('kicker').textContent=groups[selected.group]+' / '+types[selected.type];
+      $('kicker').textContent=groups[selected.group]+' / '+types[selected.type][0];
       $('cardTitle').textContent=selected.title||'新内容';
       $('cardSummary').textContent=selected.summary||'';
-      const hasDetail = selected.type!=='doc' && !['manual','letter'].includes(selected.id);
+      const hasDetail = Object.hasOwn(cardSections, sectionFor(selected));
+      $('sectionField').hidden=!hasDetail;
+      const autoSection = sectionFor({...selected, section:undefined});
+      $('section').options[0].textContent=hasDetail ? '自动归类 · '+cardSections[autoSection] : '自动归类';
       $('detailField').hidden=!hasDetail;
       $('cardDetail').textContent=hasDetail ? selected.detail || '' : '';
       const src=selected.cover||'';
@@ -161,7 +166,8 @@
     }
     function set(field,value){
       if(field==='type')auto.delete(selected);
-      selected[field]=value;
+      if(field==='section' && !value) delete selected.section;
+      else selected[field]=value;
       if(field==='title' && selected.ring)ringOptions();
       if(field==='url'&&auto.has(selected)){
         const type=detect(value);
@@ -204,6 +210,7 @@
     $('remove').onclick=()=>{
       if(!confirm('从列表移除「'+(selected.title||'新内容')+'」？保存到站点后生效。'))return;
       const i=rows.indexOf(selected);rows.splice(i,1);
+      for(const row of rows) if(row.related===selected.id) delete row.related;
       $('filter').value='';
       pick(rows[Math.min(i,rows.length-1)]);
     };

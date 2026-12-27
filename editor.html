@@ -7,8 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <title>内容编辑室 · 蒜头的小站</title>
 <link rel="icon" href="./logo.svg">
-<link rel="stylesheet" href="./editor.css">
-<script defer src="./editor.js?v=works1"></script>
+<link rel="stylesheet" href="./site/editor/editor.css">
+<script defer src="./site/catalog.js"></script>
+<script defer src="./site/editor/editor.js"></script>
 </head>
 <body>
 <header>
@@ -47,7 +48,7 @@
      </div>
      <div class="grid">
       <label class="full">作品或文档链接 <span>可直接粘贴飞书、GitHub 或 B 站链接</span>
-       <input id="url" type="text" spellcheck="false" inputmode="url" placeholder="https://… 或 ./room/index.html"></label>
+       <input id="url" type="text" spellcheck="false" inputmode="url" placeholder="https://… 或 ./my-favorite-room/index.html"></label>
       <label class="full">预览视频 <span>选填，支持 MP4 或 WebM 直链。B 站链接贴在上方。</span>
        <input id="video" type="text" spellcheck="false" inputmode="url" placeholder="https://…/clip.mp4 或 ./assets/clip.mp4"></label>
       <label class="full">标题 <span>必填</span>
@@ -57,6 +58,8 @@
         <textarea id="detail" rows="2" placeholder="例如，实际可以体验什么？这件作品取得了什么结果？"></textarea></label>
       <label>探索方向<select id="group"><option value="games">游戏探索</option><option value="fun">趣味实验</option><option value="self">自我探索</option></select></label>
       <label>内容类型<select id="type"><option value="project">项目</option><option value="game">游戏</option><option value="doc">文章</option><option value="video">视频</option><option value="music">音乐</option><option value="repo">开源工具</option></select></label>
+      <label class="full" id="sectionField">作品栏目 <span>默认按内容类型和探索方向归类</span>
+        <select id="section"><option value="">自动归类</option></select></label>
       <label class="full">正文 <span>直接写文章时在这里分段，也可以只填上面的链接</span>
        <textarea id="body" rows="6" placeholder="写点故事、创作过程或新的想法…"></textarea></label>
       <label class="full">首页展环位置 <span>选中已有作品的位置可替换它。两件在环上的作品会互换位置。</span>

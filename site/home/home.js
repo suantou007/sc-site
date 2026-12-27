@@ -16,30 +16,9 @@
   const list = window.entries,
     user = window.profile,
     byId = (id) => list.find((x) => x.id === id);
-  const groups = {
-    games: ['游戏探索', 'Gamepad2', '把想象里的世界做成可以玩的游戏，也记录做游戏时用到的工具。'],
-    fun: ['趣味实验', 'Sparkles', '偶尔写首歌，做个房间，给脑子里突然冒出来的念头找个去处。'],
-    self: ['自我探索', 'Fingerprint', '从个人博物馆到自我研究，试着把那些值得回看的瞬间留下来。'],
-  };
-  const types = {
-    game: ['游戏', 'Gamepad2'],
-    project: ['项目', 'Box'],
-    video: ['视频', 'Film'],
-    music: ['音乐', 'Music2'],
-    doc: ['文章', 'BookOpen'],
-    repo: ['开源工具', 'Github'],
-  };
+  const { groups, types, pages, cardSections, sectionFor } = window.siteCatalog;
   const type = (x) => types[x.type] || types.project,
     group = (x) => groups[x.group] || groups.fun;
-  const pages = {
-    home: '个人主页',
-    docs: '文档与随笔',
-    tools: '工具与开源项目',
-    about: '关于我',
-    resume: '个人简历',
-    all: '全部作品',
-    ...Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v[0]])),
-  };
   const linkOK = (u) =>
     typeof u === 'string' &&
     !!u.trim() &&
@@ -180,7 +159,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
   }
   function row(x) {
     const u = target(x);
-    return link(u,`<span class="row-i ${e(x.group)}">${I(type(x)[1],20)}</span><div><strong>${e(x.title)}</strong><p>${e(x.summary)}</p></div><span class="cat">${e(external(u)? '打开原文' : group(x)[0])}</span>${I(external(u)?'ArrowUpRight':'ChevronRight',17)}`,'row');
+    return link(u,`<span class="row-i ${e(x.group)}">${I(type(x)[1],20)}</span><div><strong>${e(x.title)}</strong><p>${e(x.summary)}</p></div><span class="cat">${e(external(u)? '打开原文' : group(x))}</span>${I(external(u)?'ArrowUpRight':'ChevronRight',17)}`,'row');
   }
   function card(x) {
     const file = videoFile(x);
@@ -222,29 +201,23 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       <span>${letter?'拆开这封信':'去 ENTP 小站'}${I(letter?'ArrowRight':'ArrowUpRight',16)}</span></div>
       <img src="${safe(x.cover)}" alt="" loading="lazy">`, 'personal '+(letter?'mail':'entp'),`data-card="${e(x.id)}"`);
   }
+  // Sections are shared with the local editor via site/catalog.js.
   function home() {
-    const pick = id => byId(id);
     const shelves = {games:[],fun:[],self:[],tools:[],docs:[]};
-    for(const x of list) {
-      let section = x.id==='manual' || x.id==='letter' ? 'self' :
-        x.type==='doc' ? 'docs' :
-        x.type==='video' || x.type==='music' || x.id==='stringlight' ? 'fun' :
-        x.type==='repo' || x.id==='pocket' ? 'tools' :
-        x.type==='game' || x.group==='games' || x.id==='room' || x.id==='earth' ? 'games' : 'fun';
-      shelves[section].push(x);
-    }
+    for (const item of list) shelves[sectionFor(item)].push(item);
     for (const items of Object.values(shelves)) items.sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
-    const about = pick('aboutme');
+    const about = byId('aboutme');
     const cards = shelves.self;
     return hero()+`<div class="wrap home-wrap">
-      ${collection('games','游戏与互动',shelves.games)}
-      ${collection('fun','视频与趣味实验',shelves.fun)}
-      ${collection('tools','工具与开源项目',shelves.tools)}
+      ${collection('games',cardSections.games,shelves.games)}
+      ${collection('fun',cardSections.fun,shelves.fun)}
+      ${collection('tools',cardSections.tools,shelves.tools)}
       ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2>${about?.url?link(about.url,'飞书文档站'+I('ArrowUpRight',16),'more'):''}</div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
       ${cards.length ? `<section id="s-self" aria-labelledby="h-self"><div class="heading"><h2 id="h-self">更多关于我</h2></div><div class="portraits">${cards.map(personal).join('')}</div></section>` : ''}
     </div>
     <div class="wrap"><footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp',15)}</button></footer></div>`;
   }
+  // Card and dialog video playback. The ring has its own playback controller.
   const previews = new Map();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let suspended = false;
@@ -314,6 +287,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     video.pause();
   }
 
+  // Article markup, modal history and search.
   function section(text) {
     return String(text || '')
       .split(/\n+/)
@@ -337,7 +311,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
           ? `<a class="film-link" href="${safe(x.url)}" ${external(x.url) ? out : ''} aria-label="${e(x.action || '播放影片')}">${art(x)}</a>`
           : x.cover ? art(x) : '') +
       `<article>
-<div class="sub">${e(group(x)[0])}　/　${e(tag(x))}</div><h2>${e(x.title)}</h2>
+<div class="sub">${e(group(x))}　/　${e(tag(x))}</div><h2>${e(x.title)}</h2>
 ${url || src ? `<div class="actions">${url ? btn(x.url, x.action || '查看作品', external(x.url) ? 'ArrowUpRight' : 'ArrowRight') : ''}${src ? btn(x.source, 'GitHub', 'ArrowUpRight', url ? 'outline' : 'primary', 'Github') : ''}</div>` : ''}
 <div class="prose">${section(x.body || x.summary)}</div>
 ${x.frames ? `<h3>从一段房间录屏到四张关键帧</h3>
@@ -410,7 +384,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       ];
       const found = items.filter((x) =>
         q.every((bit) =>
-          [x.title, x.body, x.summary, x.detail, x.keywords, x.label, x.id, type(x)[0], group(x)[0]]
+          [x.title, x.body, x.summary, x.detail, x.keywords, x.label, x.id, type(x)[0], group(x)]
             .join(' ')
             .toLowerCase()
             .includes(bit),

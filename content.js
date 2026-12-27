@@ -1,6 +1,7 @@
 window.entries = [
   {
     "id": "room",
+    "section": "games",
     "title": "My Favorite Room",
     "summary": "在一间可以切换昼夜的小屋里，找齐 4 张藏起来的糖纸。",
     "detail": "点窗户让夜色落下来，再打开落地灯。翻一翻桌上的书，或是抱抱柜子上的小熊，试试哪些物件藏着线索。",
@@ -37,6 +38,7 @@ window.entries = [
   },
   {
     "id": "earth",
+    "section": "games",
     "title": "Earth Online",
     "summary": "把一张照片、一段经历，变成个人博物馆里的展品。",
     "detail": "在照片、2D 纪念章和 3D 纪念物之间切换。网页版提供 3 件藏品，可以调整展陈、编辑说明，给自己策一次展。",
@@ -168,6 +170,7 @@ window.entries = [
   },
   {
     "id": "pocket",
+    "section": "tools",
     "title": "PocketStore",
     "summary": "把 Windows 电脑变成一间局域网里的 Android 应用商店。",
     "detail": "手机扫码配对后，在电脑端放入签名 APK，就能在手机的同一张应用卡片上安装或更新。文件共享可按应用单独开启。",

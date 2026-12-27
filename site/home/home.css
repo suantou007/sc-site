@@ -811,23 +811,12 @@ article .actions {
 .copy p {
   text-wrap: pretty;
 }
-.pic[data-art='release'] {
-  background: radial-gradient(circle at 75% 10%, #71568a, transparent 55%),
-    linear-gradient(140deg, #302249, #532739);
-}
-.pic[data-art='wayline'] {
-  background: linear-gradient(145deg, #14555b, #253767);
-}
-.pic[data-art='wayline'] .deco:before,
 .pic[data-art='tool'] .deco:before {
   font: 600 20px var(--mono);
   letter-spacing: -0.05em;
 }
-.pic:is([data-art='wayline'], [data-art='tool']) .deco svg {
+.pic[data-art='tool'] .deco svg {
   display: none;
-}
-.pic[data-art='wayline'] .deco:before {
-  content: '↗  Wayline';
 }
 .pic[data-art='tool'] .deco:before {
   content: '▷   →   ▤';
@@ -847,7 +836,7 @@ article .actions {
   margin-top: 24px;
   border-radius: 12px;
 }
-#inside > .pic:is([data-art="farm"],[data-art="pocket"]) { aspect-ratio: 1.86; }
+#inside > .pic[data-art="pocket"] { aspect-ratio: 1.86; }
 
 /* Browsing the full collection below the rotating gallery. */
 #mast {
