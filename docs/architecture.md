@@ -1,0 +1,55 @@
+# 目录、命名与清理
+
+这个仓库同时是源代码目录和发布目录。GitHub Pages 使用 `main` 根目录和 `.nojekyll`。主页可以直接修改，部分子站只包含编译后的网页。所有站内资源都使用相对路径，以适配正式站的 `/sc-site/` 前缀和本地的 `/`。
+
+## 目录地图
+
+```text
+index.html              首页，负责声明页面骨架和脚本加载顺序
+content.js              作品、文档和展环位置，编辑室读写的唯一内容清单
+profile.js              联系方式、履历、个人简介
+editor.html             本地编辑室入口
+resume.html, resume.css 生成的简历页与手写样式
+assets/                 站点共用媒体、简历、图标许可
+site/
+  catalog.js            首页与编辑室共用的分类规则
+  home/                 卡片、搜索、详情、导航和装饰动画
+  ring/                 展环、实时预览切换和展厅背景
+  editor/               本地表单、校验、文件保存和导出
+scripts/
+  check_site.py         离线校验，不依赖第三方包
+  resume/               更新简历的源模板、脚本和依赖
+docs/                   内容指南、设计决策和本说明
+.github/                PR 模板、自动校验工作流
+```
+
+## 一个条目怎样出现在页面上
+
+1. [index.html](../index.html) 按顺序加载 `profile.js`、`content.js`、`site/catalog.js`、图标和首页代码。脚本使用 `defer` 保证依赖顺序。编辑室使用同一个内容文件和同一套栏目规则。
+2. [home.js](../site/home/home.js) 中的 `hero()` 取有 `ring` 的作品并按数字排序。`home()` 通过 `sectionFor()` 分栏，同栏内精选靠前，其他条目按清单顺序排列。图左文右的项目卡片由 `card()` 生成。
+3. [ring.js](../site/ring/ring.js) 处理旋转、拖动、方向键和惯性。[live-previews.js](../site/ring/live-previews.js) 按 ID 加载三种实时场景，失败时保留封面或录屏。点击正面屏幕进入原作品。新建普通项目只需更新内容清单。
+4. 卡片视频由 `watchClip()` 观察可见比例，展环使用独立播放逻辑。改视频时分别检查两处。站内跳转效果由 [link-transition.js](../site/home/link-transition.js) 处理。栏目小动画和年度信插画分别在 `section-accents.*`、`personal-cards.*`。
+5. `route()` 处理分享地址。`?work=room` 把房间转到首屏正面，`#games` 定位栏目，`#room` 打开站内详情，`my-favorite-room/index.html` 才是房间原作。`#resume` 跳到 `resume.html`。
+
+## 子站和公开链接
+
+| 路径 | 身份与维护方式 |
+| --- | --- |
+| [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
+| [earth/](../earth/) | Earth Online 个人博物馆的网页构建。包含模型和查看器，私人生成服务未接入 |
+| [stringlight/](../stringlight/) | 弦光网页体验。代码、着色器与样式可直接编辑，`?preview=1` 用于展环 |
+| [letter/](../letter/) | 年度信原文页面和 `2026.pdf` |
+| [museum/](../museum/) | 早期 3D 展厅，另有 `earth-preview.html` 和 `zhulong/index.html` 为首页提供实时预览。展厅与地球预览共用 `three.min.js`、`objects.js`、`hall.js` |
+| [room/](../room/) | 旧版独立房间。日夜与灯光素材由代码动态拼接文件名 |
+| [farm/](../farm/)、[cloudtest/](../cloudtest/)、[game-show/](../game-show/) | 保留曾公开的直达地址，首页已撤下。Cloud Test 和 Game Show 包含打包资源 |
+| 山海图鉴、ENTP、B 站和飞书等站外页面 | 原作在其他地址，展示信息和原始链接由 `content.js` 管理 |
+
+带哈希的 JS、CSS 和模型属于子站构建结果。大改先取得对应源工程及权限，在原工程编译，核对资源使用相对路径，再整体替换对应目录并保留许可证。当前仓库可以直接部署这些页面，完整子站开发环境需从各自源工程取得。
+
+## 命名和清理约定
+
+- 新条目使用稳定的英文短名，例如 `room-notes`。标题可以改，ID 和已公开 URL 保持稳定。现有的 `room` 等历史 ID 保留。普通文档、游戏和工具直接用编辑室新增。
+- 新作品的共享素材放 `assets/<id>/cover.webp`、`assets/<id>/preview.mp4`。独立子站用 `<slug>/index.html`，专属资源跟着子站走。已有媒体直链沿用原位置。标识、文件名和引用的大小写保持一致。
+- 删除展示时先从清单移除条目，再检查 `related`、内部链接、3D 预览映射、定制卡片和分享地址。只想退出首屏时去掉 `ring` 即可。清理资源前先查静态引用、动态路径和历史发布记录。
+- 例如用 `git grep -n -F 'real-room.webp'` 查当前引用，用 `git log --all -- assets/real-room.webp` 查来源。无引用也可能有外部直链。把清理做成独立提交，让后续人员可以单独回退。
+- 原稿、凭据、私密素材和本地测试产物放在仓库外。根目录由 Pages 发布，即使首页没有链接，文件也可能被直接访问。

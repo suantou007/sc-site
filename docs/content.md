@@ -1,0 +1,91 @@
+# 编辑作品与文档
+
+1. 用桌面 Chrome 或 Edge 打开本地 editor.html，点「新增」。粘贴飞书、B 站或 GitHub 链接，或直接填写正文。正文用空行分段，行首两个井号加空格可写小标题。
+2. 选择方向和类型。所有条目都在首页，文章进入「文档与随笔」，视频、音乐进入「视频与趣味实验」，游戏和开源工具进入对应的作品列表。勾选「首页精选」在本栏优先显示，用上下移动按钮调整顺序。
+3. 可从本地选择封面。编辑器会将图片压缩后合并到内容清单。未选择时，页面自动显示该内容类型的图标。推荐用 16∶9 横图。
+4. 点「保存到站点」，选择当前项目根目录。也可以用「导出文件」替换同目录的 content.js。刷新本地 index.html 预览。
+5. 保存只改变本机文件。按[协作流程](../CONTRIBUTING.md)提交变更，合并到 main 后由 GitHub Pages 更新站点。
+
+## 栏目与字段
+
+首页和本地编辑室共用 [site/catalog.js](../site/catalog.js)。普通作品可以在「作品栏目」选择展示位置，留空时由以下规则自动决定。
+
+| 先后顺序 | 内容 | 显示位置 |
+| --- | --- | --- |
+| 1 | 保留 ID `letter`、`manual` | 更多关于我，两张定制卡片 |
+| 2 | 类型 `doc` | 文档与随笔 |
+| 3 | 可选字段 `section` | `games` 游戏与互动、`fun` 视频与趣味实验、`tools` 工具与开源项目 |
+| 4 | 类型 `video`、`music` 或 `repo` | 视频和音乐进入趣味实验，代码仓库进入工具 |
+| 5 | 类型 `game` 或探索方向 `games` | 游戏与互动 |
+| 6 | 其余 | 视频与趣味实验 |
+
+`group` 记录探索方向，影响搜索和标签。比如 Earth Online 属于自我探索，`group` 填 `self`，同时是一件互动作品，`section` 选 `games`。年度信、个人档案和文章各有独立版式。
+
+| 字段 | 用法 |
+| --- | --- |
+| `id` | 唯一且长期稳定。新条目推荐小写英文和短横线，已发布的 ID 保留原样。首页的「关于我」还用到 `aboutme` |
+| `title`、`summary`、`detail` | 标题、一句话介绍和可选的作品补充说明 |
+| `group`、`type` | 方向可选 games、fun、self。类型可选 game、project、video、music、doc、repo |
+| `url`、`source`、`video`、`body` | 原作网址、源码地址、预览视频、详情正文。至少填一项，展环还需要可打开的入口 |
+| `cover`、`poster` | 列表封面和可选的展环专用封面。站内路径以仓库根目录为基准 |
+| `featured`、`ring` | 前者为布尔值，只影响栏目排序。后者是唯一正整数，控制展环顺序，编辑室可选 1 到 12 |
+| `related`、`keywords` | 关联另一项的 ID、额外检索词。删除作品时检查指向它的关联和手写链接 |
+
+下面是一条可以放进数组的示例文章。改成自己的内容再提交。在已有条目之间插入时注意逗号。
+
+```json
+{
+  "id": "editor-notes",
+  "title": "编辑器试玩笔记",
+  "group": "games",
+  "type": "doc",
+  "summary": "记录第一次搭建关卡时遇到的问题。",
+  "body": "第一段放观察。\n\n第二段放下一次要验证的想法。"
+}
+```
+
+外层保留 `window.entries = [ ... ];`。数组按 JSON 写，字符串用双引号，末项后省去逗号。手改后运行 `python3 scripts/check_site.py`。
+
+## 首页作品展环
+
+下表记录首版交接时的 8 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
+
+《山海图鉴》的钟山烛龙、Earth Online 的三件藏品和弦光工作室的镜像花阵实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
+
+点击站内作品，粒子会从点击处向外散开，再进入作品。按 Esc 可在跳转前取消。简历、电话、邮箱和站外原文直接打开。顶部的邮箱和电话可点击或复制，联系方式在 profile.js 更新。简历原件和联系方式分别维护。
+
+| 顺序 | 直接打开作品 | 分享转台位置 |
+|---|---|---|
+| 01 | [My Favorite Room](https://suantou007.github.io/sc-site/my-favorite-room/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=room) |
+| 02 | [山海图鉴](https://suantou007.github.io/shanhai-tujian/) | [转到正面](https://suantou007.github.io/sc-site/?work=shanhai) |
+| 03 | [Earth Online](https://suantou007.github.io/sc-site/earth/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=earth) |
+| 04 | [蒜头的自我研究档案](https://suantou007.github.io/entp/) | [转到正面](https://suantou007.github.io/sc-site/?work=manual) |
+| 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
+| 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
+| 07 | [给蒜头的信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
+| 08 | [视频转调研文档 Skill](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
+
+## 作品列表
+
+[从作品列表开始浏览](https://suantou007.github.io/sc-site/#games)。电脑上左侧是演示或封面，右侧是项目类型、标题、简介和相关入口。手机将说明排在画面下方。
+
+编辑室里的「卡片补充说明」对应 content.js 的 detail 字段，可选填玩法、功能或实际成果。它与一句话介绍一起显示在作品卡片上，也可以被站内搜索找到。正文保留在详情页，文档、年度信和个人档案沿用各自的版式。
+
+## 换一件作品
+
+在本地编辑室选中一条内容，填写作品原始链接，选择横向封面或添加 MP4 预览，然后设置「首页展环位置」。从环外换入新作品时，原作品仍在下方栏目。环上的两件作品会互换位置。只想更新文档时，选「仅在下方栏目展示」即可。
+
+位置由 content.js 每条内容的 ring 数字控制。分享链接使用 id，移动作品后原链接依然有效。未提供专门的作品网址时，屏幕会打开公开代码仓库或视频原片。
+
+## 播放、链接与素材
+
+- 作品卡片的视频进入画面一半时自动静音循环，滚出视口或切换标签页后暂停。点击画面可以暂停或继续，右下角可放大。系统开启「减少动态效果」时点按播放。B 站等平台链接沿用原站播放器。
+
+- content.js 管理作品、文档、外链、正文和排序。id 保持不变，已分享的详情链接就能沿用。文档与作品可通过 related 字段互相推荐。
+- 编辑室的「预览视频」可以粘贴 MP4 或 WebM 直链，作品链接单独填写。B 站等平台的播放页地址请填在「作品或文档链接」。本地视频可放在 assets 文件夹里，填入 ./assets/文件名.mp4 并一起提交视频文件。
+- GitHub Pages 兼容 #games、#fun、#self、#docs 和 #all 链接，直接跳到首页对应部分。letter/ 下为年度信原文网页和四页 PDF。
+- 房间便签留在访问者的浏览器里。Earth Online 使用三件样品，支持本地策展，未连接私人 AI 服务。弦光网页版使用桌面版四套着色器，支持导入本地音频，MP4 导出保留在桌面版。PocketStore 卡片使用产品示意插画。
+- profile.js 管理「关于我」的介绍和 GitHub 地址。resume.html 按原简历两页展示。更新时使用[两页简历生成工具](../scripts/resume/README.md)，一并生成预览、原件和文字链接。
+- 首页的海浪声在本机合成，按需开启。
+- 站点文件公开可见，发布前请确认文字、链接及附件适合公开。
+- 使用 Lucide 界面图标及 Three.js 展示模型，许可见 assets/LUCIDE-LICENSE.txt 和 museum/THREE-LICENSE.txt。
