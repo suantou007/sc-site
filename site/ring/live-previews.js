@@ -2,7 +2,7 @@
    always links to the complete work. The underlying film is the fallback. */
 window.foyerScenes = function(films){
   const sources={
-    earth:'./museum/earth-preview.html',
+    earth:'./earth/index.html?preview=1',
     stringlight:'./stringlight/index.html?preview=1',
     shanhai:'./museum/zhulong/index.html'
   };

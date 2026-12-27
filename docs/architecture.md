@@ -36,15 +36,19 @@ docs/                   内容指南、设计决策和本说明
 | 路径 | 身份与维护方式 |
 | --- | --- |
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
-| [earth/](../earth/) | Earth Online 个人博物馆的网页构建。包含模型和查看器，私人生成服务未接入 |
+| [earth/](../earth/) | Earth Online 3D 展厅《沿途的光》。展环通过 `?preview=1` 调用同一渲染器。旧馆藏页保留为 [collection.html](../earth/collection.html) |
 | [stringlight/](../stringlight/) | 弦光网页体验。代码、着色器与样式可直接编辑，`?preview=1` 用于展环 |
 | [letter/](../letter/) | 年度信原文页面和 `2026.pdf` |
-| [museum/](../museum/) | 早期 3D 展厅，另有 `earth-preview.html` 和 `zhulong/index.html` 为首页提供实时预览。展厅与地球预览共用 `three.min.js`、`objects.js`、`hall.js` |
+| [museum/](../museum/) | 早期 3D 展厅，`earth-preview.html` 是旧版展台，`zhulong/index.html` 继续为首页提供实时预览 |
 | [room/](../room/) | 旧版独立房间。日夜与灯光素材由代码动态拼接文件名 |
 | [farm/](../farm/)、[cloudtest/](../cloudtest/)、[game-show/](../game-show/) | 保留曾公开的直达地址，首页已撤下。Cloud Test 和 Game Show 包含打包资源 |
 | 山海图鉴、ENTP、B 站和飞书等站外页面 | 原作在其他地址，展示信息和原始链接由 `content.js` 管理 |
 
 带哈希的 JS、CSS 和模型属于子站构建结果。大改先取得对应源工程及权限，在原工程编译，核对资源使用相对路径，再整体替换对应目录并保留许可证。当前仓库可以直接部署这些页面，完整子站开发环境需从各自源工程取得。
+
+## 更新 Earth Online
+
+从安装过依赖的 Earth Online 0.6.2 源码构建，运行 `node scripts/earth/build.cjs "<Earth Online 工程目录>"`。适配入口在 `scripts/earth/show.tsx`，产物为 `earth/hall.js` 和 `earth/hall.css`。构建仅引入展厅组件、内置模型、站台示例与材质。材质和窗景来源见原项目 `src/gallery/assets/*-source.md`，第三方许可见 `earth/NOTICE.txt` 和 `earth/fonts/`。
 
 ## 命名和清理约定
 
