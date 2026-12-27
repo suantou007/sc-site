@@ -173,7 +173,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
       <a class="expand-clip" href="#${e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
       : link(x.frames?'#'+x.id:u,art(x),'sleeve',`aria-label="${e(x.frames?'打开样例':label)} · ${e(x.title)}"`);
-    const notes = x.frames ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
+    const notes = x.frames && !file ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
       x.body && actionable ? link('#'+x.id, I('NotebookText',16)+(x.type==='repo' ? '项目说明' : '创作手记'),'note-link',`aria-label="阅读${e(x.title)}详情"`) : '';
     const source = linkOK(x.source) && x.source!==u ? link(x.source,I('Github',16)+'源码','note-link') : '';
     return `<article class="card" data-card="${e(x.id)}">
@@ -314,9 +314,11 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
 <div class="sub">${e(group(x))}　/　${e(tag(x))}</div><h2>${e(x.title)}</h2>
 ${url || src ? `<div class="actions">${url ? btn(x.url, x.action || '查看作品', external(x.url) ? 'ArrowUpRight' : 'ArrowRight') : ''}${src ? btn(x.source, 'GitHub', 'ArrowUpRight', url ? 'outline' : 'primary', 'Github') : ''}</div>` : ''}
 <div class="prose">${section(x.body || x.summary)}</div>
-${x.frames ? `<h3>从一段房间录屏到四张关键帧</h3>
-<div class="prose"><p>点桌上的书，翻到一段故事，还能捡到一张糖纸。房间里的物件各自藏着什么？收集栏给了访客继续找下去的理由。</p></div>
-${x.frames.map((f,i)=>`<figure class="evidence"><img width="960" height="540" src="${safe(f.src)}" loading="lazy" alt="${e(f.title)}"><figcaption><strong>0${i+1}　${e(f.title)}</strong>${e(f.caption)}</figcaption></figure>`).join('')}` : ''}
+${x.frames?.length ? `<div class="series" data-series="${e(x.id)}">
+${x.frames.map(f=>`<figure class="evidence">
+<button type="button" data-enlarge aria-label="查看大图 · ${e(f.title)}"><img src="${safe(f.src)}" loading="lazy" alt="${e(f.title)}"></button>
+<figcaption><strong>${e(f.title)}</strong>${e(f.caption)}</figcaption></figure>`).join('')}
+</div>` : ''}
 ${linkOK(x.screenshot) ? `<img class="detail-shot" src="${safe(x.screenshot)}" alt="${e(x.title)}应用界面" loading="lazy">` : ''}
 ${related ? '<div class="related">延伸阅读与体验</div>' + row(related) : ''}</article>`
     );
@@ -384,7 +386,8 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       ];
       const found = items.filter((x) =>
         q.every((bit) =>
-          [x.title, x.body, x.summary, x.detail, x.keywords, x.label, x.id, type(x)[0], group(x)]
+          [x.title, x.body, x.summary, x.detail, x.keywords, x.label, x.id, type(x)[0], group(x),
+            ...(x.frames || []).map(f => [f.title, f.caption].join(' '))]
             .join(' ')
             .toLowerCase()
             .includes(bit),
@@ -494,6 +497,18 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     else window.scrollTo(0,0);
   }
 
+  function enlarge(trigger) {
+    const viewer = document.createElement('dialog');
+    const image = trigger.querySelector('img');
+    viewer.className = 'still-viewer';
+    viewer.setAttribute('aria-label', image.alt);
+    viewer.innerHTML = `<button type="button" aria-label="关闭大图">${I('X', 22)}</button>`;
+    viewer.firstElementChild.prepend(image.cloneNode());
+    viewer.onclick = () => viewer.close();
+    viewer.onclose = () => viewer.remove();
+    inside.append(viewer);
+    viewer.showModal();
+  }
   function action(ev) {
     const hit = ev.target.closest('button,a');
     if (!hit || ev.defaultPrevented) return;
@@ -508,7 +523,8 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
         }
         route();
       } else if (modal === 'search') hide();
-    } else if ('copy' in d) copyContact(hit);
+    } else if ('enlarge' in d) enlarge(hit);
+    else if ('copy' in d) copyContact(hit);
     else if ('close' in d) dismiss();
     else if ('search' in d) search();
     else if ('audio' in d) toggleAudio();
