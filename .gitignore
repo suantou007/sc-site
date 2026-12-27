@@ -7,3 +7,8 @@ node_modules/
 *.docx
 *.xlsx
 *.zip
+.venv/
+__pycache__/
+*.py[cod]
+playwright-report/
+test-results/

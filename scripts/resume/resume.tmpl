@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10182a">
+  <title>苏畅 · 个人简历</title>
+  <link rel="icon" href="./logo.svg">
+  <link rel="stylesheet" href="./resume.css">
+</head>
+<body>
+<header>
+  <a class="home" href="./index.html" aria-label="返回苏畅的主页">
+    <svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7-7 7 7 7"/></svg>苏畅
+  </a>
+  <div class="zoom" role="group" aria-label="缩放">
+    <button type="button" id="less" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button type="button" id="fit" aria-label="重置缩放" title="重置缩放"><output>100%</output></button>
+    <button type="button" id="more" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+  <nav aria-label="简历文件">
+    <a href="./assets/su-chang.pdf" target="_blank" rel="noopener" aria-label="打开 PDF 原件" title="打开 PDF 原件">
+      <span>原版 PDF</span><svg viewBox="0 0 24 24"><path d="M10 5h9v9m0-9L5 19"/></svg>
+    </a>
+    <a class="download" href="./assets/su-chang.pdf" download="{{DOWNLOAD_NAME}}" aria-label="下载 PDF 原件" title="下载 PDF 原件">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载</span>
+    </a>
+  </nav>
+</header>
+<main aria-label="苏畅的个人简历，共两页" tabindex="0">
+  <div class="pages">
+<!--PAGES-->
+  </div>
+</main>
+<script>
+  const view = document.querySelector('main');
+  const pages = document.querySelector('.pages');
+  const less = document.querySelector('#less');
+  const more = document.querySelector('#more');
+  const levels = [.65, .8, .9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3];
+  let step = levels.indexOf(1);
+  function zoom(next) {
+    const x = view.getBoundingClientRect().left + view.clientWidth / 2;
+    const y = view.getBoundingClientRect().top + view.clientHeight / 2;
+    const before = pages.getBoundingClientRect();
+    const centerX = (x - before.left) / before.width;
+    const centerY = (y - before.top) / before.height;
+    const atStart = view.scrollTop < 1;
+    step = next;
+    pages.style.setProperty('--zoom', levels[step]);
+    const after = pages.getBoundingClientRect();
+    view.scrollLeft += after.left + centerX * after.width - x;
+    if (!atStart) view.scrollTop += after.top + centerY * after.height - y;
+    less.disabled = step === 0;
+    more.disabled = step === levels.length - 1;
+    document.querySelector('output').value = Math.round(levels[step] * 100) + '%';
+  }
+  less.onclick = () => zoom(step - 1);
+  more.onclick = () => zoom(step + 1);
+  document.querySelector('#fit').onclick = () => zoom(levels.indexOf(1));
+
+  // Align each selectable text run to the bounds reported by the original PDF.
+  const spans = [...document.querySelectorAll('.text span')];
+  function alignText() {
+    const factors = spans.map(el => el.parentElement.clientWidth / Math.max(el.offsetWidth, 1));
+    spans.forEach((el, i) => el.style.transform = 'scaleX(' + factors[i] + ')');
+  }
+  new ResizeObserver(alignText).observe(pages);
+  document.fonts.ready.then(alignText);
+</script>
+</body>
+</html>

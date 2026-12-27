@@ -1,0 +1,25 @@
+name: Check site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check catalog and local links
+        run: python3 scripts/check_site.py
+      - name: Check first-party JavaScript syntax
+        run: |
+          for file in profile.js content.js site/*.js site/*/*.js; do
+            node --check "$file"
+          done
