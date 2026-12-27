@@ -23,6 +23,24 @@ async function build(){
     define:{'process.env.NODE_ENV':'"production"'},
     banner:{js:'/* Earth Online · see NOTICE.txt */\nconst bundledMedia='+JSON.stringify(media)+';'},
     plugins:[{name:'embed-models',setup(build){
+      // The public gallery owns the render loop. Feed our optional camera into
+      // that same loop, keeping streaming, lighting and still-frame rendering.
+      build.onLoad({filter:/[\\/]gallery[\\/]room\.ts$/}, ({path:file})=>{
+        let code=read(file);
+        const replace=(source,next)=>{
+          if(code.split(source).length!==2) throw Error('Check gallery camera hook: '+source);
+          code=code.replace(source,next);
+        };
+        replace('if(disposed||context.isContextLost()||!w||!h)return;',
+          'if(disposed||options.orbit?.paused||context.isContextLost()||!w||!h)return;');
+        replace('const moving=walk.tick(now,dt);',
+          'const shot=options.orbit?.frame(pose,dt,camera.aspect);const moving=shot?.moving??walk.tick(now,dt);const zoom=shot?.zoom??walk.zoom;');
+        replace('camera.zoom!==walk.zoom','camera.zoom!==zoom');
+        replace('camera.zoom=walk.zoom','camera.zoom=zoom');
+        replace('(selected>=0?halls.has(selected):halls.size)',
+          '(options.orbit?pivots.size>=3:selected>=0?halls.has(selected):halls.size)');
+        return {loader:'ts',contents:code};
+      });
       // Retain the source model IDs for the room's custom mounts, including the camera.
       build.onLoad({filter:/[\\/]gallery[\\/]useRoom\.ts$/}, ({path: file})=>{
         const code=read(file);

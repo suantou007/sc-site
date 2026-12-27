@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 # 与 site/catalog.js 的栏目和 site/editor/editor.js 的保存校验保持一致。
-RESERVED = set("home games fun self docs all resume about search tools".split())
+RESERVED = set("home games fun self docs all resume about search tools scenes".split())
 GROUPS = ("games", "fun", "self")
 TYPES = ("doc", "video", "music", "project", "game", "repo")
 IMAGE = re.compile(r"data:image/(?:png|jpeg|webp|avif|gif);base64,.", re.I)
@@ -97,11 +97,11 @@ def check_rows(rows, errors):
         for field, choices in (("group", GROUPS), ("type", TYPES)):
             if row.get(field) not in choices:
                 errors.append(at + f" {field} 应为 " + " / ".join(choices))
-        if row.get("section") not in (None, "", "games", "fun", "tools"):
-            errors.append(at + " section 须为 games、fun、tools 或留空")
+        if row.get("section") not in (None, "", "games", "fun", "tools", "scenes"):
+            errors.append(at + " section 须为 games、fun、tools、scenes 或留空")
         if "featured" in row and not isinstance(row["featured"], bool):
             errors.append(at + " featured 应为布尔值 true 或 false")
-        for field in ("summary", "detail", "body", "label", "action", "keywords", "duration"):
+        for field in ("summary", "detail", "body", "label", "action", "keywords", "duration", "sceneNote"):
             if field in row and not isinstance(row[field], str):
                 errors.append(at + f" {field} 应为文本")
 
@@ -110,10 +110,15 @@ def check_rows(rows, errors):
             if reason:
                 errors.append(f"{at} {field}：{reason}")
 
-        for field in ("url", "source", "video", "cover", "poster", "screenshot"):
+        for field in ("url", "source", "video", "cover", "poster", "screenshot", "scene", "sceneCover"):
             v = row.get(field)
             if v not in (None, ""):
-                link(field, v, field in ("cover", "poster", "screenshot"), field in ("url", "source"))
+                link(field, v, field in ("cover", "poster", "screenshot", "sceneCover"), field in ("url", "source"))
+        if text("scene") or row.get("section") == "scenes":
+            if not re.fullmatch(r"\./(?:[\w-]+/)*[\w.-]+(?:\.glb|\.html\?orbit=1)", text("scene"), re.ASCII):
+                errors.append(at + " scene 须为站内 GLB 或带 ?orbit=1 的网页路径")
+            if not (text("cover") or text("sceneCover")):
+                errors.append(at + " 3D 场景缺少封面或场景预览图")
         if text("video") and not VIDEO.search(text("video")):
             errors.append(at + " video 请填写 MP4 或 WebM 直链")
         frames = row.get("frames", [])
@@ -124,8 +129,8 @@ def check_rows(rows, errors):
             link(f"frames 第 {i} 张 src", frame.get("src") if isinstance(frame, dict) else None, True)
 
         entrance = text("url") or text("source") or text("video")
-        if not entrance and not text("body"):
-            errors.append(at + " 至少填写 url、source、video 或 body 之一")
+        if not entrance and not text("body") and not text("scene"):
+            errors.append(at + " 至少填写 url、source、video、scene 或 body 之一")
         if "ring" in row:
             slot = row["ring"]
             if type(slot) is not int or slot < 1:

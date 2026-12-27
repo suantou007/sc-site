@@ -28,6 +28,8 @@
     safe = (u) => (linkOK(u) ? e(u) : '#home'),
     out = 'target="_blank" rel="noopener noreferrer"';
   const tag = (x) => x.label || type(x)[0];
+  const scenes = list.filter(x => window.siteCatalog.sceneSource(x.scene));
+  let gallery;
 
   let base = 'home',
     modal = '',
@@ -75,6 +77,7 @@
   }
   function masthead() {
     $('#mast').innerHTML = `<div class="wrap">${brand}${contacts()}<div class="head-links">
+      ${scenes.length ? '<a class="scene-jump" href="#scenes" aria-label="3D 场景" title="3D 场景">'+I('Box',17)+'<span>3D 场景</span></a>' : ''}
       <button class="search" data-search aria-label="站内搜索">${I('Search',17)}<span>搜索作品和文档</span><kbd>⌘ K</kbd></button>
       <a class="square" aria-label="苏畅的 GitHub" title="GitHub" href="${safe(user.github)}" ${out}>${I('Github',21)}</a>
       <button class="square" data-audio aria-label="开启海浪声" aria-pressed="false" title="开启海浪声">${I('VolumeX', 17)}</button>
@@ -150,6 +153,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     return linkOK(u) && /\.(?:mp4|webm)(?:[?#].*)?$/i.test(u) ? u : '';
   };
   function target(x) {
+    if(x.previewScene || sectionFor(x)==='scenes')return '#scenes/'+x.id;
     if (x.ring && linkOK(x.url || x.source)) return x.url || x.source;
     if (!x.body && !x.source && !videoFile(x) && x.url) return x.url;
     return '#' + x.id;
@@ -203,13 +207,14 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
   }
   // Sections are shared with the local editor via site/catalog.js.
   function home() {
-    const shelves = {games:[],fun:[],self:[],tools:[],docs:[]};
+    const shelves = {games:[],scenes:[],fun:[],self:[],tools:[],docs:[]};
     for (const item of list) shelves[sectionFor(item)].push(item);
     for (const items of Object.values(shelves)) items.sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
     const about = byId('aboutme');
     const cards = shelves.self;
     return hero()+`<div class="wrap home-wrap">
       ${collection('games',cardSections.games,shelves.games)}
+      ${scenes.length?'<section id="s-scenes" aria-labelledby="h-scenes"></section>':''}
       ${collection('fun',cardSections.fun,shelves.fun)}
       ${collection('tools',cardSections.tools,shelves.tools)}
       ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2>${about?.url?link(about.url,'飞书文档站'+I('ArrowUpRight',16),'more'):''}</div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
@@ -380,21 +385,27 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     function change() {
       const q = input.value.trim().toLowerCase().split(/\s+/);
       const items = [
+        ...(scenes.length ? [{
+          title: '3D 场景', summary: '旋转、缩放，近看 '+scenes.length+' 件作品',
+          keywords: '3D场景', type: 'project', id: 'scenes', group: 'games',
+        }] : []),
         ...list,
         { title: '关于我', summary: '苏畅 / 蒜头 · About Me', type: 'doc', id: 'about', group: 'self' },
         { title: '个人简历', summary: '工作与实习经历 · 下载 PDF', type: 'doc', id: 'resume', group: 'self', url: './resume.html' },
       ];
-      const found = items.filter((x) =>
-        q.every((bit) =>
-          [x.title, x.body, x.summary, x.detail, x.keywords, x.label, x.id, type(x)[0], group(x),
-            ...(x.frames || []).map(f => [f.title, f.caption].join(' '))]
-            .join(' ')
-            .toLowerCase()
-            .includes(bit),
-        ),
-      );
+      const sceneWords = x => x.scene ? ('3d 场景 3d场景 旋转 模型 ' + (x.sceneNote || '')).toLowerCase() : '';
+      const found = items.filter(x => {
+        const words = [
+          x.title, x.body, x.summary, x.detail, sceneWords(x), x.keywords, x.label, x.id, type(x)[0], group(x),
+          ...(x.frames || []).map(f => [f.title, f.caption].join(' ')),
+        ].join(' ').toLowerCase();
+        return q.every(bit => words.includes(bit));
+      });
       matches.innerHTML = found.length
-        ? found.map(row).join('')
+        ? found.map(x => {
+            const preview = x.scene && q.some(bit => bit && sceneWords(x).includes(bit));
+            return row(preview ? {...x, previewScene: true, summary: x.sceneNote || x.summary} : x);
+          }).join('')
         : '<p class="empty">没有匹配的内容，试试「游戏」或「房间」。</p>';
       cursor = 0;
       select(0);
@@ -481,16 +492,20 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     }
   }
   function route() {
-    const hash=location.hash.slice(1)||'home';
+    const path=location.hash.slice(1)||'home';
+    const sceneId=path.startsWith('scenes/') ? path.slice(7) : '';
+    const hash=sceneId?'scenes':path;
     const item=byId(hash);
     const id=item||Object.hasOwn(pages,hash)?hash:'home';
-    document.title=id==='home'?'蒜头的小站 · 苏畅':(item?.title||pages[id])+' · 蒜头的小站';
+    const scene=scenes.find(x=>x.id===sceneId);
+    document.title=id==='home'?'蒜头的小站 · 苏畅':(scene?scene.title+' · 3D 场景':item?.title||pages[id])+' · 蒜头的小站';
     if (id==='resume') {location.replace('./resume.html');return;}
     if(item || id==='about'){
       show(id,item?article(item):biography());
       return;
     }
     if(modal) hide();
+    if(sceneId)gallery?.select(sceneId);
     base=id;
     const dest=$('#s-'+(id==='all'?'games':id));
     if(dest)dest.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -566,6 +581,17 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   reducedMotion.addEventListener('change', refreshClips);
   masthead();
   main.innerHTML=home();
+  if(scenes.length){
+    gallery=window.sceneGallery($('#s-scenes'),scenes,{
+      start:location.hash.split('/')[1],
+      onSelect:x=>{
+        const newHash='#scenes/'+x.id;
+        if(location.hash!==newHash)history.replaceState(null,'',newHash);
+        base='scenes';
+        document.title=x.title+' · 3D 场景 · 蒜头的小站';
+      }
+    });
+  }
   // A shared link can scroll before the gallery initializes. Size both from the same header.
   const mast = $('#mast');
   const fitHeader = () => main.style.setProperty('--mast-height', mast.offsetHeight + 'px');

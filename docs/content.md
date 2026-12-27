@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 1 | 保留 ID `letter`、`manual` | 更多关于我，两张定制卡片 |
 | 2 | 类型 `doc` | 文档与随笔 |
-| 3 | 可选字段 `section` | `games` 游戏与互动、`fun` 视频与趣味实验、`tools` 工具与开源项目 |
+| 3 | 可选字段 `section` | `games` 游戏与互动、`scenes` 3D 场景、`fun` 视频与趣味实验、`tools` 工具与开源项目 |
 | 4 | 类型 `video`、`music` 或 `repo` | 视频和音乐进入趣味实验，代码仓库进入工具 |
 | 5 | 类型 `game` 或探索方向 `games` | 游戏与互动 |
 | 6 | 其余 | 视频与趣味实验 |
@@ -26,7 +26,8 @@
 | `id` | 唯一且长期稳定。新条目推荐小写英文和短横线，已发布的 ID 保留原样。首页的「关于我」还用到 `aboutme` |
 | `title`、`summary`、`detail` | 标题、一句话介绍和可选的作品补充说明 |
 | `group`、`type` | 方向可选 games、fun、self。类型可选 game、project、video、music、doc、repo |
-| `url`、`source`、`video`、`body` | 原作网址、源码地址、预览视频、详情正文。至少填一项，展环还需要可打开的入口 |
+| `url`、`source`、`video`、`body`、`scene` | 原作网址、源码地址、预览视频、详情正文或 3D 场景。至少填一项，展环还需要可打开的入口 |
+| `sceneCover`、`sceneNote` | 场景预览图和操作提示，留空分别沿用 `cover` 和 `summary`。场景必须有预览图或封面 |
 | `cover`、`poster` | 列表封面和可选的展环专用封面。站内路径以仓库根目录为基准 |
 | `featured`、`ring` | 前者为布尔值，只影响栏目排序。后者是唯一正整数，控制展环顺序，编辑室可选 1 到 12 |
 | `related`、`keywords` | 关联另一项的 ID、额外检索词。删除作品时检查指向它的关联和手写链接 |
@@ -46,6 +47,12 @@
 ```
 
 外层保留 `window.entries = [ ... ];`。数组按 JSON 写，字符串用双引号，末项后省去逗号。手改后运行 `python3 scripts/check_site.py`。
+
+## 3D 场景
+
+带有 `scene` 的作品按清单顺序进入 `#scenes`。只展示模型时，选「3D 场景」栏目，填入站内路径，如 `./assets/scenes/well.glb`。已有游戏可以保留原栏目和 `url`，额外填写 `./mazu/index.html?orbit=1` 这样的场景入口。网页须实现旋转、缩放和复位等交互。直接分享某件作品用 `#scenes/well`，其中 `well` 是条目 ID。`scenes` 是栏目保留名。
+
+预览时在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，访问 `http://127.0.0.1:8000/#scenes`。直接双击站点首页时，浏览器可能阻止 GLB 加载。发布后访客能够下载模型文件，提交前检查公开范围、贴图和附加数据。
 
 ## 首页作品展环
 

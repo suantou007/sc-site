@@ -15,9 +15,11 @@ site/
   catalog.js            首页与编辑室共用的分类规则
   home/                 卡片、搜索、详情、导航和装饰动画
   ring/                 展环、实时预览切换和展厅背景
+  scenes/               首页 3D 场景、缩略图切换和模型查看器
   editor/               本地表单、校验、文件保存和导出
 scripts/
   check_site.py         离线校验，不依赖第三方包
+  scenes/               模型查看器源码和打包脚本
   resume/               更新简历的源模板、脚本和依赖
 docs/                   内容指南、设计决策和本说明
 .github/                PR 模板、自动校验工作流
@@ -30,6 +32,12 @@ docs/                   内容指南、设计决策和本说明
 3. [ring.js](../site/ring/ring.js) 处理旋转、拖动、方向键和惯性。[live-previews.js](../site/ring/live-previews.js) 按 ID 加载三种实时场景，失败时保留封面或录屏。点击正面屏幕进入原作品。新建普通项目只需更新内容清单。
 4. 卡片视频由 `watchClip()` 观察可见比例，展环使用独立播放逻辑。改视频时分别检查两处。站内跳转效果由 [link-transition.js](../site/home/link-transition.js) 处理。栏目小动画和年度信插画分别在 `section-accents.*`、`personal-cards.*`。
 5. `route()` 处理分享地址。`?work=room` 把房间转到首屏正面，`#games` 定位栏目，`#room` 打开站内详情，`my-favorite-room/index.html` 才是房间原作。`#resume` 跳到 `resume.html`。
+
+## 场景预览
+
+[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载选中项，同一时间只挂载一个预览。切换时移除旧的 iframe。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
+
+妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。重新构建子站时须保留这些模式，并检查普通试玩和参观入口。GLB 模型由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
 
 ## 子站和公开链接
 

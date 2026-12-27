@@ -2,4 +2,5 @@
 earth/assets/model-viewer-*.js linguist-generated=true -whitespace
 earth/hall.js linguist-generated=true -whitespace -diff
 mazu/index.html linguist-generated=true -whitespace -diff
+site/scenes/model.js linguist-generated=true -whitespace -diff
 museum/zhulong/clock.js linguist-generated=true -whitespace

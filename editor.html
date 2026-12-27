@@ -8,8 +8,8 @@
 <title>内容编辑室 · 蒜头的小站</title>
 <link rel="icon" href="./logo.svg">
 <link rel="stylesheet" href="./site/editor/editor.css">
-<script defer src="./site/catalog.js"></script>
-<script defer src="./site/editor/editor.js"></script>
+<script defer src="./site/catalog.js?v=scenes1"></script>
+<script defer src="./site/editor/editor.js?v=scenes1"></script>
 </head>
 <body>
 <header>
@@ -54,6 +54,10 @@
       <label class="full">标题 <span>必填</span>
        <input id="title" required placeholder="给作品取个名字"></label>
       <label class="full">一句话介绍<input id="summary" placeholder="它有什么好玩的？"></label>
+      <label class="full">3D 场景 <span>填入站内 GLB 或支持旋转的网页路径，可同时保留原栏目</span>
+        <input id="scene" spellcheck="false" placeholder="./assets/scenes/well.glb 或 ./mazu/index.html?orbit=1"></label>
+      <label class="full">场景说明 <span>选填，默认使用一句话介绍</span><input id="sceneNote" placeholder="转到侧面可以看到什么？"></label>
+      <label class="full">场景预览图 <span>选填，默认使用作品封面</span><input id="sceneCover" placeholder="./assets/scenes/mazu.jpg"></label>
       <label class="full" id="detailField">卡片补充说明 <span>选填，可介绍具体玩法、功能或成果</span>
         <textarea id="detail" rows="2" placeholder="例如，实际可以体验什么？这件作品取得了什么结果？"></textarea></label>
       <label>探索方向<select id="group"><option value="games">游戏探索</option><option value="fun">趣味实验</option><option value="self">自我探索</option></select></label>
