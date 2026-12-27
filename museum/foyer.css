@@ -1,9 +1,8 @@
 .rotunda {
   position:relative;
   isolation:isolate;
-  --mast-height:69px;
-  height:calc(100vh - var(--mast-height));
-  height:calc(100dvh - var(--mast-height));
+  height:calc(100vh - var(--mast-height,69px));
+  height:calc(100dvh - var(--mast-height,69px));
   min-height:265px;
   background:#08121f;
   color:#fbefd9;
@@ -221,8 +220,6 @@
  .signature h1 {font-size:28px}
 }
 
-@media(max-width:820px){.rotunda{--mast-height:58px}}
-@media(max-width:640px){.rotunda{--mast-height:56px}}
 @media(min-aspect-ratio:17/10) {
  .signature h1{font-size:min(4.4vw,8dvh)}
  .rotunda .signature{top:2.5%}

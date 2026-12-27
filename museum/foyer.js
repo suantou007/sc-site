@@ -253,10 +253,6 @@
     wheel+=delta;
     if(Math.abs(wheel)>=32){committed=true;step(Math.sign(wheel))}
   },{passive:false});
-  const mast=$('mast');
-  const fitHeader=()=>foyer.style.setProperty('--mast-height',mast.offsetHeight+'px');
-  fitHeader();
-  new ResizeObserver(fitHeader).observe(mast);
   new ResizeObserver(size).observe(stage);
   new IntersectionObserver(([e])=>{
     inView=e.isIntersecting&&e.intersectionRatio>=.46;

@@ -636,6 +636,11 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   reducedMotion.addEventListener('change', refreshClips);
   masthead();
   main.innerHTML=home();
+  // A shared link can scroll before the gallery initializes. Size both from the same header.
+  const mast = $('#mast');
+  const fitHeader = () => main.style.setProperty('--mast-height', mast.offsetHeight + 'px');
+  fitHeader();
+  new ResizeObserver(fitHeader).observe(mast);
   window.mountStory?.(main);
   initShelves();
   main.querySelectorAll('[data-watch] video').forEach(watchClip);

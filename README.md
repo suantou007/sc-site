@@ -12,9 +12,9 @@
 4. 点「保存到站点」，选择当前项目根目录。也可以用「导出文件」替换同目录的 content.js。刷新本地 index.html 预览。
 5. 本地保存只改变这台电脑上的文件。发布时将改动推送到 main，GitHub Pages 会自动更新。可直接在 GitHub 网页编辑 content.js，文件格式是 window.entries = 后跟一组合法 JSON，末尾加分号。
 
-## 首页十二件作品
+## 首页作品展环
 
-首页用 12 块屏幕围成整圈，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
+首页用 8 块屏幕围成整圈，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
 
 《山海图鉴》的钟山烛龙、Earth Online 的三件藏品和弦光工作室的镜像花阵实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
 
@@ -27,13 +27,9 @@
 | 03 | [Earth Online](https://suantou007.github.io/sc-site/earth/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=earth) |
 | 04 | [蒜头的自我研究档案](https://suantou007.github.io/entp/) | [转到正面](https://suantou007.github.io/sc-site/?work=manual) |
 | 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
-| 06 | [云测试 · Cloud Test](https://suantou007.github.io/sc-site/cloudtest/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=cloudtest) |
-| 07 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
-| 08 | [给蒜头的信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
-| 09 | [视频转调研文档 Skill](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
-| 10 | [Wayline](https://github.com/suantou007/Wayline) | [转到正面](https://suantou007.github.io/sc-site/?work=wayline) |
-| 11 | [Pastoral Dreams](https://suantou007.github.io/sc-site/farm/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=farm) |
-| 12 | [发版室 · Game Show](https://suantou007.github.io/sc-site/game-show/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=release) |
+| 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
+| 07 | [给蒜头的信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
+| 08 | [视频转调研文档 Skill](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
 
 ## 这页故事
 
@@ -54,7 +50,7 @@
 - content.js 管理作品、文档、外链、正文和排序。id 保持不变，已分享的详情链接就能沿用。文档与作品可通过 related 字段互相推荐。
 - 编辑室的「预览视频」可以粘贴 MP4 或 WebM 直链，作品链接单独填写。B 站等平台的播放页地址请填在「作品或文档链接」。本地视频可放在 assets 文件夹里，填入 ./assets/文件名.mp4 并一起提交视频文件。
 - GitHub Pages 兼容 #games、#fun、#self、#docs 和 #all 链接，直接跳到首页对应部分。letter/ 下为年度信原文网页和四页 PDF。
-- 农场使用本地天气和日记，刷新回到第一天。房间便签留在访问者的浏览器里。Earth Online 使用三件样品，支持本地策展，未连接私人 AI 服务。弦光网页版使用桌面版四套着色器，支持导入本地音频，MP4 导出保留在桌面版。云测试为交互原型，使用示例数据。PocketStore 卡片使用产品示意插画。
+- 房间便签留在访问者的浏览器里。Earth Online 使用三件样品，支持本地策展，未连接私人 AI 服务。弦光网页版使用桌面版四套着色器，支持导入本地音频，MP4 导出保留在桌面版。PocketStore 卡片使用产品示意插画。
 - profile.js 管理「关于我」的介绍和 GitHub 地址。resume.html 按原简历两页展示。更新时同时替换 assets/su-chang.pdf、assets/cv-page-1.webp 和 assets/cv-page-2.webp，并重新生成 resume.html 的文本与链接。
 - 首页的海浪声在本机合成，按需开启。
 - 站点文件公开可见，发布前请确认文字、链接及附件适合公开。

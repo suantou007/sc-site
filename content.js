@@ -91,22 +91,7 @@ window.entries = [
     "body": "同一段鼓点，画成一朵花会是什么样？\n\n在弦光工作室里，导入一首歌，沿着波形校准节拍，再调线条的疏密、交汇频率和镜头运动。喜欢的搭配可以存成模板，换一首歌继续试，也可以直接导出 MP4。\n\n网页版沿用桌面版的着色器，可以调节画面，也可以选一段本地音频，看节拍怎样改变线条。音频留在自己的设备上。",
     "related": "wish",
     "duration": "00:06",
-    "ring": 7
-  },
-  {
-    "id": "farm",
-    "title": "Pastoral Dreams",
-    "summary": "从十二块田和一把小麦种子开始，种菜、养羊，等一场雨。",
-    "group": "games",
-    "type": "game",
-    "label": "农场模拟",
-    "cover": "./assets/farm-screen.webp",
-    "video": "./assets/farm.mp4",
-    "duration": "00:11",
-    "url": "./farm/index.html",
-    "action": "进入农场",
-    "body": "第一天有 200 枚金币。小麦两天就能收成，草莓得多等几天。是把钱全用来买种子，还是留一点养只小鸡？\n\n原型用 AI 写每天的农场日记。这个试玩版会根据天气、作物和牲畜的状态，在本地生成当天的记录。",
-    "ring": 11
+    "ring": 6
   },
   {
     "id": "letter",
@@ -121,7 +106,7 @@ window.entries = [
     "keywords": "2026 年度信 年末信 年终信 Codex 装修师傅",
     "related": "room",
     "poster": "./assets/letter-screen.webp",
-    "ring": 8
+    "ring": 7
   },
   {
     "id": "manual",
@@ -171,7 +156,7 @@ window.entries = [
     ],
     "related": "room",
     "action": "查看调研 Skill",
-    "ring": 9
+    "ring": 8
   },
   {
     "id": "pocket",
@@ -192,49 +177,6 @@ window.entries = [
     "source": "https://github.com/suantou007/InboxCapture",
     "body": "这是我从 leonard8381/InboxCapture Fork 到自己账户 的开源项目。它把社交平台的收藏和力量训练记录保存在 Obsidian 笔记库里。",
     "label": "GitHub · Fork"
-  },
-  {
-    "id": "release",
-    "title": "发版室 · Game Show",
-    "summary": "把三次工作交付变成一款可以跟着玩的网页游戏。",
-    "group": "games",
-    "type": "game",
-    "label": "互动叙事",
-    "source": "https://github.com/suantou007/game-show",
-    "body": "我试着把 AI 产品工作做成一个可以玩的过程。\n\n第一回，完成一件定义清楚的任务。第二回，把重复工作整理成可控的流程。第三回，从真实业务的反馈里判断下一次该改什么。",
-    "url": "./game-show/index.html",
-    "cover": "./assets/game-show.webp",
-    "video": "./assets/game-show.mp4",
-    "duration": "00:10",
-    "action": "进入发版室",
-    "ring": 12
-  },
-  {
-    "id": "wayline",
-    "title": "Wayline",
-    "summary": "给一个目标和截止日期，拆出一条能随时调整的时间线。",
-    "group": "fun",
-    "type": "repo",
-    "label": "效率工具",
-    "source": "https://github.com/suantou007/Wayline",
-    "body": "给自己定下一个截止日期以后，接下来每天该做什么？\n\nWayline 是一个在本地使用的时间规划工具。把目标拆成有先后顺序的任务，放在时间线上，根据实际进展继续调整。",
-    "cover": "./assets/wayline.webp",
-    "action": "查看 GitHub 项目",
-    "ring": 10
-  },
-  {
-    "id": "cloudtest",
-    "title": "云测试 · Cloud Test",
-    "summary": "在一份游戏性能报告里，按机型比较启动耗时、帧率和内存占用。",
-    "group": "games",
-    "type": "repo",
-    "label": "交互原型",
-    "url": "./cloudtest/index.html",
-    "cover": "./assets/cloudtest.webp",
-    "source": "https://github.com/suantou007/cloudtest",
-    "action": "查看原型",
-    "body": "为小游戏做的云测试报告原型。可以按设备档位和系统筛选，选中一台设备，看看它和同档机型的表现差在哪。页面使用示例数据。",
-    "ring": 6
   },
   {
     "id": "aboutme",
