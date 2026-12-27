@@ -33,6 +33,8 @@
     group = (x) => groups[x.group] || groups.fun;
   const pages = {
     home: '个人主页',
+    story: '那些舍不得扔的念头',
+    window: '窗台上的花',
     docs: '文档与随笔',
     tools: '工具与开源项目',
     about: '关于我',
@@ -153,7 +155,7 @@
         </div>
         <div class="how"><span>悬停暂停 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
       </div>
-      <a class="explore" href="#games" aria-label="向下探索游戏与互动">${I('ChevronDown',19)}</a>
+      <a class="explore" href="#story">往下读我的故事${I('ChevronDown',17)}</a>
       <span id="object-tag" aria-hidden="true" hidden></span>
     </section>`;
   }
@@ -238,12 +240,12 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const cards = shelves.self;
     return hero()+`<div class="wrap home-wrap">
       ${rail('games','游戏与互动',shelves.games)}
-      ${cards.length ? `<section id="s-self" class="portraits" aria-label="年度信和 ENTP">${cards.map(personal).join('')}</section>` : ''}
       ${rail('fun','视频与趣味实验',shelves.fun)}
       ${rail('tools','工具与开源项目',shelves.tools)}
       ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2>${about?.url?link(about.url,'飞书文档站'+I('ArrowUpRight',16),'more'):''}</div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
-      <footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp',15)}</button></footer>
-    </div>`;
+      ${cards.length ? `<section id="s-self" class="portraits" aria-label="年度信和 ENTP">${cards.map(personal).join('')}</section>` : ''}
+    </div>
+    <div class="wrap"><footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp',15)}</button></footer></div>`;
   }
   function initShelves() {
     for (const rail of document.querySelectorAll('.shelf')) {
@@ -634,6 +636,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   reducedMotion.addEventListener('change', refreshClips);
   masthead();
   main.innerHTML=home();
+  window.mountStory?.(main);
   initShelves();
   main.querySelectorAll('[data-watch] video').forEach(watchClip);
   route();

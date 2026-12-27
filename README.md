@@ -35,6 +35,12 @@
 | 11 | [Pastoral Dreams](https://suantou007.github.io/sc-site/farm/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=farm) |
 | 12 | [发版室 · Game Show](https://suantou007.github.io/sc-site/game-show/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=release) |
 
+## 这页故事
+
+从[外婆的阳台](https://suantou007.github.io/sc-site/#story)读起，经过游戏、音乐、工具、手记和年度信，最后回到[窗台](https://suantou007.github.io/sc-site/#window)。访客可以写下一个念头，让花开出来。内容只保存在当前浏览器的本地存储中，可随时改写或清除。
+
+章节按栏目排列。增删作品或文档时照常更新 content.js，空栏目连同对应的过渡文字一起隐藏。要改故事，编辑 museum/story.js 里的 chapters、opening 和 ending。首尾插画共用 museum/windowsill.svg，黎明版本使用 #morning。
+
 ## 换一件作品
 
 在本地编辑室选中一条内容，填写作品原始链接，选择横向封面或添加 MP4 预览，然后设置「首页展环位置」。从环外换入新作品时，原作品仍在下方栏目。环上的两件作品会互换位置。只想更新文档时，选「仅在下方栏目展示」即可。
