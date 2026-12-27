@@ -37,6 +37,54 @@ window.entries = [
     "ring": 2
   },
   {
+    "id": "mazu",
+    "title": "妈祖小岛",
+    "summary": "我用自己参与设计的抖音「造世界」编辑器，把家乡莆田的妈祖文化做成一座小岛。后来，我把这座岛搬到了浏览器里。",
+    "detail": "在网页版《妈祖寄福》里，带猫仔去林默故居织一段平安纹，拿海贝换一朵簪花，再到广场点香、收一张福签。",
+    "cover": "./mazu/plaza.webp",
+    "video": "./mazu/tour.mp4",
+    "duration": "00:12",
+    "url": "./mazu/index.html",
+    "group": "games",
+    "type": "game",
+    "label": "3D 海岛漫游",
+    "action": "试玩《妈祖寄福》",
+    "keywords": "莆田 湄洲岛 妈祖小岛 妈祖寄福 林默故居 抖音造世界 地图创作 Three.js",
+    "body": "我是莆田人。第一次用自己参与设计的抖音「造世界」编辑器做一张能发布的地图时，我想到了家乡的妈祖文化。\n\n## 从码头到香炉\n有人来逛海岛，有人专程来祈福。我沿路布置打卡点，把上香和习俗介绍留在祈福点。发布在「造世界」的原版地图带来了 1,000 多个新增关注，平均游玩时长比平台大盘高 25%。\n\n## 再上一次岛\n后来我用 Three.js 做了网页版《妈祖寄福》。我沿用原来的地形和建筑，给猫仔留了一条可以慢慢逛的路线。进林默故居，在织机前投三次梭，或者停在窗边读一封家书。走到南码头，还能看见远处的灯塔。\n\n点左上角「岛上导览」，选个地方，猫仔会自己走过去。想靠自己找路，电脑上用方向键移动，按 E 互动，手机上用左下角的摇杆。海贝、装扮和福签都留在当前浏览器。想只看风景，点「观影」就能跟着镜头逛完小岛。",
+    "frames": [
+      {
+        "src": "./mazu/original.webp",
+        "title": "造世界原版 · 走上广场",
+        "caption": "从角色背后往上看，神像、亭子和林氏杂货都在一条路上。"
+      },
+      {
+        "src": "./mazu/walk.jpg",
+        "title": "网页重制版 · 换猫仔带路",
+        "caption": "林默故居和林氏杂货分列两边。到香炉旁点香，揭开的福签可以收进「我的福签」。"
+      },
+      {
+        "src": "./mazu/island.webp",
+        "title": "从海面回望小岛",
+        "caption": "点右上角的眼睛图标进入观景模式，选「小岛全景」，就能看清栈桥、广场和后山的位置。"
+      }
+    ],
+    "scene": "./mazu/index.html?orbit=1",
+    "sceneCover": "./assets/scenes/mazu.jpg",
+    "sceneNote": "从码头绕到后山，看看湄洲小岛的广场、林默故居和栈桥是怎么连在一起的。"
+  },
+  {
+    "id": "well",
+    "section": "scenes",
+    "type": "project",
+    "group": "games",
+    "title": "河畔红瓦井",
+    "label": "Blender 建模",
+    "summary": "从一张河畔集市的概念图出发，我用 Codex 写了 Blender 脚本。转到井架侧面，可以看见摇柄、缠绳的木轴和悬着的水桶。",
+    "cover": "./assets/scenes/well.jpg",
+    "scene": "./assets/scenes/well.glb",
+    "keywords": "3D 场景 三维 模型 旋转 红瓦水井 河畔集市 Blender Codex 三视图"
+  },
+  {
     "id": "earth",
     "section": "games",
     "title": "Earth Online",
@@ -82,40 +130,34 @@ window.entries = [
     "video": "./assets/earth/tour.mp4",
     "duration": "00:12",
     "poster": "./assets/earth/hall.jpg",
-    "ring": 3
+    "ring": 3,
+    "scene": "./earth/index.html?orbit=1",
+    "sceneCover": "./assets/scenes/earth.jpg",
+    "sceneNote": "左右拖动，沿着展墙看窗光落在花和相机上。进入《沿途的光》，还能自己调整展品和灯光。"
   },
   {
-    "id": "mazu",
-    "title": "妈祖小岛",
-    "summary": "我用自己参与设计的抖音「造世界」编辑器，把家乡莆田的妈祖文化做成一座小岛。后来，我把这座岛搬到了浏览器里。",
-    "detail": "在网页版《妈祖寄福》里，带猫仔去林默故居织一段平安纹，拿海贝换一朵簪花，再到广场点香、收一张福签。",
-    "cover": "./mazu/plaza.webp",
-    "video": "./mazu/tour.mp4",
-    "duration": "00:12",
-    "url": "./mazu/index.html",
+    "id": "tree",
+    "section": "scenes",
+    "type": "project",
     "group": "games",
-    "type": "game",
-    "label": "3D 海岛漫游",
-    "action": "试玩《妈祖寄福》",
-    "keywords": "莆田 湄洲岛 妈祖小岛 妈祖寄福 林默故居 抖音造世界 地图创作 Three.js",
-    "body": "我是莆田人。第一次用自己参与设计的抖音「造世界」编辑器做一张能发布的地图时，我想到了家乡的妈祖文化。\n\n## 从码头到香炉\n有人来逛海岛，有人专程来祈福。我沿路布置打卡点，把上香和习俗介绍留在祈福点。发布在「造世界」的原版地图带来了 1,000 多个新增关注，平均游玩时长比平台大盘高 25%。\n\n## 再上一次岛\n后来我用 Three.js 做了网页版《妈祖寄福》。我沿用原来的地形和建筑，给猫仔留了一条可以慢慢逛的路线。进林默故居，在织机前投三次梭，或者停在窗边读一封家书。走到南码头，还能看见远处的灯塔。\n\n点左上角「岛上导览」，选个地方，猫仔会自己走过去。想靠自己找路，电脑上用方向键移动，按 E 互动，手机上用左下角的摇杆。海贝、装扮和福签都留在当前浏览器。想只看风景，点「观影」就能跟着镜头逛完小岛。",
-    "frames": [
-      {
-        "src": "./mazu/original.webp",
-        "title": "造世界原版 · 走上广场",
-        "caption": "从角色背后往上看，神像、亭子和林氏杂货都在一条路上。"
-      },
-      {
-        "src": "./mazu/walk.jpg",
-        "title": "网页重制版 · 换猫仔带路",
-        "caption": "林默故居和林氏杂货分列两边。到香炉旁点香，揭开的福签可以收进「我的福签」。"
-      },
-      {
-        "src": "./mazu/island.webp",
-        "title": "从海面回望小岛",
-        "caption": "点右上角的眼睛图标进入观景模式，选「小岛全景」，就能看清栈桥、广场和后山的位置。"
-      }
-    ]
+    "title": "风里的阔叶树",
+    "label": "植被建模",
+    "summary": "我把成簇的叶子画在薄片上，让它们沿枝条交错生长。绕到树后面看，树冠的缝隙会跟着视角变化。",
+    "cover": "./assets/scenes/tree.jpg",
+    "scene": "./assets/scenes/tree.glb",
+    "keywords": "3D 场景 三维 模型 旋转 插片树 糖果风 树叶 CardTree Studio"
+  },
+  {
+    "id": "hawk",
+    "section": "scenes",
+    "type": "project",
+    "group": "games",
+    "title": "影隼直升机",
+    "label": "程序化建模",
+    "summary": "我对照三视图，用 Three.js 拼出机身、座舱和旋翼。拉近看机身的铆钉，再从上方看主旋翼和尾桨的位置。",
+    "cover": "./assets/scenes/hawk.jpg",
+    "scene": "./assets/scenes/helicopter.glb",
+    "keywords": "3D 场景 三维 模型 旋转 飞机 影隼 直升机 三视图 Three.js"
   },
   {
     "id": "yuexinmao",

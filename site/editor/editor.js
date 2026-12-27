@@ -19,7 +19,7 @@
     for (const [value,label] of Object.entries(cardSections)) {
       $('section').add(new Option(label, value));
     }
-    const props = ['title','summary','detail','section','group','type','url','video','featured','cover','body','action','source','id'];
+    const props = ['title','summary','detail','section','group','type','url','video','featured','cover','body','action','source','id','scene','sceneCover','sceneNote'];
     const auto = new WeakSet();
     const orig = new Map(rows.map(r=>[r,r.id]));
     const short = value => JSON.stringify(value);
@@ -53,7 +53,7 @@
       $('count').textContent = rows.length;
       const frag=document.createDocumentFragment();
       rows.forEach(row => {
-        const info=groups[row.group]+' · '+types[row.type][0];
+        const info=groups[row.group]+' · '+types[row.type][0]+(row.scene?' · 3D 场景':'');
         if(q && !(row.title+' '+info).toLowerCase().includes(q)) return;
         const btn=document.createElement('button');
         btn.type='button';
@@ -166,7 +166,7 @@
     }
     function set(field,value){
       if(field==='type')auto.delete(selected);
-      if(field==='section' && !value) delete selected.section;
+      if(['section','scene','sceneCover','sceneNote'].includes(field) && !value) delete selected[field];
       else selected[field]=value;
       if(field==='title' && selected.ring)ringOptions();
       if(field==='url'&&auto.has(selected)){
@@ -179,13 +179,13 @@
           }
         }
       }
-      if(field==='featured'||field==='group'||field==='type'||field==='title'||field==='url')list();
+      if(field==='featured'||field==='group'||field==='type'||field==='title'||field==='url'||field==='scene')list();
       preview();sync();
     }
     for(const field of props){
       $(field).oninput=ev=>{
         const t=ev.target;
-        set(field,field==='featured'?t.checked:['url','id','source','cover','video'].includes(field)?t.value.trim():t.value);
+        set(field,field==='featured'?t.checked:['url','id','source','cover','video','scene','sceneCover'].includes(field)?t.value.trim():t.value);
       };
     }
     form.onsubmit=e=>e.preventDefault();
@@ -255,7 +255,10 @@
         ids.add(row.id);
         if(row.ring&&!row.url&&!row.source&&!row.video)return problem(row,'url','请给展环上的作品填写一个原始链接。');
         if(row.ring&&!row.poster&&!row.cover&&!row.frames?.length&&!row.video)return problem(row,'cover','请给展环上的作品选择一张封面或填写预览视频。');
-        if(!row.url&&!row.body?.trim()&&!row.source&&!row.video)return problem(row,'url','请填写作品链接、源码链接或正文，方便访客打开。');
+        if((row.scene||row.section==='scenes')&&!window.siteCatalog.sceneSource(row.scene))return problem(row,'scene','请使用站内 GLB 或支持 ?orbit=1 的网页路径。');
+        if(row.scene&&!row.sceneCover&&!row.cover)return problem(row,'sceneCover','请为 3D 场景选择封面或填写场景预览图。');
+        if(row.sceneCover&&!safe(row.sceneCover,true))return problem(row,'sceneCover','请使用有效的图片路径。');
+        if(!row.url&&!row.body?.trim()&&!row.source&&!row.video&&!row.scene)return problem(row,'url','请填写作品链接、源码链接或正文，方便访客打开。');
         if(row.video&&!/\.(mp4|webm)([?#].*)?$/i.test(row.video))return problem(row,'video','请填写 MP4 或 WebM 视频直链，作品页链接可写入第一栏。');
         for(const field of ['url','cover','source','video']){
           if(!safe(row[field],field==='cover'))return problem(row,field,'请使用 http、https 或站点内相对路径。');
