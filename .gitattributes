@@ -5,3 +5,5 @@ mazu/index.html linguist-generated=true -whitespace -diff
 site/scenes/model.js linguist-generated=true -whitespace -diff
 site/scenes/carousel.js linguist-generated=true -whitespace -diff
 museum/zhulong/clock.js linguist-generated=true -whitespace
+wenxiang/three.min.js linguist-vendored=true -whitespace
+wenxiang/vendor/cannon-es.js linguist-vendored=true -whitespace

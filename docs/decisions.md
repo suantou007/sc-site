@@ -2,6 +2,14 @@
 
 给后续维护者的决策记录。新记录放在最前，写明当时的问题、做出的选择、需要保留的行为和对应 PR 或提交。普通文字修订直接看 Git 历史即可。
 
+## 《问象室》共用一张案台，展环保留两个入口
+
+[加入答案之书和八卦](https://github.com/suantou007/sc-site/commit/8dac53ca0269f003f3c57463dc441daac0763b93)。访客在展环上选了翻书或投币，打开后就应当能玩。两件作品共用 [wenxiang/](../wenxiang/) 下的原作，通过 [site-entry.js](../wenxiang/site-entry.js) 选择玩法。更新书页、铜钱或卦图时，只维护一份程序。封面和静音录屏分别放在两件作品自己的素材目录。
+
+- 在 [content.js](../content.js) 保留 `answer-book` 和 `bagua` 两个 ID。点击「案台」可切换玩法。展环来的访客可以返回原展位，从列表或分享链接进入的访客可以回到「视频与趣味实验」。
+- 链接只记录玩法及入口。问题和卦图留在当前页面，刷新后重新开始。三维铜钱使用随站提供的 Three.js 和 cannon-es，授权文件在 [vendor/](../wenxiang/vendor/)。浏览器缺少 WebGL 时使用 [平面铜钱](../wenxiang/flat-coins.js)。
+- 更新后从展环和列表各走一次。检查静音预览随滚动启停、呼吸与翻页可跳过、逐次投币和一键成卦都能查看五卦图，最后检查两条返回路径。
+
 ## 恢复五座圆台一起旋转的展厅
 
 站主希望在独立栏目里同时看到多件立体作品沿圆轨转动。[旧版展厅](https://github.com/suantou007/sc-site/commit/44de4a7) 的拱窗、镜面地板和金边圆台在 `content/scene-carousel` 分支重新启用。保留首屏作品展环和 [第 3 次合并](https://github.com/suantou007/sc-site/pull/3) 的单件交互，把它放在「近看作品」里。自动轮播只调整展台，手选才会更新分享地址。
