@@ -283,6 +283,16 @@ html.island-orbit #app-shell>:not(main),
 html.island-orbit #main-content>:not(#stage){display:none!important}
 html.island-orbit body[data-ready="fallback"] #main-content>#fallback{display:grid!important}
 html.island-orbit #fallback p{display:none}
+html:not(.from-foyer) .foyer-return{display:none}
+.foyer-return{justify-content:center;text-decoration:none;padding:0 14px;white-space:nowrap}
+@media(max-width:820px){
+  .foyer-return{width:38px;padding:0}
+  .foyer-return span{display:none}
+}
+@media(max-width:445px){
+  .from-foyer .identity h1{font-size:clamp(21px,6.3vw,28px)}
+  .from-foyer .identity .seal{display:none}
+}
 </style>
 <script>
 if(new URLSearchParams(location.search).get('orbit')==='1'){
@@ -309,6 +319,8 @@ if(new URLSearchParams(location.search).get('orbit')==='1'){
     if(typeof event.data!=='string'||!/^orbit:(spin|stop|reset|left|right|in|out|pause|resume)$/.test(event.data))return;
     orbit.command(event.data.slice(6));
   });
+}else if(new URLSearchParams(location.search).get('from')==='foyer'){
+  document.documentElement.classList.add('from-foyer');
 }
 </script>
 
@@ -340,7 +352,9 @@ if(new URLSearchParams(location.search).get('orbit')==='1'){
 <main id="main-content">
 <div id="stage" aria-label="湄洲小岛三维场景"></div><div id="vignette"></div>
 <div id="fallback" hidden><img alt="妈祖送福"><p>当前设备无法显示 3D，仍可点香寄福</p></div>
-<header><div class="identity"><h1>妈祖寄福</h1><span class="seal">湄洲</span></div>
+<header><div class="identity">
+<a class="glass foyer-return" href="../index.html?work=mazu" aria-label="返回展环" title="返回展环"><svg aria-hidden="true"><use href="#left"/></svg><span>返回展环</span></a>
+<h1>妈祖寄福</h1><span class="seal">湄洲</span></div>
 <div class="tools">
 <button id="switch-mode" class="glass square" title="切换到观景模式" aria-label="切换到观景模式"><svg><use href="#eye-icon"/></svg></button>
 <button id="auto" class="glass square" aria-label="自动环绕" aria-pressed="false" title="自动环绕"><svg><use href="#spin"/></svg></button>

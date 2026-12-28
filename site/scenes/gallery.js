@@ -80,7 +80,7 @@
           </div>
         </div>
       </div>
-      <div class="sg-feature" aria-label="当前展品的项目" role="region"></div>`;
+      <div class="sg-feature featured-work" aria-label="当前展品的项目" role="region"></div>`;
     const stage=find('.sg-stage'),turn=find('.sg-turn'),tag=find('.sg-tag');
     const feature=find('.sg-feature');
     const loading=find('.sg-loading'),retry=find('.sg-reload'),viewport=find('.sg-viewport');

@@ -1,11 +1,11 @@
-// Both portfolio entries reuse the same original interactions and assets.
+// Both activities and the shared table return to the same project.
 (() => {
   const query = new URLSearchParams(location.search);
   const scene = query.get('scene');
-  const entry = scene === 'answer' ? 'answer-book' : scene === 'coins' ? 'bagua' : null;
-  if (entry && query.get('from') === 'foyer') {
+  const entry = scene === 'answer' || scene === 'coins';
+  if (query.get('from') === 'foyer') {
     const back = document.querySelector('#back-to-site');
-    back.href = '../index.html?work=' + entry;
+    back.href = '../index.html?work=wenxiang';
     back.textContent = '← 作品展环';
   }
   if (entry) document.querySelector('[data-enter-scene="' + scene + '"]').click();

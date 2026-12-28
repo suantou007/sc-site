@@ -168,7 +168,8 @@ window.entries = [
     "scene": "./mazu/index.html?orbit=1",
     "sceneCover": "./assets/scenes/mazu.jpg",
     "sceneNote": "从码头绕到后山，看看湄洲小岛的广场、林默故居和栈桥是怎么连在一起的。",
-    "sceneTitle": "妈祖小岛"
+    "sceneTitle": "妈祖小岛",
+    "ring": 4
   },
   {
     "id": "yuexinmao",
@@ -185,7 +186,8 @@ window.entries = [
     "duration": "00:16",
     "keywords": "月薪猫 GPT 游戏行业 Codex 语音合成 AI 生成人声 日常讲解 配音 Sound",
     "body": "刷到一只橘猫跳上移动的桌子，我想，要是这段视频能直接玩，朋友之间会不会把它当成一局小游戏传来传去？这就是《GPT 更新，游戏行业发生了哪些变化？》里的一小段。\n\n## 一句听起来像聊天的话\n我在 Codex 里用 Sound 生成人声，再把配音拆开，调音高、剪停顿，按新的时间把字幕和画面对齐。听第 12 版和第 18 版时，可以留意“玩”字怎么念，还有“就好了”说完多久，下一句才接上来。\n\n试听页去掉了配乐。点两条音轨，可以直接听同样的两句话，也可以从橘猫起跳前开始看。",
-    "related": "making-mv"
+    "related": "making-mv",
+    "ring": 7
   },
   {
     "id": "wish",
@@ -278,40 +280,22 @@ window.entries = [
     "sceneTitle": "花与相机"
   },
   {
-    "id": "answer-book",
+    "id": "wenxiang",
     "section": "fun",
-    "title": "答案之书",
-    "summary": "在心里想一个问题，跟着光圈呼吸 12 秒，翻开一页。",
-    "detail": "「把刚才想到的一个步骤，放进今天的日程。」这是书里的一页。合上再翻，会随机读到一句提示。",
+    "title": "问象室",
+    "summary": "带着一个问题坐到案前，翻开《答案之书》读一句提示，或掷三枚铜钱，排出一卦。",
+    "detail": "翻书前，跟着光圈呼吸 12 秒。选「八卦」时，每掷一次铜钱就添一爻，六次之后可以对照本卦和变卦。",
     "group": "fun",
     "type": "project",
-    "label": "问象室 · 互动读物",
-    "cover": "./assets/answer-book/cover.webp",
-    "video": "./assets/answer-book/preview.mp4",
-    "url": "./wenxiang/index.html?scene=answer",
-    "action": "翻开答案之书",
-    "related": "bagua",
-    "keywords": "问象室 翻书 呼吸",
-    "duration": "00:10",
-    "ring": 9
-  },
-  {
-    "id": "bagua",
-    "section": "fun",
-    "title": "八卦 · 铜钱六爻",
-    "summary": "掷下三枚铜钱，投六次，从下往上排出一卦。",
-    "detail": "每次落币，桌边就多出一爻。也可以一键成卦，展开卦图，对照本卦、变卦、错卦、综卦和互卦。",
-    "group": "fun",
-    "type": "project",
-    "label": "问象室 · 3D 互动",
-    "cover": "./assets/bagua/cover.webp",
-    "video": "./assets/bagua/preview.mp4",
-    "url": "./wenxiang/index.html?scene=coins",
-    "action": "掷铜钱",
-    "related": "answer-book",
-    "keywords": "问象室 六爻 八卦 投币 周易",
-    "duration": "00:08",
-    "ring": 10
+    "label": "3D 互动 · 翻书与六爻",
+    "cover": "./assets/wenxiang/cover.webp",
+    "video": "./assets/wenxiang/preview.mp4",
+    "url": "./wenxiang/index.html",
+    "action": "走进问象室",
+    "keywords": "答案之书 八卦 铜钱六爻 周易 翻书 呼吸 掷铜钱 投币 一键成卦",
+    "duration": "00:13",
+    "ring": 9,
+    "body": "## 答案之书\n在心里想一个问题，跟着光圈呼吸 12 秒，翻开一页。「把刚才想到的一个步骤，放进今天的日程。」这是书里的一页。合上再翻，会随机读到一句提示。\n\n## 八卦 · 铜钱六爻\n掷下三枚铜钱，投六次，从下往上排出一卦。每次落币，桌边就多出一爻。也可以一键成卦，展开卦图，对照本卦、变卦、错卦、综卦和互卦。"
   },
   {
     "id": "natal-chart",
@@ -341,8 +325,7 @@ window.entries = [
     "action": "拆开这封信",
     "keywords": "给蒜头的信 2026 年度信 年末信 年终信 Codex 装修师傅",
     "related": "room",
-    "poster": "./assets/letter-screen.webp",
-    "ring": 7
+    "poster": "./assets/letter-screen.webp"
   },
   {
     "id": "manual",
@@ -357,8 +340,7 @@ window.entries = [
     "body": "把自己也当成一个值得长期观察的对象。\n\n这里收着我整理的自我探索资料，可以按课题、时间或场景阅读。部分原文沿用各自的访问权限。",
     "cover": "./assets/entp.webp",
     "keywords": "蒜头的自我研究档案 ENTP 人格 个人探索 观察手记",
-    "poster": "./assets/manual-screen.webp",
-    "ring": 4
+    "poster": "./assets/manual-screen.webp"
   },
   {
     "id": "tool",

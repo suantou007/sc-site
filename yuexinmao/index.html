@@ -14,6 +14,13 @@
   <a href="../index.html#fun"><img alt="" width="29" height="29" src="../logo.svg">蒜头的小站</a>
   <a href="../index.html#fun">← 返回趣味实验</a>
 </header>
+<script>
+if (new URLSearchParams(location.search).get('from') === 'foyer') {
+  const [brand, back] = document.querySelectorAll('header a');
+  brand.href = back.href = '../index.html?work=yuexinmao';
+  back.textContent = '← 返回展环';
+}
+</script>
 <main>
   <div class="intro">
     <p class="kicker"><i></i>月薪猫<span>/</span>AI 口播实验</p>

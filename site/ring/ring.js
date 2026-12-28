@@ -10,10 +10,12 @@
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const wrap=n=>(n%count+count)%count, clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
   const requested=new URLSearchParams(location.search).get('work');
-  const start=films.findIndex(el=>el.dataset.id===requested);
+  const work=['answer-book','bagua'].includes(requested)?'wenxiang':requested;
+  const start=films.findIndex(el=>el.dataset.id===work);
   const secondsPerWork=11;
   let position=Math.max(0,start), destination=null, front=-1, velocity=0;
-  let gesture=null, frame=0, lastTime=0, swallow=false, resumeAt=0;
+  let gesture=null, frame=0, lastTime=0, swallow=false;
+  let resumeAt=start>=0 ? performance.now()+secondsPerWork*1000 : 0;
   let inView=false, asleep=false, playing=!motion.matches, hovered=false, keyed=false;
   let width=0, height=0, distance=0, film=0, portrait=0, backY=0, frontY=0;
   const visible=()=>inView&&!document.hidden&&!asleep&&!$('panel').open&&!document.documentElement.hasAttribute('data-flying');
@@ -107,7 +109,7 @@
     film=Math.min(width*(.54+.335*portrait),height*.96);
     distance=Math.max(width*1.05,film*1.7);
     frontY=.556+.075*portrait;
-    backY=.19+.008*portrait;
+    backY=.206-.008*portrait;
     stage.style.setProperty('--film-width',film+'px');
     stage.style.setProperty('--distance',distance+'px');
     stage.style.setProperty('--back',backY*100+'%');

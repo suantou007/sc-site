@@ -124,9 +124,7 @@
     if(link.hasAttribute('download')||link.getAttribute('href').startsWith('#')||link.origin!==location.origin||location.protocol==='file:')return;
     if(link.target==='_blank'&&!link.matches('.screen, #show-name'))return;
     e.preventDefault();
-    const dest=new URL(link.href);
-    if(!link.matches('.personal')&&!dest.search&&dest.pathname.endsWith('/index.html'))dest.searchParams.set('from','foyer');
-    try{paint(x,y,palette,dest.href)}catch{clear();location.assign(link.href)}
+    try{paint(x,y,palette,link.href)}catch{clear();location.assign(link.href)}
   });
   addEventListener('keydown',e=>{if(e.key==='Escape'&&next&&!leaving)clear()});
   addEventListener('pagehide',clear);
