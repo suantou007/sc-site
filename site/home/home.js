@@ -117,8 +117,12 @@
       const frame = /^data:image\/(png|webp|jpeg);base64,/.test(image) ? e(image) : safe(image);
       const still = image ? `<img src="${frame}" alt="" draggable="false">` :
         `<div class="frame-strip">${(x.frames || []).map(f=>`<img src="${safe(f.src)}" alt="" draggable="false">`).join('')}</div>`;
+      const flight=x.id==='stringlight' ? `<span class="flight-copy" aria-hidden="true">
+        <b>弦光工作室 <small>飞越长卷 3D</small></b>
+        <span>识别重拍 <i>→</i> 手动卡点 <i>→</i> 冲刺爆彩</span>
+      </span>` : '';
       return link(u, file ?
-        `<video muted playsinline preload="none" loop ${image ? 'poster="'+frame+'"' : ''} data-src="${safe(file)}" aria-hidden="true" draggable="false"></video>` :
+        `<video muted playsinline preload="none" loop ${image ? 'poster="'+frame+'"' : ''} data-src="${safe(file)}" aria-hidden="true" draggable="false"></video>${flight}` :
         still, 'screen',
         `data-id="${e(x.id)}" data-caption="${e(x.title)}" data-action="${e(x.action || '打开作品')}" aria-label="${e(x.title)}" tabindex="-1" draggable="false"`);
     };
@@ -193,14 +197,14 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const u = study ? '#'+x.id : linkOK(x.url) && x.url !== file ? x.url : linkOK(x.source) ? x.source : '#'+x.id;
     const actionable = !u.startsWith('#');
     const label = x.url && x.url !== file ? x.action || '打开作品' : actionable ? 'GitHub' : x.action || '查看详情';
-    const cover = project ? {...x,cover:x.sceneCover||x.cover,featured:false} : x;
+    const cover = project ? {...x,cover:x.id==='stringlight'?x.cover:x.sceneCover||x.cover,featured:false} : x;
     const sample = x.frames && !project && !study;
     const head = file
       ? `<button class="sleeve" data-watch="${e(x.id)}" aria-label="播放${e(x.title)}预览">
       <video muted playsinline loop preload="none" aria-hidden="true" data-src="${safe(file)}"></video>
       ${art(layout==='compact' && x.poster ? {...x,cover:x.poster} : x)}
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
-      <a class="expand-clip" href="#${e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
+      <a class="expand-clip" href="${layout==='scene' && x.id==='stringlight' ? safe(u) : '#'+e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
       : link(sample?'#'+x.id:u,art(cover),'sleeve',`aria-label="${e(sample?'打开样例':label)} · ${e(x.title)}"`);
     const notes = x.id==='tool' ? link('./assets/tool/report.html',I('NotebookText',16)+'报告样例','note-link') :
       x.frames && !file && !study ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
@@ -208,6 +212,10 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const source = linkOK(x.source) && x.source!==u ? link(x.source,I('Github',16)+'源码','note-link') : '';
     const primary = link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',16),project?'go project-open':'go');
     let actions = primary+notes+source;
+    if(x.id==='stringlight' && layout!=='scene'){
+      const live=project?'./stringlight/live.html?from=foyer':'./stringlight/live.html';
+      actions = primary + link(live,I('Music2',16)+'实时光效','note-link','aria-label="导入音乐体验实时光效"') + (project ? notes : '');
+    }
     if(x.id==='wenxiang'){
       const mode=(scene,text)=>link(u+(u.includes('?')?'&':'?')+'scene='+scene,e(text)+I('ArrowRight',15),'go');
       actions = (project ? primary : '') + mode('answer',project?'翻开答案之书':'翻书') + mode('coins','掷铜钱');
@@ -342,7 +350,11 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
   }
   function showSceneCard(slot,x) {
     releaseClip(slot);
-    slot.innerHTML=card(x,'scene');
+    // The model is the playable mirror-flower shader, separate from the newer flight.
+    const work=x.id==='stringlight' ? {...x,title:x.sceneTitle,label:'音乐可视化',summary:x.sceneNote,
+      url:'./stringlight/live.html?from=scenes',action:'调试镜像花阵',video:'./assets/stringlight.mp4',
+      cover:'./assets/stringlight.webp',duration:'00:06'} : x;
+    slot.innerHTML=card(work,'scene');
     const video=slot.querySelector('video');
     if(video)watchClip(video);
   }

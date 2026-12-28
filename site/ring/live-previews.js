@@ -3,7 +3,6 @@
 window.foyerScenes = function(films){
   const sources={
     earth:'./earth/index.html?preview=1',
-    stringlight:'./stringlight/index.html?preview=1',
     shanhai:'./museum/zhulong/index.html'
   };
   if(!/^https?:$/.test(location.protocol)||navigator.connection?.saveData)return;
