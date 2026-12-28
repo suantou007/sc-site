@@ -25,10 +25,10 @@
   const sceneSource = path => typeof path==='string' &&
     /^\.\/(?:(?:[\w-]+\/)*[\w.-]+(?:\.glb|\.html\?orbit=1)|site\/scenes\/model\.html\?orbit=1#(?:room|shanhai|farm|stringlight))$/.test(path);
 
-  // Dedicated letter and ENTP cards have custom artwork. Articles use compact rows.
+  const personalOrder = ['aboutme', 'manual', 'letter'];
   // For a regular work, an optional section overrides the inferred placement.
   function sectionFor(item) {
-    if (item.id === 'letter' || item.id === 'manual') return 'self';
+    if (personalOrder.includes(item.id)) return 'self';
     if (item.type === 'doc') return 'docs';
     if (Object.hasOwn(cardSections, item.section)) return item.section;
     if (item.type === 'music' || item.type === 'video') return 'fun';
@@ -37,5 +37,5 @@
     return 'fun';
   }
 
-  window.siteCatalog = {groups, types, pages, cardSections, sectionFor, sceneSource};
+  window.siteCatalog = {groups, types, pages, cardSections, sectionFor, sceneSource, personalOrder};
 })();

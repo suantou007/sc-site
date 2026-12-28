@@ -8,11 +8,13 @@
 
 ## 栏目与字段
 
+[`#self`](https://suantou007.github.io/sc-site/#self) 定位到三张个人卡片。About Me 直接打开飞书随笔，首屏的「关于我」按钮（`#about`）打开站内简介。
+
 首页和本地编辑室共用 [site/catalog.js](../site/catalog.js)。普通作品可以在「作品栏目」选择展示位置，留空时由以下规则自动决定。
 
 | 先后顺序 | 内容 | 显示位置 |
 | --- | --- | --- |
-| 1 | 保留 ID `letter`、`manual` | 更多关于我，两张定制卡片 |
+| 1 | 保留 ID `aboutme`、`manual`、`letter` | 关于我，按此顺序展示在游戏与互动上方 |
 | 2 | 类型 `doc` | 文档与随笔 |
 | 3 | 可选字段 `section` | `games` 游戏与互动、`scenes` 3D 场景、`fun` 视频与趣味实验、`tools` 工具与开源项目 |
 | 4 | 类型 `video`、`music` 或 `repo` | 视频和音乐进入趣味实验，代码仓库进入工具 |
@@ -71,10 +73,10 @@
 | 01 | [My Favorite Room](https://suantou007.github.io/sc-site/my-favorite-room/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=room) |
 | 02 | [山海图鉴](https://suantou007.github.io/shanhai-tujian/) | [转到正面](https://suantou007.github.io/sc-site/?work=shanhai) |
 | 03 | [Earth Online](https://suantou007.github.io/sc-site/earth/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=earth) |
-| 04 | [蒜头的自我研究档案](https://suantou007.github.io/entp/) | [转到正面](https://suantou007.github.io/sc-site/?work=manual) |
+| 04 | [自我研究档案](https://suantou007.github.io/entp/) | [转到正面](https://suantou007.github.io/sc-site/?work=manual) |
 | 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
 | 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
-| 07 | [给蒜头的信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
+| 07 | [给蒜头的年度信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
 | 08 | [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
 | 09 | [答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer) | [转到正面](https://suantou007.github.io/sc-site/?work=answer-book) |
 | 10 | [八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins) | [转到正面](https://suantou007.github.io/sc-site/?work=bagua) |
