@@ -101,7 +101,7 @@ def check_rows(rows, errors):
             errors.append(at + " section 须为 games、fun、tools、scenes 或留空")
         if "featured" in row and not isinstance(row["featured"], bool):
             errors.append(at + " featured 应为布尔值 true 或 false")
-        for field in ("summary", "detail", "body", "label", "action", "keywords", "duration", "sceneNote"):
+        for field in ("summary", "detail", "body", "label", "action", "keywords", "duration", "sceneTitle", "sceneNote"):
             if field in row and not isinstance(row[field], str):
                 errors.append(at + f" {field} 应为文本")
 

@@ -19,7 +19,7 @@
     for (const [value,label] of Object.entries(cardSections)) {
       $('section').add(new Option(label, value));
     }
-    const props = ['title','summary','detail','section','group','type','url','video','featured','cover','body','action','source','id','scene','sceneCover','sceneNote'];
+    const props = ['title','summary','detail','section','group','type','url','video','featured','cover','body','action','source','id','scene','sceneCover','sceneTitle','sceneNote'];
     const auto = new WeakSet();
     const orig = new Map(rows.map(r=>[r,r.id]));
     const short = value => JSON.stringify(value);
@@ -166,7 +166,7 @@
     }
     function set(field,value){
       if(field==='type')auto.delete(selected);
-      if(['section','scene','sceneCover','sceneNote'].includes(field) && !value) delete selected[field];
+      if(['section','scene','sceneCover','sceneTitle','sceneNote'].includes(field) && !value) delete selected[field];
       else selected[field]=value;
       if(field==='title' && selected.ring)ringOptions();
       if(field==='url'&&auto.has(selected)){

@@ -1,4 +1,4 @@
-.scene-jump,.sg-header,.sg-header span,.sg-text,.sg-text a,.sg-toolbar,.sg-toolbar>div,.sg-top {
+.scene-jump,.sg-header,.sg-header span,.sg-toolbar,.sg-toolbar>div,.sg-top {
   display:flex;align-items:center;
 }
 .scene-jump {gap:6px;white-space:nowrap;font-size:14px;color:var(--ink);font-weight:600}
@@ -24,7 +24,7 @@
 }
 .sg-stage button {display:inline-flex;align-items:center;justify-content:center;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .sg-stage button:focus-visible,.sg-turn:focus-visible {outline:2px solid var(--gold);outline-offset:-3px}
-.sg-window {position:relative;aspect-ratio:2.04;width:100%;max-height:71vh;min-height:325px;overflow:hidden}
+.sg-window {position:relative;aspect-ratio:2.85;width:100%;max-height:46vh;min-height:290px;overflow:hidden}
 .sg-stage.sg-expanded {
   position:fixed;inset:0;z-index:5000;border-radius:0;display:flex;flex-direction:column;
   background:#071321;border:none;
@@ -63,8 +63,8 @@
 }
 .sg-dock,.sg-index,.sg-choose,.sg-dots,.sg-tools {display:flex;align-items:center}
 .sg-dock {
-  display:grid;grid-template-columns:1fr auto 1fr;padding:10px 3% calc(11px + env(safe-area-inset-bottom,0px));
-  background:linear-gradient(#091727,#08111f);min-height:86px;border-top:1px solid #e8c3862b;
+  display:grid;grid-template-columns:1fr auto 1fr;padding:5px 3% calc(6px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(#091727,#08111f);min-height:72px;border-top:1px solid #e8c3862b;
 }
 .sg-index {font:16px Georgia,serif;gap:12px;color:#cfbfa9;letter-spacing:.075em}
 .sg-index b {font-size:24px;font-weight:400;color:var(--gold)}
@@ -74,7 +74,7 @@
 .sg-choose>button {width:44px;height:44px}
 .sg-choose>button svg {width:21px;height:21px}
 .sg-caption {display:grid;justify-items:center;min-width:clamp(200px,19vw,290px);transform:translateY(4px)}
-.sg-caption h3 {margin:0;font:500 clamp(21px,1.84vw,31px)/1.35 Georgia,"Songti SC",STSong,SimSun,serif;letter-spacing:.027em}
+.sg-caption h3 {margin:0;font:500 clamp(19px,1.55vw,24px)/1.35 Georgia,"Songti SC",STSong,SimSun,serif;letter-spacing:.027em}
 .sg-caption h3 button {font:inherit;letter-spacing:inherit}
 .sg-dots {justify-content:center}
 .sg-dots button {height:24px;padding:0 6px}
@@ -86,24 +86,43 @@
 .sg-tools [data-op=auto] svg,.sg-stage [data-op=spin] svg {stroke-width:2.5}
 .sg-choose>button:hover,.sg-tools [data-op=auto]:hover,.sg-toolbar button:hover,.sg-top button:hover {background:var(--gold);color:#0a182b}
 .sg-tools [data-op=detail]:hover,.sg-stage [data-op=back]:hover,.sg-caption h3 button:hover {color:#fff}
-.sg-text {justify-content:space-between;gap:18px;padding:13px 2px 0}
-.sg-text p {color:var(--sub);font-size:14px;line-height:1.7;margin:0}
-.sg-text a {color:var(--accent);font-weight:600;white-space:nowrap;gap:6px;font-size:14px}
-.sg-text a svg {width:17px;height:17px;stroke:currentColor;stroke-width:1.75;fill:none}
-.sg-text a:hover {text-decoration:underline;text-underline-offset:4px}
+/* One project follows the central plinth. Keep the whole pair in view. */
+.sg-feature {margin-top:12px}
+.sg-feature .card {grid-template-columns:min(30%,338px) minmax(0,1fr);gap:clamp(16px,2.4vw,36px);padding:12px;border-radius:16px}
+.sg-feature .copy {padding:4px 14px 4px 0}
+.sg-feature .work-kind {margin-bottom:4px}
+.sg-feature h3 {font-size:clamp(20px,1.8vw,26px)}
+.sg-feature .copy p {font-size:15px;line-height:1.65;margin-top:6px}
+.sg-feature .copy .work-detail {font-size:14px;margin-top:2px}
+.sg-feature .jump {margin-top:7px}
+.sg-feature .scene-hint,.sg-inspect + .sg-feature .copy:has(.scene-hint) :is(.work-summary,.work-detail){display:none}
+.sg-inspect + .sg-feature .scene-hint {display:block;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference) {
+  .sg-feature .card {animation:sg-showcase .24s ease-out}
+  @keyframes sg-showcase {from{opacity:.42;transform:translateY(4px)}}
+}
 @media(max-width:840px){
   .sg-tools {gap:10px}
   .sg-index {gap:7px}
   .sg-index i {width:23px}
   .sg-dock {padding-inline:2%}
-  .sg-window {aspect-ratio:1.7}
+  .sg-window {aspect-ratio:2.28}
+  .sg-feature .card {grid-template-columns:37% minmax(0,1fr)}
+  .sg-feature .copy {padding:0}
+  .sg-feature .copy p {font-size:14px}
+  .sg-feature .work-detail {display:none}
 }
 @media(max-width:680px) {
   .sg-header {margin-bottom:12px}
-  .sg-header h2 {font-size:20px}
-  .sg-header span {font-size:12px;gap:5px}
+  .sg-header h2 {font-size:clamp(16px,4.9vw,20px)}
+  .sg-header span {font-size:clamp(10px,3vw,12px);gap:5px}
   .sg-stage {border-radius:13px}
-  .sg-window {aspect-ratio:1.26;min-height:0}
+  .sg-window {aspect-ratio:1.85;min-height:0}
+  .sg-feature .card {grid-template-columns:1fr;gap:0;padding:0}
+  .sg-feature .stage {border-radius:0}
+  .sg-feature .copy {padding:14px 16px 10px}
+  .sg-feature .work-kind {font-size:12px}
+  .sg-feature .jump {font-size:13px;column-gap:14px}
   .sg-dock {grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:7px 12px;min-height:72px}
   .sg-expanded .sg-dock {padding-bottom:max(7px,env(safe-area-inset-bottom))}
   .sg-index,.sg-tools [data-op=detail],.sg-inspect .sg-tools {display:none}
@@ -114,15 +133,30 @@
   .sg-dots button {padding:0 5px;height:24px}
   .sg-dots button[aria-current=true]:after {width:18px}
   .sg-choose>button,.sg-tools [data-op=auto] {width:35px;height:35px}
-  .sg-text {align-items:start;gap:8px;flex-wrap:wrap;padding:12px 0 0}
-  .sg-text p,.sg-text a {font-size:13px}
   .sg-toolbar {left:8px;right:8px;bottom:8px}
   .sg-top {right:8px;top:8px}
   .sg-toolbar button,.sg-top button {width:33px;height:33px}
   .sg-stage [data-op=back] {left:8px;top:8px;padding:6px 12px 6px 7px}
 }
+@media(min-width:481px) and (max-width:680px) {
+  .sg-feature .card {grid-template-columns:36% 1fr;gap:14px;padding:10px}
+  .sg-feature .copy {padding:0}
+  .sg-feature .stage {border-radius:9px}
+  .sg-feature h3 {font-size:18px}
+  .sg-feature .copy p {font-size:13px}
+}
 @media(max-width:510px){
-  .sg-window {aspect-ratio:.95}
+  .sg-window {aspect-ratio:1.6}
+  .sg-inspect .sg-window {aspect-ratio:1.18}
+}
+@media(max-width:480px) and (max-height:740px) {
+  .sg-feature .work-kind {display:none}
+  .sg-feature .copy {padding:10px 12px 6px}
+  .sg-feature .copy p {font-size:13px;margin-top:4px}
+  .sg-feature h3 {font-size:17px}
+  .sg-feature .jump {margin-top:4px;column-gap:10px}
+  .sg-feature .stage {aspect-ratio:2.05}
+  .sg-dock {min-height:62px;padding-block:3px}
 }
 @media(max-width:355px){
   .sg-dock {gap:5px;padding-inline:6px}
