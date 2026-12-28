@@ -20,6 +20,7 @@
 .personal small {letter-spacing:.1em;font-size:12px;font-weight:650}
 .personal h3 {font-size:clamp(19px,1.65vw,25px);margin:8px 0 6px;line-height:1.35}
 .personal p {width:60%;font-size:14px;line-height:1.65;color:#485269;text-wrap:balance}
+.journal p,.mail p {word-break:keep-all;overflow-wrap:anywhere}
 .personal span {gap:6px;margin-top:auto;padding-top:14px;font-size:14px;font-weight:620}
 .personal > img {position:absolute;width:38%;right:1%;bottom:0}
 .journal {
