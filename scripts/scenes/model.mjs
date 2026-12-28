@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {transparentGround,makeBase} from './base.mjs';
+import {createExhibit} from './exhibits.mjs';
 // The frame may also be embedded as srcdoc in an offline review.
 const origin = ['file:','about:'].includes(location.protocol)?'null':location.origin;
 const notify = verb => parent.postMessage('orbit:'+verb, origin==='null'?'*':origin);
@@ -8,29 +9,41 @@ const canvas = document.querySelector('canvas');
 const stage = new T.Scene();
 const pi=Math.PI;
 async function main(){
-  const {id,src}=window.localModel || Object.fromEntries(new URLSearchParams(location.search));
-  if(!window.localModel && !/^\.\/(?:[\w-]+\/)*[\w.-]+\.glb$/.test(src))throw Error('Unknown model');
+  const options=window.localModel || Object.fromEntries(new URLSearchParams(location.search));
+  const name=window.localModel?.exhibit || location.hash.slice(1);
+  const original=createExhibit(name);
+  const id=original?name:options.id,src=options.src;
+  if(!original&&!window.localModel&&!/^\.\/(?:[\w-]+\/)*[\w.-]+\.glb$/.test(src))throw Error('Unknown model');
   document.body.dataset.set=id;
-  const glb=await new GLTFLoader().loadAsync(window.localModel?src:'../../'+src);
-  const model=glb.scene;
+  const model=original||(await new GLTFLoader().loadAsync(window.localModel?src:'../../'+src)).scene;
   const bounds=new T.Box3().setFromObject(model,true),center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
-  const scale=2/Math.max(size.x,size.y,size.z);
-  const height=size.y*scale;
+  const floor=model.userData.baseY??bounds.min.y;
+  const scale=2/Math.max(size.x,size.y,size.z),height=(bounds.max.y-floor)*scale;
   const isHawk=id==='hawk';
   const radius=isHawk?1.12:id==='tree'?.78:1.16;
   const group=new T.Group();
   group.add(model);group.scale.setScalar(scale);
-  group.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  group.position.set(-center.x*scale,-floor*scale,-center.z*scale);
   group.traverse(o=>{
     if(!o.isMesh)return;
-    o.receiveShadow=o.castShadow=true;
+    o.receiveShadow=o.castShadow=!o.material.transparent;
     for(const m of [].concat(o.material)){
       if(m.map)m.map.anisotropy=4;
       if(isHawk&&m.metalness>.3)m.metalness=Math.min(.45,m.metalness);
     }
   });
   stage.add(group);
-  makeBase(stage,id,radius);
+  if(!original)makeBase(stage,id,radius);
+  else{
+    const plinth=new T.Mesh(new T.CylinderGeometry(1.08,1.05,.075,96),
+      new T.MeshStandardMaterial({color:0x314658,roughness:.52}));
+    const trim=new T.Mesh(new T.CylinderGeometry(1.065,1.065,.018,96),
+      new T.MeshStandardMaterial({color:0xe5b769,metalness:.32,roughness:.46}));
+    plinth.receiveShadow=true;
+    plinth.position.y=-.04;
+    trim.position.y=-.08;
+    stage.add(plinth,trim);
+  }
   const baseShade=transparentGround(radius*1.7,.52);
   baseShade.position.y=.004;
   stage.add(baseShade);
@@ -52,21 +65,68 @@ async function main(){
   renderer.toneMapping=T.AgXToneMapping;
   renderer.toneMappingExposure=1.05;
   const camera=new T.PerspectiveCamera(30,1,.035,45);
-  const target=new T.Vector3(0,height*(isHawk?.25:.41),0);
+  const target=new T.Vector3(0,height*(original ? .38 : isHawk ? .25 : .41),0);
   let yaw,pitch,zoom,auto=false,paused=false,draw=0,last=0;
+  let time=0,angle=0,windUntil=0,level=0,setting=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const labels={
+    room:['关灯','开灯'], shanhai:['换成月夜','看落日'],
+    farm:['吹一阵风','再吹一阵风'],stringlight:['展开花瓣','收拢花瓣']
+  };
+  const button=document.querySelector('#effect');
+  if(original){
+    button.hidden=false;
+    button.textContent=labels[id][0];
+    button.onclick=()=>{
+      if(id==='farm'){
+        model.userData.blowWind(time);
+        windUntil=time+2.9;
+      }else setting=1-setting;
+      button.textContent=labels[id][setting];
+      request();
+    };
+  }
+  const moon=new T.Color();
   const clamp=T.MathUtils.clamp;
-  function reset(){yaw=isHawk?.91:.64;pitch=isHawk?.36:.27;zoom=1}
+  function reset(){
+    yaw=original?0:isHawk?.91:.64;
+    pitch=original ? .32 : isHawk ? .36 : .27;
+    zoom=1;angle=0;
+  }
   reset();
   function paint(now){
     draw=0;
     if(paused)return;
-    if(auto)yaw+=Math.min((now-last)/1000,.06)*.19;
+    const dt=last?Math.min((now-last)/1000,.1):1/60;
     last=now;
-    const d=Math.max(isHawk?4.08:id==='tree'?5.05:5.95,(isHawk?5.5:5.7)/camera.aspect)/zoom;
+    if(auto){
+      // The room is open at the front. Sweep across the furnishings, not the back walls.
+      if(id==='room'||id==='shanhai'){
+        const prev=angle;
+        angle+=dt*.4;
+        yaw+=(Math.sin(angle)-Math.sin(prev))*.58;
+      }else yaw+=dt*.19;
+    }
+    if(original){
+      time+=dt;
+      level+=(setting-level)*(reduced.matches?1:1-Math.exp(-dt*8.8));
+      if(Math.abs(level-setting)<.001)level=setting;
+      model.userData.setLight?.(1-level);
+      model.userData.setNight?.(level);
+      if(id==='shanhai'){
+        moon.setRGB(1-.83*level,1-.5*level,1+.25*level);
+        for(const child of model.children)if(child.material?.isMeshStandardMaterial)child.material.color.copy(moon);
+      }
+      model.userData.tick?.(time,level);
+      if(model.userData.tick)renderer.shadowMap.needsUpdate=true;
+    }
+    const distance=original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.95})[id]
+      :isHawk?4.08:id==='tree'?5.05:5.95;
+    const d=Math.max(distance,(original?4.68:isHawk?5.5:5.7)/camera.aspect)/zoom;
     camera.position.setFromSphericalCoords(d,pi/2-pitch,yaw).add(target);
     camera.lookAt(target);
     renderer.render(stage,camera);
-    if(auto)request();
+    if(auto||level!==setting||time<windUntil||(!reduced.matches&&model.userData.tick))request();
   }
   function request(){if(!draw&&!paused)draw=requestAnimationFrame(paint)}
   function resize(){
@@ -106,7 +166,7 @@ async function main(){
     if(e.source!==parent||e.origin!==origin||typeof e.data!=='string')return;
     switch(e.data){
       case 'orbit:pause': paused=true;break;
-      case 'orbit:resume': paused=false;break;
+      case 'orbit:resume': paused=false;last=0;break;
       case 'orbit:spin': auto=true;break;
       case 'orbit:stop': auto=false;break;
       case 'orbit:left': yaw-=pi/7;break;

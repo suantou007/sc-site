@@ -8,6 +8,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeBase,transparentGround} from './base.mjs';
+import {createExhibit} from './exhibits.mjs';
 
 const {ACESFilmicToneMapping,AdditiveBlending,BoxGeometry,BufferGeometry,CanvasTexture,
   CircleGeometry,Color,CylinderGeometry,DirectionalLight,DoubleSide,Float32BufferAttribute,
@@ -20,7 +21,7 @@ const kit={ACESFilmicToneMapping,AdditiveBlending,BoxGeometry,BufferGeometry,Can
   PCFShadowMap,PerspectiveCamera,PlaneGeometry,PMREMGenerator,Points,PointsMaterial,RingGeometry,
   Scene,ShaderMaterial,Shape,ShapeGeometry,SphereGeometry,SRGBColorSpace,TorusGeometry,WebGLRenderer,
   Reflector,RoomEnvironment,RoundedBoxGeometry,mergeGeometries};
-const tau=Math.PI*2, zCenter=-1.28;
+const tau=Math.PI*2, zCenter=-.6;
 const loader=new GLTFLoader();
 
 function souvenirs(hall){
@@ -62,6 +63,8 @@ function rail(hall,radius){
 
 // A lightweight model on the turntable. The close-up still opens the complete work.
 async function miniature(entry,hall,media){
+  const builtIn=createExhibit(entry.scene.split('#')[1]);
+  if(builtIn)return builtIn;
   if(entry.id==='earth')return souvenirs(hall);
   const id=entry.id;
   const source=['well','tree','hawk','mazu'].includes(id)
@@ -116,7 +119,9 @@ window.sceneTurntable=async function(mount,entries,media){
   const hall=window.createRotunda(kit,mount,true);
   const {lens,scene,group,mesh,canvas}=hall;
   const count=entries.length;
-  const radius=Math.max(3.62,2.12/Math.sin(Math.PI/Math.max(count,2)));
+  // Keep the original foreground spacing. Shorten the arc behind the lit plinths.
+  const bend=T.MathUtils.clamp((count-5)*.04,0,.16);
+  const radius=Math.max(3.62,2.04/Math.sin((1+bend)*Math.PI/Math.max(count,2)));
   const track=rail(hall,radius);
   const block=hall.plinth(0,0,1.98,.63,'SC').baseGroup;
   hall.bake(block);
@@ -139,7 +144,7 @@ window.sceneTurntable=async function(mount,entries,media){
       if(!child.isMesh)return;
       for(const mat of [].concat(child.material))if(mat.color)finishes.set(mat,mat.color.clone());
     });
-    return {pivot,body,band,hit,finishes};
+    return {pivot,body,band,hit,finishes,model};
   });
   const ray=new T.Raycaster(),pointer=new T.Vector2(),hits=works.map(w=>w.hit);
   function pick(e){
@@ -164,14 +169,17 @@ window.sceneTurntable=async function(mount,entries,media){
   function draw(pos,t,hover){
     track.rotation.y=-pos*tau/count;
     for(const [i,w] of works.entries()){
-      const theta=(i-pos)*tau/count;
+      const phase=(i-pos)*tau/count;
+      const theta=phase+bend*Math.sin(phase);
       const x=Math.sin(theta),z=Math.cos(theta),near=(1+z)*.5;
+      const focus=Math.pow(near,Math.max(1,count/5));
       w.pivot.position.set(radius*x,0,zCenter+radius*z);
-      w.pivot.scale.setScalar(.61+.39*Math.pow(near,1.12));
-      const light=.19+.88*Math.pow(near,2.08)+(i===hover ? .18 : 0);
+      w.pivot.scale.setScalar(.49+.51*Math.pow(focus,1.06));
+      const light=.075+.995*Math.pow(focus,2.14)+(i===hover ? .18 : 0);
       for (const [mat,base] of w.finishes)mat.color.copy(base).multiplyScalar(light);
-      w.band.visible=near>.948||i===hover;
+      w.band.visible=focus>.948||i===hover;
       w.body.rotation.y=-x*.42+.15*Math.sin(t*.8)*near;
+      w.model.userData.tick?.(t);
     }
     hall.draw(t*1000);
   }

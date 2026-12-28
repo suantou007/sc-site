@@ -35,7 +35,9 @@ docs/                   内容指南、设计决策和本说明
 
 ## 场景预览
 
-[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。五件作品共用一个 Three.js 场景。展厅、地板和纪念物沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
+[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。九件作品共用一个 Three.js 场景。展厅、地板和纪念物沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
+
+[exhibits.mjs](../scripts/scenes/exhibits.mjs) 统一创建小房间、青玉盘龙、风车农场和弦光花阵，展台与近看都使用同一份几何和材质。它们分别来自 `44de4a7` 的 `museum/mini-room.js`、`shanhai.js`、`farm.js`、`exhibits.js`。近看的开关灯、日月、阵风和花瓣开合由 [model.mjs](../scripts/scenes/model.mjs) 调用。首屏的钟山烛龙实时预览仍使用 `museum/zhulong/`。
 
 展台上的小岛模型从公开试玩场景提取，井、树和直升机使用合并网格并压缩贴图的副本，见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
 

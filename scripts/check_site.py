@@ -115,7 +115,7 @@ def check_rows(rows, errors):
             if v not in (None, ""):
                 link(field, v, field in ("cover", "poster", "screenshot", "sceneCover"), field in ("url", "source"))
         if text("scene") or row.get("section") == "scenes":
-            if not re.fullmatch(r"\./(?:[\w-]+/)*[\w.-]+(?:\.glb|\.html\?orbit=1)", text("scene"), re.ASCII):
+            if not re.fullmatch(r"\./(?:(?:[\w-]+/)*[\w.-]+(?:\.glb|\.html\?orbit=1)|site/scenes/model\.html\?orbit=1#(?:room|shanhai|farm|stringlight))", text("scene"), re.ASCII):
                 errors.append(at + " scene 须为站内 GLB 或带 ?orbit=1 的网页路径")
             if not (text("cover") or text("sceneCover")):
                 errors.append(at + " 3D 场景缺少封面或场景预览图")

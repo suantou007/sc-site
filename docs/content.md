@@ -54,6 +54,8 @@
 
 带有 `scene` 的作品按清单顺序进入 `#scenes`。只展示模型时，选「3D 场景」栏目，填入站内路径，如 `./assets/scenes/well.glb`。已有游戏可以保留原栏目和 `url`，额外填写 `./mazu/index.html?orbit=1` 这样的场景入口。网页须实现旋转、缩放和复位等交互。直接分享某件作品用 `#scenes/well`，其中 `well` 是条目 ID。`scenes` 是栏目保留名。
 
+四件程序建模作品使用 `./site/scenes/model.html?orbit=1#room` 这类路径。末尾的模型名可选 `room`、`shanhai`、`farm`、`stringlight`。外部分享用首页地址加 `#scenes/room` 或 `#scenes/shanhai` 等作品锚点。它们各有一张近看实拍图，在 `assets/scenes/` 中按模型名存放。
+
 预览时在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，访问 `http://127.0.0.1:8000/#scenes`。直接双击站点首页时，浏览器可能阻止 GLB 加载。发布后访客能够下载模型文件，提交前检查公开范围、贴图和附加数据。
 
 ## 首页作品展环

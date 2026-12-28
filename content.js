@@ -15,7 +15,10 @@ window.entries = [
     "keywords": "我的房间 最喜欢的房间 原创互动网站 收集",
     "video": "./assets/real-room.mp4",
     "duration": "00:11",
-    "ring": 1
+    "ring": 1,
+    "scene": "./site/scenes/model.html?orbit=1#room",
+    "sceneNote": "桌上的书、挂在墙上的吉他、柜子上的小熊，都收进了这间小房间。点正中的房间，关掉落地灯，看看月光照到了哪里。",
+    "sceneCover": "./assets/scenes/room.jpg"
   },
   {
     "id": "shanhai",
@@ -34,7 +37,22 @@ window.entries = [
     "video": "./assets/shanhai.mp4",
     "duration": "00:10",
     "poster": "./assets/battle.webp",
-    "ring": 2
+    "ring": 2,
+    "scene": "./site/scenes/model.html?orbit=1#shanhai",
+    "sceneNote": "《山海图鉴》里的钟山烛龙盘在群山之间。近看时，把山后的落日换成月亮，再转到侧面看龙脊上的金色鳞片。",
+    "sceneCover": "./assets/scenes/shanhai.jpg"
+  },
+  {
+    "id": "farm",
+    "section": "scenes",
+    "type": "project",
+    "group": "games",
+    "title": "风车农场",
+    "label": "Pastoral Dreams",
+    "summary": "我把 Pastoral Dreams 的农场缩在一座圆台上。点「吹一阵风」，看风车加快转动，叶片从屋前掠过。",
+    "cover": "./assets/scenes/farm.jpg",
+    "keywords": "微缩农场 风车 田园 Pastoral Dreams 农场模型",
+    "scene": "./site/scenes/model.html?orbit=1#farm"
   },
   {
     "id": "well",
@@ -47,57 +65,6 @@ window.entries = [
     "cover": "./assets/scenes/well.jpg",
     "scene": "./assets/scenes/well.glb",
     "keywords": "3D 场景 三维 模型 旋转 红瓦水井 河畔集市 Blender Codex 三视图"
-  },
-  {
-    "id": "earth",
-    "section": "games",
-    "title": "Earth Online",
-    "summary": "把一段共同经历，做成一座可以送给朋友的 3D 博物馆。",
-    "detail": "沿着湖边的长廊走过三面展墙，凑近看一台相机，读一读它的展签。你也可以重新布光，让同一场展从日出开到蓝夜。",
-    "group": "self",
-    "type": "project",
-    "featured": true,
-    "cover": "./assets/earth/hall.jpg",
-    "url": "./earth/index.html",
-    "label": "3D 人生博物馆",
-    "action": "走进 3D 展厅",
-    "body": "我最早想给生活安排 365 个支线任务。做着做着，打卡目标被我删掉了。我更想留下的，是某天雨停后按下快门的那一刻，还有当时一起等雨停的人。\n\n后来我开始琢磨，假如把那天的照片送给同行的朋友，能不能让他像逛展一样，自己走近、停下、回头看？\n\n## 给回忆安排一条参观路线\n在手机上，可以把一批照片做成一场展，给每面墙取名，安排展品的位置和灯光。照片可以配上随记，也可以做成纪念章或 3D 摆件。布置好以后，发一张纪念卡，或者给朋友一份能打开整座展厅的 3D 邀请。\n\n小站里可以直接逛的是《沿途的光》。三面墙上有六件收藏，从五月的花，一路走到海边的站台。\n\n## 在展厅里试一试\n电脑上按 W、A、S、D 移动，拖动画面右侧转向。手机上左手移动，右手转向。点「按墙看展」也能逐面参观。",
-    "frames": [
-      {
-        "src": "./assets/earth/wall.jpg",
-        "title": "第一面墙 · 五月的光",
-        "caption": "两朵花和一台相机各占一格。走近展龛，再点一下相机，就能单独看它。"
-      },
-      {
-        "src": "./assets/earth/camera.jpg",
-        "title": "伸手转一转相机",
-        "caption": "拖动摆件换个角度，点「展签」读那句「雨刚停，按下第一次快门。」"
-      },
-      {
-        "src": "./assets/earth/lighting.jpg",
-        "title": "这一面墙，先让人看见什么？",
-        "caption": "点右上角的铅笔，进入「灯光」。试着把主光从「均匀」切到相机，再看看旁边两朵花的明暗。"
-      },
-      {
-        "src": "./assets/earth/station.jpg",
-        "title": "最后一面墙 · 驶向海边",
-        "caption": "前两面墙的展龛装着小物件。最后只留一张站台照片，让视线沿铁轨走向远处。"
-      },
-      {
-        "src": "./assets/earth/night.jpg",
-        "title": "同一场展，换一个夜晚",
-        "caption": "点调色板，从「湖畔木廊」换到「蓝夜艺廊」。窗外的湖面暗下来，拱形展龛也换成了方框。网页里的布展调整仅在本次参观时生效。"
-      }
-    ],
-    "keywords": "EarthOnline 地球 Online 人生博物馆 沿途的光 3D 漫游 策展 邀请 纪念卡",
-    "related": "friction",
-    "video": "./assets/earth/tour.mp4",
-    "duration": "00:12",
-    "poster": "./assets/earth/hall.jpg",
-    "ring": 3,
-    "scene": "./earth/index.html?orbit=1",
-    "sceneCover": "./assets/scenes/earth.jpg",
-    "sceneNote": "左右拖动，沿着展墙看窗光落在花和相机上。进入《沿途的光》，还能自己调整展品和灯光。"
   },
   {
     "id": "tree",
@@ -208,7 +175,61 @@ window.entries = [
     "body": "同一段鼓点，画成一朵花会是什么样？\n\n在弦光工作室里，导入一首歌，沿着波形校准节拍，再调线条的疏密、交汇频率和镜头运动。喜欢的搭配可以存成模板，换一首歌继续试，也可以直接导出 MP4。\n\n网页版沿用桌面版的着色器，可以调节画面，也可以选一段本地音频，看节拍怎样改变线条。音频留在自己的设备上。",
     "related": "wish",
     "duration": "00:06",
-    "ring": 6
+    "ring": 6,
+    "scene": "./site/scenes/model.html?orbit=1#stringlight",
+    "sceneNote": "六层发光的弦绕着同一个中心旋转。近看时，展开花瓣，再从侧面看光线如何交错。",
+    "sceneCover": "./assets/scenes/stringlight.jpg"
+  },
+  {
+    "id": "earth",
+    "section": "games",
+    "title": "Earth Online",
+    "summary": "把一段共同经历，做成一座可以送给朋友的 3D 博物馆。",
+    "detail": "沿着湖边的长廊走过三面展墙，凑近看一台相机，读一读它的展签。你也可以重新布光，让同一场展从日出开到蓝夜。",
+    "group": "self",
+    "type": "project",
+    "featured": true,
+    "cover": "./assets/earth/hall.jpg",
+    "url": "./earth/index.html",
+    "label": "3D 人生博物馆",
+    "action": "走进 3D 展厅",
+    "body": "我最早想给生活安排 365 个支线任务。做着做着，打卡目标被我删掉了。我更想留下的，是某天雨停后按下快门的那一刻，还有当时一起等雨停的人。\n\n后来我开始琢磨，假如把那天的照片送给同行的朋友，能不能让他像逛展一样，自己走近、停下、回头看？\n\n## 给回忆安排一条参观路线\n在手机上，可以把一批照片做成一场展，给每面墙取名，安排展品的位置和灯光。照片可以配上随记，也可以做成纪念章或 3D 摆件。布置好以后，发一张纪念卡，或者给朋友一份能打开整座展厅的 3D 邀请。\n\n小站里可以直接逛的是《沿途的光》。三面墙上有六件收藏，从五月的花，一路走到海边的站台。\n\n## 在展厅里试一试\n电脑上按 W、A、S、D 移动，拖动画面右侧转向。手机上左手移动，右手转向。点「按墙看展」也能逐面参观。",
+    "frames": [
+      {
+        "src": "./assets/earth/wall.jpg",
+        "title": "第一面墙 · 五月的光",
+        "caption": "两朵花和一台相机各占一格。走近展龛，再点一下相机，就能单独看它。"
+      },
+      {
+        "src": "./assets/earth/camera.jpg",
+        "title": "伸手转一转相机",
+        "caption": "拖动摆件换个角度，点「展签」读那句「雨刚停，按下第一次快门。」"
+      },
+      {
+        "src": "./assets/earth/lighting.jpg",
+        "title": "这一面墙，先让人看见什么？",
+        "caption": "点右上角的铅笔，进入「灯光」。试着把主光从「均匀」切到相机，再看看旁边两朵花的明暗。"
+      },
+      {
+        "src": "./assets/earth/station.jpg",
+        "title": "最后一面墙 · 驶向海边",
+        "caption": "前两面墙的展龛装着小物件。最后只留一张站台照片，让视线沿铁轨走向远处。"
+      },
+      {
+        "src": "./assets/earth/night.jpg",
+        "title": "同一场展，换一个夜晚",
+        "caption": "点调色板，从「湖畔木廊」换到「蓝夜艺廊」。窗外的湖面暗下来，拱形展龛也换成了方框。网页里的布展调整仅在本次参观时生效。"
+      }
+    ],
+    "keywords": "EarthOnline 地球 Online 人生博物馆 沿途的光 3D 漫游 策展 邀请 纪念卡",
+    "related": "friction",
+    "video": "./assets/earth/tour.mp4",
+    "duration": "00:12",
+    "poster": "./assets/earth/hall.jpg",
+    "ring": 3,
+    "scene": "./earth/index.html?orbit=1",
+    "sceneCover": "./assets/scenes/earth.jpg",
+    "sceneNote": "左右拖动，沿着展墙看窗光落在花和相机上。进入《沿途的光》，还能自己调整展品和灯光。"
   },
   {
     "id": "answer-book",
