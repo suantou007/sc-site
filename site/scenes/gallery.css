@@ -87,18 +87,18 @@
 .sg-choose>button:hover,.sg-tools [data-op=auto]:hover,.sg-toolbar button:hover,.sg-top button:hover {background:var(--gold);color:#0a182b}
 .sg-tools [data-op=detail]:hover,.sg-stage [data-op=back]:hover,.sg-caption h3 button:hover {color:#fff}
 /* One project follows the central plinth. Keep the whole pair in view. */
-.sg-feature {margin-top:12px}
-.sg-feature .card {grid-template-columns:min(30%,338px) minmax(0,1fr);gap:clamp(16px,2.4vw,36px);padding:12px;border-radius:16px}
-.sg-feature .copy {padding:4px 14px 4px 0}
-.sg-feature .work-kind {margin-bottom:4px}
-.sg-feature h3 {font-size:clamp(20px,1.8vw,26px)}
-.sg-feature .copy p {font-size:15px;line-height:1.65;margin-top:6px}
-.sg-feature .copy .work-detail {font-size:14px;margin-top:2px}
-.sg-feature .jump {margin-top:7px}
+.featured-work {margin-top:12px}
+.featured-work .card {grid-template-columns:min(30%,338px) minmax(0,1fr);gap:clamp(16px,2.4vw,36px);padding:12px;border-radius:16px}
+.featured-work .copy {padding:4px 14px 4px 0}
+.featured-work .work-kind {margin-bottom:4px}
+.featured-work h3 {font-size:clamp(20px,1.8vw,26px)}
+.featured-work .copy p {font-size:15px;line-height:1.65;margin-top:6px}
+.featured-work .copy .work-detail {font-size:14px;margin-top:2px}
+.featured-work .jump {margin-top:7px}
 .sg-feature .scene-hint,.sg-inspect + .sg-feature .copy:has(.scene-hint) :is(.work-summary,.work-detail){display:none}
 .sg-inspect + .sg-feature .scene-hint {display:block;color:var(--ink)}
 @media(prefers-reduced-motion:no-preference) {
-  .sg-feature .card {animation:sg-showcase .24s ease-out}
+  .featured-work .card {animation:sg-showcase .24s ease-out}
   @keyframes sg-showcase {from{opacity:.42;transform:translateY(4px)}}
 }
 @media(max-width:840px){
@@ -107,10 +107,10 @@
   .sg-index i {width:23px}
   .sg-dock {padding-inline:2%}
   .sg-window {aspect-ratio:2.28}
-  .sg-feature .card {grid-template-columns:37% minmax(0,1fr)}
-  .sg-feature .copy {padding:0}
-  .sg-feature .copy p {font-size:14px}
-  .sg-feature .work-detail {display:none}
+  .featured-work .card {grid-template-columns:37% minmax(0,1fr)}
+  .featured-work .copy {padding:0}
+  .featured-work .copy p {font-size:14px}
+  .featured-work .work-detail {display:none}
 }
 @media(max-width:680px) {
   .sg-header {margin-bottom:12px}
@@ -118,11 +118,11 @@
   .sg-header span {font-size:clamp(10px,3vw,12px);gap:5px}
   .sg-stage {border-radius:13px}
   .sg-window {aspect-ratio:1.85;min-height:0}
-  .sg-feature .card {grid-template-columns:1fr;gap:0;padding:0}
-  .sg-feature .stage {border-radius:0}
-  .sg-feature .copy {padding:14px 16px 10px}
-  .sg-feature .work-kind {font-size:12px}
-  .sg-feature .jump {font-size:13px;column-gap:14px}
+  .featured-work .card {grid-template-columns:1fr;gap:0;padding:0}
+  .featured-work .stage {border-radius:0}
+  .featured-work .copy {padding:14px 16px 10px}
+  .featured-work .work-kind {font-size:12px}
+  .featured-work .jump {font-size:13px;column-gap:14px}
   .sg-dock {grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:7px 12px;min-height:72px}
   .sg-expanded .sg-dock {padding-bottom:max(7px,env(safe-area-inset-bottom))}
   .sg-index,.sg-tools [data-op=detail],.sg-inspect .sg-tools {display:none}
@@ -139,23 +139,23 @@
   .sg-stage [data-op=back] {left:8px;top:8px;padding:6px 12px 6px 7px}
 }
 @media(min-width:481px) and (max-width:680px) {
-  .sg-feature .card {grid-template-columns:36% 1fr;gap:14px;padding:10px}
-  .sg-feature .copy {padding:0}
-  .sg-feature .stage {border-radius:9px}
-  .sg-feature h3 {font-size:18px}
-  .sg-feature .copy p {font-size:13px}
+  .featured-work .card {grid-template-columns:36% 1fr;gap:14px;padding:10px}
+  .featured-work .copy {padding:0}
+  .featured-work .stage {border-radius:9px}
+  .featured-work h3 {font-size:18px}
+  .featured-work .copy p {font-size:13px}
 }
 @media(max-width:510px){
   .sg-window {aspect-ratio:1.6}
   .sg-inspect .sg-window {aspect-ratio:1.18}
 }
 @media(max-width:480px) and (max-height:740px) {
-  .sg-feature .work-kind {display:none}
-  .sg-feature .copy {padding:10px 12px 6px}
-  .sg-feature .copy p {font-size:13px;margin-top:4px}
-  .sg-feature h3 {font-size:17px}
-  .sg-feature .jump {margin-top:4px;column-gap:10px}
-  .sg-feature .stage {aspect-ratio:2.05}
+  .featured-work .work-kind {display:none}
+  .featured-work .copy {padding:10px 12px 6px}
+  .featured-work .copy p {font-size:13px;margin-top:4px}
+  .featured-work h3 {font-size:17px}
+  .featured-work .jump {margin-top:4px;column-gap:10px}
+  .featured-work .stage {aspect-ratio:2.05}
   .sg-dock {min-height:62px;padding-block:3px}
 }
 @media(max-width:355px){

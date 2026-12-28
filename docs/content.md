@@ -66,9 +66,9 @@
 
 ## 首页作品展环
 
-「项目经历」的标签与展环使用相同的 `ring` 顺序。修改 `title` 会同时更新标签和展环标题。下方从 `label`、`summary` 和 `action` 读取类型、简介和操作文案，跳转目的地与正中的展品一致。标签支持横向滑动、左右方向键、Home 和 End。手动选定后有约 11 秒停留时间，悬停或用键盘聚焦时继续停留，视频仍可播放。
+「项目经历」的标签与展环使用相同的 `ring` 顺序。修改 `title` 会同时更新标签和展环标题。妈祖小岛用 `sceneTitle` 作为展环标题，保留游戏原名《妈祖寄福》。下方的图文卡片和 3D 展台共用版式。优先用 `sceneCover` 展示模型细节，其次用 `cover`。点击封面或主按钮可以打开正中的项目。标签支持横向滑动、左右方向键、Home 和 End。手动选定后有约 11 秒停留时间，悬停或用键盘聚焦时继续停留，视频仍可播放。
 
-下表列出当前的 10 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
+下表列出当前的 9 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
 
 《山海图鉴》的钟山烛龙、Earth Online 的 3D 展厅和弦光工作室的镜像花阵实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
 
@@ -79,13 +79,14 @@
 | 01 | [My Favorite Room](https://suantou007.github.io/sc-site/my-favorite-room/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=room) |
 | 02 | [山海图鉴](https://suantou007.github.io/shanhai-tujian/) | [转到正面](https://suantou007.github.io/sc-site/?work=shanhai) |
 | 03 | [Earth Online](https://suantou007.github.io/sc-site/earth/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=earth) |
-| 04 | [自我研究档案](https://suantou007.github.io/entp/) | [转到正面](https://suantou007.github.io/sc-site/?work=manual) |
+| 04 | [妈祖小岛](https://suantou007.github.io/sc-site/mazu/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=mazu) |
 | 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
 | 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
-| 07 | [给蒜头的年度信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
+| 07 | [月薪猫的 AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
 | 08 | [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
-| 09 | [答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer) | [转到正面](https://suantou007.github.io/sc-site/?work=answer-book) |
-| 10 | [八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins) | [转到正面](https://suantou007.github.io/sc-site/?work=bagua) |
+| 09 | [问象室](https://suantou007.github.io/sc-site/wenxiang/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=wenxiang) |
+
+问象室共用一个展位，保留[答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer)和[八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins)两个入口。旧展位链接 `?work=answer-book` 和 `?work=bagua` 都会选中问象室，旧详情链接 `#answer-book` 和 `#bagua` 仍可直接进入相应玩法。
 
 ## 作品列表
 

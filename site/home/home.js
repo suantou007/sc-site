@@ -104,10 +104,11 @@
   }
   function hero() {
     const items = list.filter(x => x.ring && linkOK(x.url || x.source || videoFile(x)))
-      .sort((a,b) => a.ring - b.ring);
+      .sort((a,b) => a.ring - b.ring)
+      .map(x=>x.id==='mazu' && x.sceneTitle ? {...x,title:x.sceneTitle} : x);
     const projectURL = x=>{
       const original=x.url || x.source || videoFile(x);
-      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang)\/index\.html(?:\?[^#]*)?$/.test(original);
+      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao)\/index\.html(?:\?[^#]*)?$/.test(original);
       return local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
     };
     const screen = x=>{
@@ -122,14 +123,9 @@
         `data-id="${e(x.id)}" data-caption="${e(x.title)}" data-action="${e(x.action || '打开作品')}" aria-label="${e(x.title)}" tabindex="-1" draggable="false"`);
     };
     const projectTab = x=>`<button id="project-tab-${e(x.id)}" type="button" role="tab" aria-controls="project-info-${e(x.id)}" aria-selected="false" tabindex="-1">${e(x.title)}</button>`;
-    const projectInfo = x=>{
-      const u=projectURL(x);
-      return `<div id="project-info-${e(x.id)}" class="project-info" role="tabpanel" aria-labelledby="project-tab-${e(x.id)}" hidden>
-        <span class="project-type">${I(type(x)[1],16)}${e(tag(x))}</span>
-        <p>${e(x.summary)}</p>
-        ${link(u,e(x.action || '打开作品')+I(external(u)?'ArrowUpRight':'ArrowRight',16),'project-open')}
-      </div>`;
-    };
+    const projectInfo = x=>`<div id="project-info-${e(x.id)}" class="project-info featured-work" role="tabpanel" aria-labelledby="project-tab-${e(x.id)}" hidden>
+      ${card({...x,url:projectURL(x)},'project')}
+    </div>`;
     return `<section class="project-showcase" aria-labelledby="h-projects">
       <div class="rotunda">
         <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="环形展厅。左右滑动或按方向键切换，点正面屏幕或按回车直接打开作品。">
@@ -190,22 +186,32 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     return link(u,`<span class="row-i ${e(x.group)}">${I(type(x)[1],20)}</span><div><strong>${e(x.title)}</strong><p>${e(x.summary)}</p></div><span class="cat">${e(external(u)? '打开原文' : group(x))}</span>${I(external(u)?'ArrowUpRight':'ChevronRight',17)}`,'row');
   }
   function card(x,layout='full') {
-    const file = videoFile(x);
+    // The project ring already plays the film above this card.
+    const project = layout==='project';
+    const file = project ? '' : videoFile(x);
     const study = layout==='scene' && x.body && !x.url;
     const u = study ? '#'+x.id : linkOK(x.url) && x.url !== file ? x.url : linkOK(x.source) ? x.source : '#'+x.id;
     const actionable = !u.startsWith('#');
     const label = x.url && x.url !== file ? x.action || '打开作品' : actionable ? 'GitHub' : x.action || '查看详情';
+    const cover = project ? {...x,cover:x.sceneCover||x.cover,featured:false} : x;
+    const sample = x.frames && !project && !study;
     const head = file
       ? `<button class="sleeve" data-watch="${e(x.id)}" aria-label="播放${e(x.title)}预览">
       <video muted playsinline loop preload="none" aria-hidden="true" data-src="${safe(file)}"></video>
       ${art(x)}
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
       <a class="expand-clip" href="#${e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
-      : link(x.frames?'#'+x.id:u,art(x),'sleeve',`aria-label="${e(x.frames&&!study?'打开样例':label)} · ${e(x.title)}"`);
+      : link(sample?'#'+x.id:u,art(cover),'sleeve',`aria-label="${e(sample?'打开样例':label)} · ${e(x.title)}"`);
     const notes = x.frames && !file && !study ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
       x.body && actionable ? link('#'+x.id, I('NotebookText',16)+(x.type==='repo' ? '项目说明' : '创作手记'),'note-link',`aria-label="阅读${e(x.title)}详情"`) : '';
     const source = linkOK(x.source) && x.source!==u ? link(x.source,I('Github',16)+'源码','note-link') : '';
-    const showDetail=layout==='full' || (layout==='scene'&&!x.body);
+    const primary = link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',16),project?'go project-open':'go');
+    let actions = primary+notes+source;
+    if(x.id==='wenxiang'){
+      const mode=(scene,text)=>link(u+(u.includes('?')?'&':'?')+'scene='+scene,e(text)+I('ArrowRight',15),'go');
+      actions = (project ? primary : '') + mode('answer',project?'翻开答案之书':'翻书') + mode('coins','掷铜钱');
+    }
+    const showDetail=project || layout==='full' || (layout==='scene'&&!x.body);
     const note=layout==='scene'&&x.sceneNote ? `<p class="scene-hint">${e(x.sceneNote)}</p>` : '';
     return `<article class="card" data-card="${e(x.id)}">
       <div class="stage">${head}</div>
@@ -215,7 +221,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
         ${x.summary ? `<p class="work-summary">${e(x.summary)}</p>` : ''}
         ${showDetail && x.detail ? `<p class="work-detail">${e(x.detail)}</p>` : ''}
         ${note}
-        <div class="jump">${link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',16),'go')}${notes}${source}</div>
+        <div class="jump">${actions}</div>
       </div>
     </article>`;
   }
@@ -269,7 +275,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const area = button || video;
     const inDialog = !button;
     let inView = false;
-    // The experiment grid can show six previews at once. Let readers choose one.
+    // The experiment grid can show several previews at once. Let readers choose one.
     const grid=button?.closest('#s-fun');
     let manual = grid ? false : null;
     const visible = () => inView && !suspended && !document.hidden && dlg.open === inDialog;
@@ -540,7 +546,12 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     }
   }
   function route() {
-    const path=location.hash.slice(1)||'home';
+    const work=new URLSearchParams(location.search).get('work');
+    const path=location.hash.slice(1)||(['manual','letter'].includes(work)?'self':'home');
+    if(path==='answer-book'||path==='bagua'){
+      location.replace('./wenxiang/index.html?scene='+(path==='answer-book'?'answer':'coins'));
+      return;
+    }
     const sceneId=path.startsWith('scenes/') ? path.slice(7) : '';
     const hash=sceneId?'scenes':path;
     const item=byId(hash);
@@ -649,5 +660,6 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   const fitHeader = () => main.style.setProperty('--mast-height', mast.offsetHeight + 'px');
   fitHeader();
   new ResizeObserver(fitHeader).observe(mast);
-  route();
+  // The deferred ring script reveals the initial project card above all section links.
+  document.addEventListener('DOMContentLoaded', route, {once:true});
 })();
