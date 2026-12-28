@@ -285,22 +285,22 @@ window.entries = [
   },
   {
     "id": "letter",
-    "title": "给蒜头的信",
-    "summary": "Codex 写给我的 2026 年度信，附 4 页原版信纸。",
+    "title": "给蒜头的年度信",
+    "summary": "Codex 写给我的一封信，附 4 页原版信纸。",
     "group": "self",
     "type": "doc",
     "label": "2026 年度信",
     "cover": "./assets/mail.svg",
     "url": "./letter/index.html",
-    "action": "读信",
-    "keywords": "2026 年度信 年末信 年终信 Codex 装修师傅",
+    "action": "拆开这封信",
+    "keywords": "给蒜头的信 2026 年度信 年末信 年终信 Codex 装修师傅",
     "related": "room",
     "poster": "./assets/letter-screen.webp",
     "ring": 7
   },
   {
     "id": "manual",
-    "title": "蒜头的自我研究档案",
+    "title": "自我研究档案",
     "summary": "按课题、时间或生活场景，查阅我的自我探索笔记。",
     "group": "self",
     "type": "project",
@@ -310,7 +310,7 @@ window.entries = [
     "action": "翻开档案",
     "body": "把自己也当成一个值得长期观察的对象。\n\n这里收着我整理的自我探索资料，可以按课题、时间或场景阅读。部分原文沿用各自的访问权限。",
     "cover": "./assets/entp.webp",
-    "keywords": "ENTP 人格 个人探索 观察手记",
+    "keywords": "蒜头的自我研究档案 ENTP 人格 个人探索 观察手记",
     "poster": "./assets/manual-screen.webp",
     "ring": 4
   },
@@ -365,13 +365,15 @@ window.entries = [
   },
   {
     "id": "aboutme",
-    "title": "About Me｜sc 叨叨叨",
+    "title": "About Me",
     "group": "self",
     "type": "doc",
-    "summary": "从自我介绍开始，往下是我陆续写下的阅记、AI 体验和生活随想。",
+    "summary": "定期更新思考，聊聊读书、AI 和日常生活。",
     "url": "https://my.feishu.cn/wiki/Ohhaw8Pw3ixh6hkibowcrg09neg?from=from_parent_docx",
-    "action": "打开飞书原文",
-    "label": "飞书文档"
+    "action": "去飞书读随笔",
+    "label": "sc 叨叨叨",
+    "cover": "./my-favorite-room/assets/stickers/day-cutouts/book-day.png",
+    "keywords": "关于我 自我介绍 飞书 sc 叨叨叨 读书笔记 AI 体验 生活随想"
   },
   {
     "id": "creators",

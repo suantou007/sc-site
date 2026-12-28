@@ -16,7 +16,7 @@
   const list = window.entries,
     user = window.profile,
     byId = (id) => list.find((x) => x.id === id);
-  const { groups, types, pages, cardSections, sectionFor } = window.siteCatalog;
+  const { groups, types, pages, cardSections, sectionFor, personalOrder } = window.siteCatalog;
   const type = (x) => types[x.type] || types.project,
     group = (x) => groups[x.group] || groups.fun;
   const linkOK = (u) =>
@@ -136,7 +136,7 @@
         </div>
         <div class="how"><span>悬停暂停 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
       </div>
-      <a class="explore" href="#games">浏览全部作品${I('ChevronDown',17)}</a>
+      <a class="explore" href="#all">浏览全部作品${I('ChevronDown',17)}</a>
       <span id="object-tag" aria-hidden="true" hidden></span>
     </section>`;
   }
@@ -200,26 +200,30 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     </section>`;
   }
   function personal(x) {
-    const letter = x.id === 'letter';
-    return link(x.url,`<div><small>${letter ? '年度信　/　2026' : 'ENTP　/　自我探索'}</small>
+    const [style, label] = {
+      aboutme: ['journal', '飞书　/　' + (x.label || '随笔')],
+      manual: ['entp', 'ENTP　/　自我探索'],
+      letter: ['mail', '年度信　/　2026'],
+    }[x.id];
+    const cover = x.cover ? `<img src="${safe(x.cover)}" alt="" loading="lazy">` : '';
+    return link(x.url,`<div><small>${e(label)}</small>
       <h3>${e(x.title)}</h3><p>${e(x.summary)}</p>
-      <span>${letter?'拆开这封信':'去 ENTP 小站'}${I(letter?'ArrowRight':'ArrowUpRight',16)}</span></div>
-      <img src="${safe(x.cover)}" alt="" loading="lazy">`, 'personal '+(letter?'mail':'entp'),`data-card="${e(x.id)}"`);
+      <span>${e(x.action || '打开')}${I(external(x.url)?'ArrowUpRight':'ArrowRight',16)}</span></div>
+      ${cover}`, 'personal '+style,`data-card="${e(x.id)}"`);
   }
   // Sections are shared with the local editor via site/catalog.js.
   function home() {
     const shelves = {games:[],scenes:[],fun:[],self:[],tools:[],docs:[]};
     for (const item of list) shelves[sectionFor(item)].push(item);
     for (const items of Object.values(shelves)) items.sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
-    const about = byId('aboutme');
-    const cards = shelves.self;
+    const cards = shelves.self.sort((a,b)=>personalOrder.indexOf(a.id)-personalOrder.indexOf(b.id));
     return hero()+`<div class="wrap home-wrap">
+      ${cards.length ? `<section id="s-self" aria-labelledby="h-self"><div class="heading"><h2 id="h-self">关于我</h2></div><div class="portraits">${cards.map(personal).join('')}</div></section>` : ''}
       ${collection('games',cardSections.games,shelves.games)}
       ${scenes.length?'<section id="s-scenes" aria-labelledby="h-scenes"></section>':''}
       ${collection('fun',cardSections.fun,shelves.fun)}
       ${collection('tools',cardSections.tools,shelves.tools)}
-      ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2>${about?.url?link(about.url,'飞书文档站'+I('ArrowUpRight',16),'more'):''}</div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
-      ${cards.length ? `<section id="s-self" aria-labelledby="h-self"><div class="heading"><h2 id="h-self">更多关于我</h2></div><div class="portraits">${cards.map(personal).join('')}</div></section>` : ''}
+      ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2></div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
     </div>
     <div class="wrap"><footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp',15)}</button></footer></div>`;
   }
@@ -391,7 +395,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
           keywords: '3D场景', type: 'project', id: 'scenes', group: 'games',
         }] : []),
         ...list,
-        { title: '关于我', summary: '苏畅 / 蒜头 · About Me', type: 'doc', id: 'about', group: 'self' },
+        { title: '关于我', summary: '苏畅 / 蒜头 · 站内简介与联系方式', type: 'doc', id: 'about', group: 'self' },
         { title: '个人简历', summary: '工作与实习经历 · 下载 PDF', type: 'doc', id: 'resume', group: 'self', url: './resume.html' },
       ];
       const sceneWords = x => x.scene ? ('3d 场景 3d场景 旋转 模型 ' + (x.sceneNote || '')).toLowerCase() : '';
@@ -508,7 +512,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     if(modal) hide();
     if(sceneId)gallery?.select(sceneId);
     base=id;
-    const dest=$('#s-'+(id==='all'?'games':id));
+    const dest=id==='all' ? $('.home-wrap > section') : $('#s-'+id);
     if(dest)dest.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     else window.scrollTo(0,0);
   }

@@ -1,4 +1,4 @@
-/* An excerpt from the letter and the flight path of the explorer's paper plane. */
+/* Small animated details for the three personal cards. */
 (() => {
   const shelf = document.getElementById('s-self');
   if (!shelf || shelf.dataset.paperMounted) return;
@@ -28,6 +28,14 @@
       <g transform="translate(${x} ${y}) scale(${s})"><path class="sc-star" style="--spark:${i * 150}ms" d="M0 -36Q3 -4 29 0Q4 4 0 36Q-4 5 -27 0Q-3 -4 0 -36Z" fill="#fff9d9" stroke="#f7ba18" stroke-width="4" stroke-linejoin="round"/></g>`).join('')}
   </svg>`;
 
+  const journal = `<img class="sc-coffee" src="./my-favorite-room/assets/stickers/day-cutouts/coffee-day.png" loading="lazy" alt="">
+    <svg viewBox="0 0 160 140" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path class="sc-steam" d="M107 19C99 12 115 10 108 3M116 16C107 8 126 5 116 -6M124 18C118 12 133 9 126 3" stroke="#658f81" stroke-width="2"/>
+      <path class="sc-star" style="--spark:0ms" d="M59 28Q60 39 68 39Q60 40 59 50Q58 40 50 39Q58 38 59 28Z" stroke="#d59726" stroke-width="1.5" fill="#fff8bf"/>
+      <path class="sc-star" style="--spark:170ms" d="M42 46V55M38 50.5H46" stroke="#408875" stroke-width="2"/>
+    </svg>`;
+  const decorations = {aboutme:journal, manual:research, letter:note};
+
   function reveal(card) {
     card.classList.add('sc-shown');
   }
@@ -37,13 +45,13 @@
       else if (!reduced.matches) e.target.classList.remove('sc-shown');
     }
   }, { threshold: 0.22, rootMargin: '0px 0px -6% 0px' }) : null;
-  for (const card of shelf.querySelectorAll('.personal[data-card="letter"],.personal[data-card="manual"]')) {
+  for (const card of shelf.querySelectorAll('.personal[data-card]')) {
     const img = card.querySelector('img');
     if (!img) continue;
     const art = document.createElement('i');
     art.className = 'sc-illustration';
     art.setAttribute('aria-hidden','true');
-    art.innerHTML = card.classList.contains('mail') ? note : research;
+    art.innerHTML = decorations[card.dataset.card] || '';
     img.replaceWith(art);
     art.prepend(img);
     if (!watcher || reduced.matches) reveal(card);
