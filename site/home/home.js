@@ -105,10 +105,13 @@
   function hero() {
     const items = list.filter(x => x.ring && linkOK(x.url || x.source || videoFile(x)))
       .sort((a,b) => a.ring - b.ring);
-    const screen = x=>{
+    const projectURL = x=>{
       const original=x.url || x.source || videoFile(x);
       const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang)\/index\.html(?:\?[^#]*)?$/.test(original);
-      const u = local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
+      return local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
+    };
+    const screen = x=>{
+      const u=projectURL(x);
       const file=videoFile(x), image=x.poster || x.cover;
       const frame = /^data:image\/(png|webp|jpeg);base64,/.test(image) ? e(image) : safe(image);
       const still = image ? `<img src="${frame}" alt="" draggable="false">` :
@@ -118,26 +121,46 @@
         still, 'screen',
         `data-id="${e(x.id)}" data-caption="${e(x.title)}" data-action="${e(x.action || '打开作品')}" aria-label="${e(x.title)}" tabindex="-1" draggable="false"`);
     };
-    return `<section class="rotunda" aria-label="苏畅">
-      <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="环形展厅。左右滑动或按方向键切换，点正面屏幕或按回车直接打开作品。">
-        <div class="orbit" aria-hidden="true"></div>
-        ${items.map(screen).join('')}
-      </div>
-      <div class="signature wrap"><h1>苏畅</h1>
-        <div class="actions">${btn('#about', '关于我', 'ArrowUpRight','ivory')}${btn('./resume.html', '详细简历', 'ArrowUpRight', 'resume-link')}</div>
-      </div>
-      <div class="deck wrap">
-        <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">${String(items.length).padStart(2,'0')}</span></div>
-        <div class="rotor" role="group" aria-label="切换作品">
-          <button id="show-prev" aria-label="上一件作品">${I('ChevronLeft',21)}</button>
-          <div class="caption"><a id="show-name" aria-live="polite" aria-atomic="true"><span></span>${I('ArrowUpRight',18)}</a>
-          <div id="show-dots" role="group" aria-label="选择作品"></div></div>
-          <button id="show-next" aria-label="下一件作品">${I('ChevronRight',21)}</button>
+    const projectTab = x=>`<button id="project-tab-${e(x.id)}" type="button" role="tab" aria-controls="project-info-${e(x.id)}" aria-selected="false" tabindex="-1">${e(x.title)}</button>`;
+    const projectInfo = x=>{
+      const u=projectURL(x);
+      return `<div id="project-info-${e(x.id)}" class="project-info" role="tabpanel" aria-labelledby="project-tab-${e(x.id)}" hidden>
+        <span class="project-type">${I(type(x)[1],16)}${e(tag(x))}</span>
+        <p>${e(x.summary)}</p>
+        ${link(u,e(x.action || '打开作品')+I(external(u)?'ArrowUpRight':'ArrowRight',16),'project-open')}
+      </div>`;
+    };
+    return `<section class="project-showcase" aria-labelledby="h-projects">
+      <div class="rotunda">
+        <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="环形展厅。左右滑动或按方向键切换，点正面屏幕或按回车直接打开作品。">
+          <div class="orbit" aria-hidden="true"></div>
+          ${items.map(screen).join('')}
         </div>
-        <div class="how"><span>悬停暂停 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
+        <div class="signature wrap"><h1>苏畅</h1><h2 id="h-projects">项目经历</h2>
+          <div class="actions">${btn('#about', '关于我', 'ArrowUpRight','ivory')}${btn('./resume.html', '详细简历', 'ArrowUpRight', 'resume-link')}</div>
+        </div>
+        <div class="deck wrap">
+          <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">${String(items.length).padStart(2,'0')}</span></div>
+          <div class="rotor" role="group" aria-label="切换作品">
+            <button id="show-prev" aria-label="上一件作品">${I('ChevronLeft',21)}</button>
+          <div class="caption"><a id="show-name" aria-live="polite" aria-atomic="true"><span></span>${I('ArrowUpRight',18)}</a></div>
+            <button id="show-next" aria-label="下一件作品">${I('ChevronRight',21)}</button>
+          </div>
+          <div class="how"><span>悬停暂停 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
+        </div>
+        <span id="object-tag" aria-hidden="true" hidden></span>
       </div>
-      <a class="explore" href="#all">浏览全部作品${I('ChevronDown',17)}</a>
-      <span id="object-tag" aria-hidden="true" hidden></span>
+      <div class="project-tray wrap">
+        <div class="project-rail">
+          <button type="button" id="tabs-back" aria-label="向左浏览项目标签" hidden>${I('ChevronLeft',17)}</button>
+          <div id="project-tabs" role="tablist" aria-label="选择项目">${items.map(projectTab).join('')}</div>
+          <button type="button" id="tabs-more" aria-label="向右浏览项目标签" hidden>${I('ChevronRight',17)}</button>
+        </div>
+        <div class="project-notes">
+          ${items.map(projectInfo).join('')}
+          <a class="explore" href="#all">浏览全部作品${I('ChevronDown',16)}</a>
+        </div>
+      </div>
     </section>`;
   }
   function art(x) {

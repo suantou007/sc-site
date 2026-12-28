@@ -1,9 +1,9 @@
 .rotunda {
   position:relative;
   isolation:isolate;
-  /* Leave part of the following section in view without crowding short screens. */
-  height:calc(clamp(89vh,630px,100vh) - var(--mast-height,69px));
-  height:calc(clamp(89dvh,630px,100dvh) - var(--mast-height,69px));
+  /* Reserve room for the project tabs directly below the film. */
+  height:calc(clamp(78vh,520px,100vh) - var(--mast-height,69px));
+  height:calc(clamp(78dvh,520px,100dvh) - var(--mast-height,69px));
   min-height:265px;
   background:#08121f;
   color:#fbefd9;
@@ -112,11 +112,6 @@
 #show-name svg {transition:transform .25s}
 #show-name:hover svg {transform:translate(3px,-3px)}
 #show-name:hover {color:#fff}
-#show-dots {position:absolute;top:100%;display:flex;align-items:center}
-#show-dots button {height:24px;padding:0 5px}
-#show-dots button:after {content:'';background:#bfbdba7a;width:5px;height:5px;border-radius:12px;transition:width .35s,background .35s}
-#show-dots button[aria-current=true]:after {width:24px;background:#e8be80}
-#show-dots button:hover:after {background:white}
 .how {justify-self:end;gap:16px;font-size:13px;color:#e3d8c9;letter-spacing:.1em}
 .how button {width:36px;height:36px}
 #show-spin[aria-pressed=true] svg {display:none}
@@ -144,9 +139,6 @@
  .how {margin:0}
  .caption {min-width:0}
  #show-name {font-size:clamp(16px,4.8vw,22px)}
- #show-dots button {height:28px;padding:0 7px}
- #show-dots button:after {height:5px;width:5px}
- #show-dots button[aria-current=true]:after {width:18px}
 }
 @media(max-width:390px){.head-links{gap:0}.brand{font-size:16px;gap:4px}.brand img{width:29px;height:29px}.head-links>*{width:32px}
  .rotor {gap:0}.signature .actions{gap:9px}.signature .btn{font-size:13px}.signature h1{font-size:34px}}
@@ -163,7 +155,6 @@
   .rotunda .deck {bottom:5.5%}
   .rotor>button,.how button {width:32px;height:32px}
   #show-name {font-size:18px}
-  #show-dots button {height:15px}
 }
 
 #object-tag {
@@ -178,12 +169,9 @@
   letter-spacing:.06em;
   border-radius:25px;
 }
-#show-dots button {min-width:20px;min-height:24px}
 #show-name span {max-width:50vw;text-overflow:ellipsis;overflow:hidden}
 @media(max-width:700px){
   #show-name span {max-width:calc(91vw - 180px)}
-  #show-dots button {min-width:0;padding:0 6px;height:24px}
-  #show-dots button[aria-current=true]:after {width:13px}
 }
 @media(max-width:700px){
 
@@ -237,7 +225,6 @@
  .rotunda .signature{top:1%}
  .how span{display:none}
  .rotor>button,.how button{width:30px;height:30px}
- #show-dots button{height:16px;min-height:16px}
 }
 
 /* Keep contact details available after the visitor scrolls past the gallery. */
@@ -255,14 +242,11 @@
  padding:0 16px;border-radius:8px;box-shadow:0 4px 24px #09132640;text-shadow:none;font-weight:700}
 .signature .btn.resume-link svg{color:currentColor}
 .signature .btn.resume-link:hover {color:#132237;background:#fff2d3;transform:translateY(-2px)}
-/* On short screens the dots take priority over the top padding of this link. */
-.explore{position:absolute;left:50%;transform:translateX(-50%);z-index:7;
- width:auto;white-space:nowrap;gap:7px;grid-auto-flow:column;bottom:6px;min-height:32px;
- display:grid;place-items:center;font-size:13px;letter-spacing:.15em;color:#f9d9a9}
+
 .explore:hover{color:#fff8eb}
 .explore svg{animation:descend 2.4s ease-in-out infinite}
 @keyframes descend{0%,100%{transform:translateY(-1px);opacity:.6}55%{transform:translateY(3px);opacity:1}}
-.rotunda .deck{bottom:clamp(45px,6.25dvh,78px)}
+.rotunda .deck{bottom:clamp(13px,2.4dvh,32px)}
 @media(max-width:1080px){
  #mast .search{width:34px;height:34px;min-height:30px;background:transparent;border:none;margin:0;justify-content:center;padding:0}
  #mast .search span,#mast .search kbd{display:none}
@@ -277,8 +261,7 @@
  .contact button{width:25px;height:28px}
  .contact svg{width:14px}
  .signature .btn.resume-link{min-height:34px;padding-inline:11px;font-size:14px}
- .rotunda .deck{bottom:clamp(65px,7.5dvh,94px)}
- .explore{bottom:10px;min-height:36px}
+ .rotunda .deck{bottom:clamp(15px,2.7dvh,32px)}
 }
 @media(max-width:365px){
  .contact a{font-size:11px;gap:3px}
@@ -293,9 +276,7 @@
  .contact a{font-size:12px}
  .brand img{width:28px;height:28px}
  .signature .btn.resume-link{font-size:13px;min-height:30px;padding-inline:10px}
- .explore{display:none}
  .rotunda .deck{bottom:5.5%}
- #show-dots button{height:16px;min-height:16px}
 }
 @media(orientation:landscape) and (max-height:540px) and (max-width:720px) {
  #mast .contact button {display:none}
@@ -312,3 +293,90 @@
 #starlight{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}
 html[data-flying] #starlight{pointer-events:auto}
 html[data-flying] #object-tag{display:none}
+
+/* The film, its selected tab and the matching introduction share one project ID. */
+.project-showcase {background:#060e1c;color:#f8ebd6;border-bottom:1px solid #e6c28a20}
+#h-projects {
+  position:absolute;left:50%;top:0;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;margin:0;
+  font-size:clamp(19px,min(1.73vw,2.75dvh),30px);font-weight:650;letter-spacing:.09em;line-height:1.3;
+}
+#h-projects:before,#h-projects:after {
+  content:'';width:clamp(32px,4.6vw,76px);height:1px;
+  background:linear-gradient(90deg,transparent,#f2cb89);
+}
+#h-projects:after {transform:rotate(180deg)}
+.project-tray {padding-bottom:16px;max-width:1390px}
+.project-rail {position:relative}
+.project-rail > button {
+  position:absolute;top:0;bottom:1px;z-index:1;width:46px;
+  display:flex;align-items:center;justify-content:flex-end;
+  color:#f4d197;background:linear-gradient(90deg,transparent,#060e1c 58%);
+}
+.project-rail > button:focus-visible {outline-offset:-2px}
+#tabs-more {right:0}
+#tabs-back {left:0;justify-content:flex-start;background:linear-gradient(90deg,#060e1c 42%,transparent)}
+#project-tabs {
+  position:relative;display:flex;justify-content:space-between;gap:clamp(14px,1.3vw,25px);
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+  border-bottom:1px solid #e3c28d38;
+}
+#project-tabs::-webkit-scrollbar {display:none}
+#project-tabs button {
+  position:relative;display:block;flex:none;padding:10px 2px 13px;
+  color:#aec0d6;white-space:nowrap;font-size:clamp(14px,1.04vw,16px);line-height:1.5;
+}
+#project-tabs button:focus-visible {outline-offset:-2px}
+#project-tabs button:hover {color:white}
+#project-tabs button[aria-selected=true] {color:#ffdfa5;text-shadow:0 0 14px #f5be7240}
+#project-tabs button[aria-selected=true]:after {
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:3px;background:#f4d197;border-radius:4px 4px 0 0;
+}
+.project-notes,.project-info,.project-type,.project-open,.explore {display:flex;align-items:center}
+.project-notes {gap:clamp(18px,2vw,30px);padding-top:10px;min-height:64px}
+.project-info {flex:1;gap:18px}
+.project-info p {margin:0;line-height:1.65;color:#d2dcec;font-size:15px;text-wrap:pretty}
+.project-type,.project-open,.explore {white-space:nowrap;gap:6px;font-size:14px}
+.project-type {color:#e4c591}
+.project-open,.explore {min-height:38px}
+.project-open {color:#87efd6;font-weight:620;margin-left:auto}
+.project-open:hover {text-decoration:underline;text-underline-offset:4px}
+.explore {color:#c4cee0;padding-left:clamp(18px,2vw,30px);position:relative}
+.explore:before {content:'';position:absolute;left:0;height:16px;border-left:1px solid #f1d09f3b}
+@media(max-width:960px) {
+  .project-info {gap:12px}
+  .project-info p {font-size:14px}
+  .project-type,.project-open,.explore {font-size:13px}
+  #project-tabs {gap:21px}
+}
+@media(max-width:785px) {
+  #h-projects {position:static;transform:none;margin-right:auto;margin-left:12px;padding-left:13px;
+    border-left:1px solid #ebcc9775;font-size:18px;letter-spacing:.035em;white-space:nowrap}
+  #h-projects:before,#h-projects:after {display:none}
+  .project-tray {padding-bottom:6px}
+  .project-notes {display:block;padding-top:6px}
+  .project-info {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+  .project-info p {grid-column:1/-1;grid-row:2;min-height:3.3em}
+  .explore {justify-content:center;padding:0;margin:4px auto 0;width:max-content}
+  .explore:before {display:none}
+  .project-rail {margin-inline:calc(-1 * var(--gutter))}
+  #project-tabs {padding-inline:var(--gutter)}
+  #tabs-back {padding-left:3px}
+  #tabs-more {padding-right:3px}
+}
+@media(orientation:portrait) and (max-width:480px) and (max-height:780px) {
+  .rotunda {height:calc(max(455px,100dvh - 188px) - var(--mast-height,86px))}
+}
+@media(max-width:410px) {
+  #h-projects {margin-left:6px;padding-left:9px;font-size:16px}
+}
+@media(max-width:355px) {
+  .signature h1 {font-size:27px;letter-spacing:.07em}
+  .signature .btn:not(.resume-link) svg {display:none}
+  .signature .btn.resume-link {padding-inline:7px;font-size:12px}
+  #h-projects {font-size:14px;padding-left:6px;margin-left:5px}
+}
+@media(orientation:landscape) and (max-height:540px) {
+  #h-projects {top:0;font-size:17px}
+}
