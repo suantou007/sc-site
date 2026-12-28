@@ -31,7 +31,7 @@ function play(i, short) {
     t.style.removeProperty('--elapsed');
   });
   const video = players[i];
-  full.textContent = '从头播放 ' + names[i] + ' 节选';
+  full.querySelector('span').textContent = '从头播放 ' + names[i] + ' 节选';
   statusText.textContent = names[i] + ' · ' + duration[i] + ' 秒';
   video.currentTime = short ? Number(takes[i].dataset.start) : 0;
   video.play().catch(error => {
@@ -42,7 +42,12 @@ players.forEach((video,i) => {
   const button = takes[i];
   const bars = waves[i].map((h,k) => '<rect x="' + k * 4 + '" y="' + (21-h/2) + '" width="2.6" height="' + h + '" rx="1.3"/>').join('');
   const wave = '<svg viewBox="0 0 320 42" preserveAspectRatio="none">' + bars + '</svg>';
-  button.querySelector('.wave').innerHTML = wave + wave;
+  const plot = button.querySelector('.wave');
+  plot.innerHTML = wave + wave;
+  // Silence measured on each original voice track, using the same -36 dB threshold.
+  const { start, stop, gapStart, gapEnd } = button.dataset;
+  plot.style.setProperty('--gap-left', (gapStart-start)/(stop-start)*100 + '%');
+  plot.style.setProperty('--gap-width', (gapEnd-gapStart)/(stop-start)*100 + '%');
   button.onclick = () => {
     if (i === current && excerpt && !video.paused) video.pause();
     else play(i,true);

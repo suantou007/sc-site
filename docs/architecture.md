@@ -48,9 +48,9 @@ docs/                   内容指南、设计决策和本说明
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
 | [earth/](../earth/) | Earth Online 3D 展厅《沿途的光》。展环通过 `?preview=1` 调用同一渲染器。旧馆藏页保留为 [collection.html](../earth/collection.html) |
 | [mazu/](../mazu/) | 《妈祖寄福》Three.js 单文件体验与预览实录。发布版只保留渲染需要的模型数据，使用原工程重新构建时须移除编辑器脚本与元数据，保留目录内许可 |
-| [yuexinmao/](../yuexinmao/) | 月薪猫 AI 口播实验。两个有声节选、字幕和各版本的试听时间点放在同一目录。首页预览用定稿版 |
+| [yuexinmao/](../yuexinmao/) | 月薪猫 AI 口播实验。两个有声节选、字幕和各版本的试听时间点放在同一目录。首页预览同步展示两版波形、句尾停顿和原始人声片段 |
 | [assets/chart/](../assets/chart/) | 本命星盘报告公开节选。页面只用节选文字、示意图与末页建议截图，原始报告与排盘信息保留在站外 |
-| [stringlight/](../stringlight/) | 弦光网页体验。代码、着色器与样式可直接编辑，`?preview=1` 用于展环 |
+| [stringlight/](../stringlight/) | [飞越长卷](../stringlight/index.html) 展示无声成片和卡点微调。[实时光效](../stringlight/live.html) 沿用四套着色器，兼容原来的 `?preview=1` 入口 |
 | [wenxiang/](../wenxiang/) | 《问象室》原作。[site-entry.js](../wenxiang/site-entry.js) 用 `?scene=answer` 进入答案之书，`?scene=coins` 进入铜钱六爻。无参数打开案台。统一封面与合剪预览在 [wenxiang](../assets/wenxiang/)，两种玩法的原始素材在 [answer-book](../assets/answer-book/) 与 [bagua](../assets/bagua/) |
 | [letter/](../letter/) | 年度信原文页面和 `2026.pdf` |
 | [museum/](../museum/) | 早期 3D 展厅，`earth-preview.html` 是旧版展台，`zhulong/index.html` 继续为首页提供实时预览 |

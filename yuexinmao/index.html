@@ -3,60 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10141c">
-  <title>月薪猫的两版 AI 口播 · 蒜头的小站</title>
+  <meta name="theme-color" content="#fcf5e9">
+  <title>Codex AI 口播实验 · 月薪猫 · 蒜头的小站</title>
   <link rel="icon" href="../logo.svg">
-  <link rel="stylesheet" href="voice.css">
-  <script defer src="voice.js"></script>
+  <link rel="stylesheet" href="voice.css?v=takes1">
+  <script defer src="voice.js?v=takes1"></script>
 </head>
 <body>
 <header>
-  <a href="../index.html#fun"><img alt="" width="29" height="29" src="../logo.svg">蒜头的小站</a>
-  <a href="../index.html#fun">← 返回趣味实验</a>
+  <a class="back" href="../index.html#fun">← 返回趣味实验</a>
+  <a class="brand" href="../index.html#fun"><img alt="" width="25" height="25" src="../logo.svg">蒜头的小站</a>
 </header>
 <script>
 if (new URLSearchParams(location.search).get('from') === 'foyer') {
-  const [brand, back] = document.querySelectorAll('header a');
+  const [back, brand] = document.querySelectorAll('header a');
   brand.href = back.href = '../index.html?work=yuexinmao';
   back.textContent = '← 返回展环';
 }
 </script>
 <main>
   <div class="intro">
-    <p class="kicker"><i></i>月薪猫<span>/</span>AI 口播实验</p>
-    <h1>要是这个视频<br>能<em>玩</em>就好了。</h1>
-    <p>刷到一只橘猫往移动的桌子上跳，我想，要是能把这几秒做成小游戏，发给朋友比一比，谁能先跳上去？</p>
+    <h1>Codex <em>AI</em> 口播实验</h1>
+    <span class="series">
+      <svg viewBox="0 0 33 22" aria-hidden="true"><path d="M1 9v4m5-8v12m5-16v20m5-14v8m5-12v16m5-12v8m5-6v4"/></svg>
+      月薪猫
+    </span>
   </div>
+  <ol class="steps" aria-label="口播制作过程">
+    <li>
+      <h2>同一份讲解稿</h2>
+      <p>在 Codex 里用 Sound 生成两版 AI 人声。</p>
+    </li>
+    <li>
+      <h2>调音高，剪停顿</h2>
+      <p>单独调“玩”的音高，缩短“就好了”后的停顿。</p>
+      <strong>0.54 秒 <span>→</span> 0.37 秒</strong>
+    </li>
+    <li>
+      <h2>重排字幕和画面</h2>
+      <p>跟着新的语速，重新对齐字幕和橘猫起跳的镜头。</p>
+    </li>
+  </ol>
   <div class="monitor">
-    <video hidden playsinline controls preload="none" poster="cat-v12.webp" src="cat-v12.mp4" aria-label="月薪猫，第 12 版口播">
+    <video hidden playsinline controls preload="metadata" poster="cat-v12.webp" src="cat-v12.mp4" aria-label="月薪猫，第 12 版口播">
       <track kind="captions" label="中文" srclang="zh" src="cat-v12.vtt">
     </video>
     <video playsinline controls preload="metadata" poster="cat.webp" src="cat.mp4" aria-label="月薪猫，第 18 版口播">
       <track kind="captions" label="中文" srclang="zh" src="cat.vtt">
     </video>
   </div>
-  <div class="mix">
-    <h2>听听两版的“玩”字</h2>
-    <p>我在 Codex 里反复试听 AI 生成的人声，单独调了“玩”的读音，又把“就好了”后面的停顿从约 0.54 秒缩到 0.37 秒。点下方两条音轨，可以从同一句开始听。</p>
+  <section class="mix" aria-labelledby="line">
+    <div class="script">
+      <h2 id="line">“要是这个视频能<em>玩</em>就好了。”</h2>
+      <span>金色区域是停顿</span>
+    </div>
     <div class="takes" role="group" aria-label="试听两版相同的两句话">
-      <button type="button" data-start="6.36" data-stop="11.44" aria-pressed="false" aria-label="试听第 12 版的两句话">
+      <button type="button" data-start="6.36" data-stop="11.44" data-gap-start="8.23273" data-gap-end="8.77121" aria-pressed="false" aria-label="试听第 12 版的两句话">
         <i class="play" aria-hidden="true"></i><b>V12<small>早期版</small></b>
         <span class="wave" aria-hidden="true"></span><time>5.08 s</time>
       </button>
-      <button type="button" data-start="5.80" data-stop="10.16" aria-pressed="false" aria-label="试听第 18 版的两句话">
+      <button type="button" data-start="5.80" data-stop="10.16" data-gap-start="7.31421" data-gap-end="7.68090" aria-pressed="false" aria-label="试听第 18 版的两句话">
         <i class="play" aria-hidden="true"></i><b>V18<small>定稿版</small></b>
         <span class="wave" aria-hidden="true"></span><time>4.36 s</time>
       </button>
     </div>
     <div class="transport">
-      <button type="button" id="full">从头播放 V18 节选</button>
+      <button type="button" id="full">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14M7 3l11 7-11 7Z"/></svg>
+        <span>从头播放 V18 节选</span>
+      </button>
       <output aria-live="polite">V18 · 16.16 秒</output>
     </div>
-  </div>
+  </section>
 </main>
 <footer>
   <span>节选自《GPT 更新，游戏行业发生了哪些变化？》</span>
-  <span>两版沿用同一份文案，保留 AI 人声和画面，去掉了配乐。</span>
+  <span>试听保留人声和画面，已去掉配乐。</span>
 </footer>
 </body>
 </html>

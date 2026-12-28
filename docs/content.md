@@ -70,7 +70,7 @@
 
 下表列出当前的 9 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
 
-《山海图鉴》的钟山烛龙、Earth Online 的 3D 展厅和弦光工作室的镜像花阵实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
+《山海图鉴》的钟山烛龙和 Earth Online 的 3D 展厅实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
 
 点击站内作品，粒子会从点击处向外散开，再进入作品。按 Esc 可在跳转前取消。简历、电话、邮箱和站外原文直接打开。顶部的邮箱和电话可点击或复制，联系方式在 profile.js 更新。简历原件和联系方式分别维护。
 
@@ -81,8 +81,8 @@
 | 03 | [Earth Online](https://suantou007.github.io/sc-site/earth/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=earth) |
 | 04 | [妈祖小岛](https://suantou007.github.io/sc-site/mazu/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=mazu) |
 | 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
-| 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
-| 07 | [月薪猫的 AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
+| 06 | [弦光工作室 · 飞越长卷 3D](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
+| 07 | [月薪猫 · AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
 | 08 | [视频调研 Skill](../assets/tool/index.html) · [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
 | 09 | [问象室](https://suantou007.github.io/sc-site/wenxiang/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=wenxiang) |
 
@@ -99,7 +99,8 @@
 - Earth Online 从 0.6.2（构建 47）的 3D 展厅录制《沿途的光》。更换展览时同时更新 `scripts/earth/show.tsx` 和 `assets/earth/` 中的实录与截图。正式站和展环预览共用同一个展厅。
 - 视频调研 Skill 的 `workflow.mp4` 和静态预览 `workflow.webp` 同屏展示录屏输入、自动分析和报告输出。首屏下方的 `excerpt.webp` 对应 03:10 的运镜截图。演示页在 `assets/tool/index.html`，保留原始报告节选 `report.html` 和旧版预览 `libtv.mp4`。更新示例时请核对截图、时间点和公开范围。
 - 妈祖小岛的 `mazu/original.webp` 与游玩数据来自造世界原版，其他配图、实录和试玩入口来自 Three.js 网页版。
-- 月薪猫的两个片段取自同一段稿子，V12 为 17.88 秒，V18 为 16.16 秒。更新时同步更换 MP4、VTT 和封面，按两份字幕的第 5 至 7 句更新 `yuexinmao/index.html` 中的试听起止秒数和 `voice.js` 里的两行波形。每行 80 根柱子，取对应片段等长分段的均方根振幅。首页用 `jump.jpg` 和 `phone.jpg` 在竖屏视频两侧展示原片定格。
+- 月薪猫的两个片段取自同一段稿子，V12 为 17.88 秒，V18 为 16.16 秒。更新时同步更换 MP4、VTT 和封面，按两份字幕的第 5 至 7 句更新 `yuexinmao/index.html` 中的试听起止秒数和 `voice.js` 里的两行波形。每行 80 根柱子，取对应片段等长分段的均方根振幅。首页的 `voice.mp4` 依次对比两段人声，`voice.webp` 与 `take.webp` 分别用于展环静帧和项目介绍。原片按 −36 dB 测得“就好了”后的停顿约 0.54 秒和 0.37 秒。更新时要同步校准波形、时间标记和静帧。
+- 弦光 `stringlight/flight.mp4` 为《落拍》的纯画面节选。伞街、海湾、夜城、星海各 4 秒，在原片中的起点依次为 4.40、51.80、77.60、130.30 秒。每段的画面落点见 `flight.js` 的 `cues`，以毫秒计。替换时保留无音轨导出，校准点位，并更新 `flight.webp` 封面和 `timing.webp` 演示截图。
 
 ## 换一件作品
 
@@ -114,7 +115,7 @@
 - content.js 管理作品、文档、外链、正文和排序。id 保持不变，已分享的详情链接就能沿用。文档与作品可通过 related 字段互相推荐。
 - 编辑室的「预览视频」可以粘贴 MP4 或 WebM 直链，作品链接单独填写。B 站等平台的播放页地址请填在「作品或文档链接」。本地视频可放在 assets 文件夹里，填入 ./assets/文件名.mp4 并一起提交视频文件。
 - GitHub Pages 兼容 #games、#fun、#self、#docs 和 #all 链接，直接跳到首页对应部分。letter/ 下为年度信原文网页和四页 PDF。
-- 房间便签留在访问者的浏览器里。Earth Online 允许访客在本次参观中编辑示例展墙。弦光网页版使用桌面版四套着色器，支持导入本地音频，MP4 导出保留在桌面版。PocketStore 卡片使用产品示意插画。
+- 房间便签留在访问者的浏览器里。Earth Online 允许访客在本次参观中编辑示例展墙。弦光网页版可手动微调四段画面的落点。另有四套实时光效支持导入本地音频，自动识别重拍和 MP4 导出属于桌面版。PocketStore 卡片使用产品示意插画。
 - profile.js 管理「关于我」的介绍和 GitHub 地址。resume.html 按原简历两页展示。更新时使用[两页简历生成工具](../scripts/resume/README.md)，一并生成预览、原件和文字链接。
 - 首页的海浪声在本机合成，按需开启。
 - 站点文件公开可见，发布前请确认文字、链接及附件适合公开。
