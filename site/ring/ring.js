@@ -20,12 +20,36 @@
   const drifting=()=>playing&&!motion.matches&&!hovered&&!keyed&&count>1;
   const videos=films.map(el=>el.querySelector('video'));
   const scenes=window.foyerScenes?.(films);
-  const dots=films.map((screen,i)=>{
-    const b=document.createElement('button');
-    b.setAttribute('aria-label',screen.dataset.caption);
-    b.title=screen.dataset.caption;
-    b.onclick=()=>select(i);
-    $('show-dots').appendChild(b);
+  const strip=$('project-tabs');
+  const tabs=Array.from(strip.querySelectorAll('[role=tab]'));
+  const panels=tabs.map(tab=>$(tab.getAttribute('aria-controls')));
+  const back=$('tabs-back'),more=$('tabs-more');
+  function edges(){
+    back.hidden=strip.scrollLeft<2;
+    more.hidden=strip.scrollWidth-strip.clientWidth-strip.scrollLeft<2;
+  }
+  for(const [button,dir] of [[back,-1],[more,1]]){
+    button.onclick=()=>strip.scrollBy({left:dir*strip.clientWidth*.72,behavior:motion.matches?'instant':'smooth'});
+  }
+  strip.addEventListener('scroll',edges,{passive:true});
+  new ResizeObserver(edges).observe(strip);
+  function revealTab(i,instant=false){
+    const tab=tabs[i];
+    if(!tab||strip.scrollWidth<=strip.clientWidth)return;
+    const center=tab.offsetLeft+(tab.offsetWidth-strip.clientWidth)/2;
+    strip.scrollTo({left:center,behavior:instant||motion.matches?'instant':'smooth'});
+  }
+  strip.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    const at=tabs.indexOf(e.target);
+    const target=({ArrowLeft:wrap(at-1),ArrowRight:wrap(at+1),Home:0,End:count-1})[e.key];
+    if(at<0||!Number.isInteger(target))return;
+    e.preventDefault();
+    tabs[target].focus({preventScroll:true});
+    select(target);
+  };
+  films.forEach((screen,i)=>{
+    tabs[i].onclick=()=>select(i);
     screen.addEventListener('dragstart',e=>e.preventDefault());
     screen.addEventListener('click',e=>{
       if(i!==front||destination!==null&&Math.abs(position-destination)>.14){
@@ -35,7 +59,6 @@
     videos[i]?.addEventListener('playing',()=>{
       if(i!==front||!playing||!visible()||screen.classList.contains('live'))videos[i].pause();
     });
-    return b;
   });
 
   function syncMedia(){
@@ -56,6 +79,7 @@
   }
   function caption(i){
     if(i===front)return;
+    const first=front<0;
     front=i;
     const screen=films[i];
     stage.dataset.work=screen.dataset.id;
@@ -65,11 +89,14 @@
     title.target=screen.target||'_self';
     title.rel='noopener noreferrer';
     $('show-index').textContent=String(i+1).padStart(2,'0');
-    dots.forEach((el,j)=>{
-      el.setAttribute('aria-current',String(j===i));
+    tabs.forEach((el,j)=>{
+      el.setAttribute('aria-selected',String(j===i));
+      el.tabIndex=j===i?0:-1;
+      panels[j].hidden=j!==i;
       films[j].classList.toggle('front',j===i);
       films[j].setAttribute('aria-label',(j===i?'打开':'转到')+films[j].dataset.caption);
     });
+    if(destination===null||wrap(destination)===i)revealTab(i,first);
     syncMedia();
   }
 
@@ -86,6 +113,7 @@
     stage.style.setProperty('--back',backY*100+'%');
     stage.style.setProperty('--height',(frontY-backY)*100+'%');
     draw();
+    revealTab(front,true);
   }
   function draw(){
     if(!film)return;
@@ -136,7 +164,7 @@
       const done=motion.matches||Math.abs(position-destination)<.0005&&Math.abs(velocity)<.006;
       if(done){
         position=destination;destination=null;velocity=0;
-        resumeAt=t+900;
+        resumeAt=t+secondsPerWork*1000;
       }
       draw();
       if(done)syncMedia();
@@ -150,13 +178,14 @@
   function go(n){
     tag.hidden=true;velocity=0;
     destination=n;
-    if(motion.matches){
+    if(motion.matches||!inView){
       position=n;destination=null;
       draw();syncMedia();return;
     }
     request();
   }
   function select(i){
+    revealTab(i);
     const base=Math.round(position),delta=wrap(i-base);
     go(base+(delta>count/2?delta-count:delta));
   }
@@ -184,7 +213,7 @@
   foyer.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||gesture)return;
     const screen=e.target.closest('.screen');
-    hover(!!screen||!!e.target.closest('.rotor, .how'));
+    hover(!!screen||!!e.target.closest('.rotor, .how, .project-tray'));
     if(!screen||destination!==null){tag.hidden=true;return}
     const rect=stage.getBoundingClientRect();
     tag.textContent=screen===films[front]?screen.dataset.action+' ↗':screen.dataset.caption;
@@ -193,6 +222,8 @@
     tag.hidden=false;
     if(screen===films[front])scenes?.point(e);
   });
+  // Touch readers can explore the label strip without moving the video ring.
+  strip.parentElement.addEventListener('pointerdown',()=>{resumeAt=performance.now()+secondsPerWork*1000});
   foyer.addEventListener('pointerleave',()=>hover(false));
   foyer.addEventListener('focusin',e=>{keyed=e.target.matches(':focus-visible')&&e.target!==toggle});
   foyer.addEventListener('focusout',()=>{keyed=false;request()});
