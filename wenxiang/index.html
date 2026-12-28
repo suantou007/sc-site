@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#293632" />
+    <title>问象室</title>
+    <link rel="icon" href="../logo.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./ui-v3.css" />
+    <link rel="stylesheet" href="./interactive-space.css" />
+    <link rel="stylesheet" href="./flat-coins.css" />
+    <style>
+      .world-mark a {
+        pointer-events:auto; color:#f3e9d1; font-size:14px;
+        text-decoration:none; padding:12px 4px; margin:-12px -4px;
+      }
+      [data-scene="result"] .world-mark a {color:#264838}
+      .world-mark a:hover {text-decoration:underline; text-underline-offset:4px}
+      .ritual-world .return-table span {font-size:13px; letter-spacing:0; line-height:1}
+    </style>
+    <script src="./space-runtime.js" defer></script>
+    <script src="./three.min.js" defer></script>
+    <script src="./vendor/cannon-es.js" defer></script>
+    <script src="./coin-physics.js" defer></script>
+    <script src="./coin-atmosphere.js" defer></script>
+    <script src="./small-actions.js" defer></script>
+    <script src="./coin-sound.js" defer></script>
+    <script src="./script.js" defer></script>
+    <script src="./flat-coins.js" defer></script>
+    <script src="./site-entry.js" defer></script>
+  </head>
+  <body>
+    <div class="ritual-world" id="ritual-world" data-scene="threshold">
+      <div class="world-backdrop" aria-hidden="true"></div>
+      <div class="world-shadow" aria-hidden="true"></div>
+      <div class="incense-thread" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <header class="world-mark">
+        <a id="back-to-site" href="../index.html#fun">← 作品列表</a>
+      </header>
+
+      <button class="return-table is-hidden" id="return-table" type="button" aria-label="返回案台" title="返回案台">
+        <span aria-hidden="true">案台</span>
+      </button>
+
+      <main class="scene-layer">
+        <section class="ritual-scene threshold-scene is-active" id="threshold-scene" aria-labelledby="threshold-title">
+          <div class="threshold-copy">
+            <p>观其象，启其思</p>
+            <h1 id="threshold-title">问象室</h1>
+            <span>翻一页启发，认识六爻的变化</span>
+          </div>
+
+          <div class="threshold-table">
+          <img class="threshold-image" src="./ritual-table-v3.webp" alt="石桌上的墨绿布面答案之书与三枚方孔铜钱" fetchpriority="high" />
+          <div class="threshold-objects" aria-label="选择文化体验">
+            <button class="ritual-choice book-choice" type="button" data-enter-scene="answer">
+              <span class="object-name">
+                <strong>答案之书</strong>
+                <small>呼吸片刻，翻一页日常启发</small>
+              </span>
+            </button>
+
+            <button class="ritual-choice coin-choice" type="button" data-enter-scene="coins">
+              <span class="object-name">
+                <strong>铜钱六爻</strong>
+                <small>亲手投币，认识五卦关系</small>
+              </span>
+            </button>
+          </div>
+          </div>
+
+          <p class="threshold-footnote">以传统卦象为线索，给日常添一点启发。</p>
+        </section>
+
+        <section class="ritual-scene answer-scene" id="answer-scene" aria-labelledby="answer-title">
+          <div class="scene-incantation answer-incantation">
+            <span>答案之书</span>
+            <h2 id="answer-title">先让呼吸慢下来</h2>
+            <p id="answer-stage-copy">手放在书上，开始一轮十二秒的安静。</p>
+          </div>
+
+          <div class="breath-ritual" id="breath-orb" aria-live="polite">
+            <div class="breath-ripple"></div>
+            <span id="breath-number">12</span>
+            <small id="breath-label">准备</small>
+          </div>
+
+          <div class="answer-book" id="book" aria-label="答案之书">
+            <div class="book-page-block" aria-hidden="true"></div>
+            <div class="book-spread">
+              <div class="book-page book-page-left">
+                <span class="page-kicker">问象室</span>
+                <div class="page-mark">静</div>
+                <small>随机翻一页，把书里的句子变成自己的启发。</small>
+              </div>
+              <div class="book-page book-page-right">
+                <span class="page-kicker">这一页的启发</span>
+                <p id="answer-text">放松片刻，翻开一页日常启发。</p>
+                <span class="page-number">壹</span>
+              </div>
+            </div>
+            <div class="turning-page page-turn-one" aria-hidden="true"></div>
+            <div class="turning-page page-turn-two" aria-hidden="true"></div>
+            <div class="turning-page page-turn-three" aria-hidden="true"></div>
+            <div class="book-spine" aria-hidden="true"></div>
+            <div class="book-cover">
+              <div class="cover-frame" aria-hidden="true"></div>
+              <span class="cover-seal">问</span>
+              <div class="cover-title">
+                <small>日常启发</small>
+                <strong>答案之书</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="ritual-actions answer-actions">
+            <button class="seal-action" id="start-answer" type="button">开始呼吸</button>
+            <button class="seal-action is-hidden" id="open-answer" type="button">翻开答案之书</button>
+            <button class="quiet-action" id="skip-answer" type="button">直接看答案</button>
+            <button class="quiet-action is-hidden" id="reset-answer" type="button">合上，再问</button>
+          </div>
+        </section>
+
+        <section class="ritual-scene coin-scene" id="coin-scene" aria-labelledby="hex-title">
+          <div class="coin-scene-heading">
+            <span id="cast-progress">铜钱六爻</span>
+            <h2 id="hex-title">从六次落币，认识一卦</h2>
+            <p id="question-echo">阴阳成爻，从下到上，体验传统卦象的组合。</p>
+          </div>
+
+          <div class="question-slip" id="question-slip">
+            <label for="question-input">此刻关注的事情（可不填）</label>
+            <textarea id="question-input" rows="2" maxlength="200" placeholder="比如工作、休息或一段关系，用来选择日常启发。"></textarea>
+            <div class="cast-choices">
+              <button class="slip-seal" id="begin-cast" type="button">逐次投币</button>
+              <button class="quiet-action" id="quick-cast" type="button">一键成卦</button>
+            </div>
+          </div>
+
+          <aside class="hex-trace" aria-label="当前六爻">
+            <span class="trace-title">爻象</span>
+            <small>上爻</small>
+            <div class="hex-stack" id="hex-stack"></div>
+            <small>初爻 · 从下而生</small>
+          </aside>
+
+          <div class="coin-field" id="casting-stage" aria-label="铜钱投掷场">
+            <div class="table-ring" aria-hidden="true"></div>
+            <canvas class="coin-canvas" id="coin-canvas" aria-label="三枚双面铜钱"></canvas>
+            <div class="coin-webgl-fallback is-hidden" id="coin-webgl-fallback">立体画面暂未就绪，可重试或先体验翻书。</div>
+          </div>
+
+          <aside class="cast-history" aria-label="投掷记录">
+            <div class="history-heading">
+              <span>落币</span>
+              <small id="history-count">0 / 6</small>
+            </div>
+            <div class="line-log" id="line-log" aria-live="polite"></div>
+            <small>第一次落在最下</small>
+          </aside>
+
+          <div class="cast-action-zone">
+            <button class="throw-action is-hidden" id="throw-coins" type="button">掷下第一爻</button>
+            <button class="throw-action is-hidden" id="skip-throw" type="button">跳过动画</button>
+            <button class="quiet-action is-hidden" id="finish-cast" type="button">一键成卦</button>
+            <button class="quiet-action is-hidden" id="reset-cast" type="button">清卦重来</button>
+            <p id="cast-status">六次落币，自下而上。</p>
+          </div>
+        </section>
+
+        <section class="ritual-scene result-scene" id="result-scene" aria-labelledby="result-title">
+          <div class="scroll-stage">
+            <article class="oracle-scroll">
+              <header class="scroll-heading">
+                <div>
+                  <span>六爻成象 / 文化读本</span>
+                  <h2 id="result-title">读懂变化，获得启发</h2>
+                </div>
+                <button class="ink-action" id="download-chart" type="button">展开卦图</button>
+              </header>
+              <div id="report-summary"></div>
+              <section class="report-overview" aria-label="五卦总览">
+              <div class="report-section-label"><span>01 / 五卦总览</span><span id="report-cast-meta"></span></div>
+              <div class="chart-wrap" id="chart-wrap"></div>
+              </section>
+              <div class="reading-stream" id="reading-grid"></div>
+              <footer class="scroll-foot">传统卦象文化体验 · 组合规则与日常启发</footer>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <div class="world-caption" id="world-caption" aria-live="polite">案上有两件物，选一件靠近。</div>
+    </div>
+    <div class="screen" id="space-screen" aria-hidden="true">
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="space-screen-title" tabindex="-1">
+        <h2 id="space-screen-title"></h2>
+        <p id="space-screen-message"></p>
+        <div id="space-screen-content"></div>
+        <div class="modal-actions" id="space-screen-actions"></div>
+      </section>
+    </div>
+  </body>
+</html>

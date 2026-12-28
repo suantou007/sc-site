@@ -51,6 +51,7 @@ docs/                   内容指南、设计决策和本说明
 | [yuexinmao/](../yuexinmao/) | 月薪猫 AI 口播实验。两个有声节选、字幕和各版本的试听时间点放在同一目录。首页预览用定稿版 |
 | [assets/chart/](../assets/chart/) | 本命星盘报告公开节选。页面只用节选文字、示意图与末页建议截图，原始报告与排盘信息保留在站外 |
 | [stringlight/](../stringlight/) | 弦光网页体验。代码、着色器与样式可直接编辑，`?preview=1` 用于展环 |
+| [wenxiang/](../wenxiang/) | 《问象室》原作。[site-entry.js](../wenxiang/site-entry.js) 用 `?scene=answer` 进入答案之书，`?scene=coins` 进入铜钱六爻。无参数打开案台。两件作品各自的封面和录屏在 [answer-book](../assets/answer-book/) 与 [bagua](../assets/bagua/) |
 | [letter/](../letter/) | 年度信原文页面和 `2026.pdf` |
 | [museum/](../museum/) | 早期 3D 展厅，`earth-preview.html` 是旧版展台，`zhulong/index.html` 继续为首页提供实时预览 |
 | [room/](../room/) | 旧版独立房间。日夜与灯光素材由代码动态拼接文件名 |
