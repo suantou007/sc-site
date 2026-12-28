@@ -836,7 +836,7 @@ article .actions {
   margin-top: 24px;
   border-radius: 12px;
 }
-#inside > .pic[data-art="pocket"] { aspect-ratio: 1.86; }
+#inside > .pic[data-art="pocket"] { aspect-ratio: 16/9; }
 
 /* Browsing the full collection below the rotating gallery. */
 #mast {
@@ -1013,3 +1013,50 @@ article .actions {
 }
 .clip-tag {font-family:inherit;font-size:12px;font-variant-numeric:tabular-nums}
 @media (max-width:640px) {.row .cat{display:none}}
+
+/* Tools and experiments keep the same links and media controls as the main card. */
+.compact .shelf {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.55vw,22px)}
+#s-fun .shelf {grid-template-columns:repeat(3,minmax(0,1fr))}
+.compact .card {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border-radius:16px}
+.compact .stage {border-radius:0}
+.compact .copy {display:flex;flex-direction:column;flex:1;padding:17px clamp(15px,1.55vw,22px) 12px}
+.compact .work-kind {font-size:12px;margin-bottom:5px}
+.compact h3 {font-size:clamp(19px,1.5vw,23px)}
+.compact .copy p {font-size:14px;color:var(--sub);margin:7px 0 0;line-height:1.65}
+.compact .jump {margin-top:auto;padding-top:11px;gap:2px 18px;font-size:14px}
+#s-fun h3 {font-size:clamp(17px,1.4vw,21px)}
+#s-fun .copy {padding-block:13px 9px}
+#s-fun .copy p {margin-top:5px}
+#s-fun .jump {font-size:13px;column-gap:14px}
+.series[data-series="tree"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:960px) {
+  #s-fun .shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:660px) {
+  #s-tools .shelf {grid-template-columns:1fr}
+  #s-fun .shelf {gap:12px}
+  #s-fun .card {border-radius:12px}
+  #s-fun .copy {padding:10px 11px 7px}
+  #s-fun .work-kind,#s-fun .work-summary {display:none}
+  #s-fun h3 {font-size:clamp(14px,3.8vw,17px);line-height:1.4}
+  #s-fun .jump {gap:1px 8px;font-size:12px;padding-top:4px}
+  #s-fun .jump a {gap:2px;min-height:30px}
+  #s-fun .jump svg {width:14px}
+  #s-fun .note-link {font-size:0;gap:0;margin-left:auto;min-width:26px;justify-content:center}
+  #s-fun .note-link svg {width:16px}
+  #s-fun .clip-tag {bottom:6px;left:6px;padding:5px 6px;font-size:11px;gap:4px}
+  #s-fun .expand-clip {bottom:5px;right:5px;width:30px;height:30px}
+  #s-fun .stage .play {width:33px;height:33px}
+  #s-fun .stage .pic time {bottom:5px;right:5px;font-size:10px;padding:2px 5px}
+}
+@media(max-width:760px) {
+  #s-tools .jump {column-gap:9px;font-size:13px}
+  #s-tools .jump a {gap:4px}
+}
+@media(max-width:380px) {
+  #s-fun .shelf {gap:10px}
+  #s-fun .jump {column-gap:2px}
+  #s-fun .jump .go svg {display:none}
+  #s-fun .copy {padding-inline:9px}
+  #s-fun .stage .pic time {display:none}
+}

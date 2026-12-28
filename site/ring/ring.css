@@ -1,8 +1,9 @@
 .rotunda {
   position:relative;
   isolation:isolate;
-  height:calc(100vh - var(--mast-height,69px));
-  height:calc(100dvh - var(--mast-height,69px));
+  /* Leave part of the following section in view without crowding short screens. */
+  height:calc(clamp(89vh,630px,100vh) - var(--mast-height,69px));
+  height:calc(clamp(89dvh,630px,100dvh) - var(--mast-height,69px));
   min-height:265px;
   background:#08121f;
   color:#fbefd9;
@@ -181,9 +182,8 @@
 #show-name span {max-width:50vw;text-overflow:ellipsis;overflow:hidden}
 @media(max-width:700px){
   #show-name span {max-width:calc(91vw - 180px)}
-  #show-dots button {min-width:0;padding:0 6px;height:30px}
+  #show-dots button {min-width:0;padding:0 6px;height:24px}
   #show-dots button[aria-current=true]:after {width:13px}
-  #show-dots {top:calc(100% + 3px)}
 }
 @media(max-width:700px){
 
@@ -255,7 +255,8 @@
  padding:0 16px;border-radius:8px;box-shadow:0 4px 24px #09132640;text-shadow:none;font-weight:700}
 .signature .btn.resume-link svg{color:currentColor}
 .signature .btn.resume-link:hover {color:#132237;background:#fff2d3;transform:translateY(-2px)}
-.explore{position:absolute;left:50%;transform:translateX(-50%);z-index:8;
+/* On short screens the dots take priority over the top padding of this link. */
+.explore{position:absolute;left:50%;transform:translateX(-50%);z-index:7;
  width:auto;white-space:nowrap;gap:7px;grid-auto-flow:column;bottom:6px;min-height:32px;
  display:grid;place-items:center;font-size:13px;letter-spacing:.15em;color:#f9d9a9}
 .explore:hover{color:#fff8eb}
@@ -276,7 +277,7 @@
  .contact button{width:25px;height:28px}
  .contact svg{width:14px}
  .signature .btn.resume-link{min-height:34px;padding-inline:11px;font-size:14px}
- .rotunda .deck{bottom:clamp(52px,7.5dvh,94px)}
+ .rotunda .deck{bottom:clamp(65px,7.5dvh,94px)}
  .explore{bottom:10px;min-height:36px}
 }
 @media(max-width:365px){

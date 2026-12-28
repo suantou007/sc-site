@@ -76,11 +76,11 @@
   function size(){
     width=stage.clientWidth;height=stage.clientHeight;
     if(!width||!height)return;
-    portrait=clamp((height/width-.68)/1.1,0,1);
+    portrait=clamp((height/width-.6)/.8,0,1);
     film=Math.min(width*(.54+.335*portrait),height*.96);
     distance=Math.max(width*1.05,film*1.7);
-    frontY=.575+.08*portrait;
-    backY=.173+.016*portrait;
+    frontY=.556+.075*portrait;
+    backY=.19+.008*portrait;
     stage.style.setProperty('--film-width',film+'px');
     stage.style.setProperty('--distance',distance+'px');
     stage.style.setProperty('--back',backY*100+'%');
@@ -102,13 +102,14 @@
       const mid=4*portrait*(1-portrait);
       const radius=wideRadius+(tallRadius-wideRadius)*portrait+(.122+.084*Math.exp(-((near-.88)**2)/.0036))*mid*near**5;
       const x=width*radius*s*lens, depth=distance*(1-lens);
-      const tallRise=.54*near+.16*Math.sqrt(near)+.30*near**14;
-      const rise=near+(tallRise-near)*portrait-.09*mid*Math.sin(near*Math.PI)*near;
+      // Let the side screens clear the taller central image on narrow displays.
+      const tallRise=.475*near+.16*Math.sqrt(near)+.365*near**14;
+      const rise=near+(tallRise-near)*portrait-.57*mid*Math.sin(near*Math.PI)*near**3;
       const y=height*(backY+(frontY-backY)*rise-.5)*lens;
       const wideScale=Math.exp((z-1)*4.8);
       const tallScale=.32*Math.exp((z-1)*1.64)+.68*Math.exp((z-1)*17.9);
       const size=farWidth+(film-farWidth)*(wideScale+(tallScale-wideScale)*portrait);
-      const turn=s*(42+6*portrait)*(.74+.26*z);
+      const turn=s*(38+4*portrait)*(.74+.26*z);
       screen.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,${depth}px) rotateY(${turn}deg) scale(${size/film*lens})`;
       const order=String(1+Math.round(100*near));
       if(screen.style.zIndex!==order)screen.style.zIndex=order;

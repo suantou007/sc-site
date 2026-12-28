@@ -166,9 +166,10 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const u = target(x);
     return link(u,`<span class="row-i ${e(x.group)}">${I(type(x)[1],20)}</span><div><strong>${e(x.title)}</strong><p>${e(x.summary)}</p></div><span class="cat">${e(external(u)? '打开原文' : group(x))}</span>${I(external(u)?'ArrowUpRight':'ChevronRight',17)}`,'row');
   }
-  function card(x) {
+  function card(x,layout='full') {
     const file = videoFile(x);
-    const u = linkOK(x.url) && x.url !== file ? x.url : linkOK(x.source) ? x.source : '#'+x.id;
+    const study = layout==='scene' && x.body && !x.url;
+    const u = study ? '#'+x.id : linkOK(x.url) && x.url !== file ? x.url : linkOK(x.source) ? x.source : '#'+x.id;
     const actionable = !u.startsWith('#');
     const label = x.url && x.url !== file ? x.action || '打开作品' : actionable ? 'GitHub' : x.action || '查看详情';
     const head = file
@@ -177,26 +178,30 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       ${art(x)}
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
       <a class="expand-clip" href="#${e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
-      : link(x.frames?'#'+x.id:u,art(x),'sleeve',`aria-label="${e(x.frames?'打开样例':label)} · ${e(x.title)}"`);
-    const notes = x.frames && !file ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
+      : link(x.frames?'#'+x.id:u,art(x),'sleeve',`aria-label="${e(x.frames&&!study?'打开样例':label)} · ${e(x.title)}"`);
+    const notes = x.frames && !file && !study ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
       x.body && actionable ? link('#'+x.id, I('NotebookText',16)+(x.type==='repo' ? '项目说明' : '创作手记'),'note-link',`aria-label="阅读${e(x.title)}详情"`) : '';
     const source = linkOK(x.source) && x.source!==u ? link(x.source,I('Github',16)+'源码','note-link') : '';
+    const showDetail=layout==='full' || (layout==='scene'&&!x.body);
+    const note=layout==='scene'&&x.sceneNote ? `<p class="scene-hint">${e(x.sceneNote)}</p>` : '';
     return `<article class="card" data-card="${e(x.id)}">
       <div class="stage">${head}</div>
       <div class="copy">
         <span class="work-kind">${I(type(x)[1],16)}${e(tag(x))}</span>
         <h3>${link(u,e(x.title))}</h3>
         ${x.summary ? `<p class="work-summary">${e(x.summary)}</p>` : ''}
-        ${x.detail ? `<p class="work-detail">${e(x.detail)}</p>` : ''}
+        ${showDetail && x.detail ? `<p class="work-detail">${e(x.detail)}</p>` : ''}
+        ${note}
         <div class="jump">${link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',16),'go')}${notes}${source}</div>
       </div>
     </article>`;
   }
   function collection(id, title, items) {
     if(!items.length) return '';
-    return `<section class="strip" id="s-${id}" aria-labelledby="h-${id}">
+    const compact=id==='tools'||id==='fun';
+    return `<section class="strip${compact?' compact':''}" id="s-${id}" aria-labelledby="h-${id}">
       <div class="heading"><h2 id="h-${id}">${title}</h2></div>
-      <div class="shelf">${items.map(card).join('')}</div>
+      <div class="shelf">${items.map(x=>card(x,compact?'compact':'full')).join('')}</div>
     </section>`;
   }
   function personal(x) {
@@ -214,16 +219,20 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
   // Sections are shared with the local editor via site/catalog.js.
   function home() {
     const shelves = {games:[],scenes:[],fun:[],self:[],tools:[],docs:[]};
-    for (const item of list) shelves[sectionFor(item)].push(item);
+    for (const item of list) {
+      const section=sectionFor(item);
+      if(section==='games'&&scenes.includes(item))continue;
+      shelves[section].push(item);
+    }
     for (const items of Object.values(shelves)) items.sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
     const cards = shelves.self.sort((a,b)=>personalOrder.indexOf(a.id)-personalOrder.indexOf(b.id));
     return hero()+`<div class="wrap home-wrap">
       ${cards.length ? `<section id="s-self" aria-labelledby="h-self"><div class="heading"><h2 id="h-self">关于我</h2></div><div class="portraits">${cards.map(personal).join('')}</div></section>` : ''}
-      ${collection('games',cardSections.games,shelves.games)}
       ${scenes.length?'<section id="s-scenes" aria-labelledby="h-scenes"></section>':''}
-      ${collection('fun',cardSections.fun,shelves.fun)}
-      ${collection('tools',cardSections.tools,shelves.tools)}
+      ${collection('games',cardSections.games,shelves.games)}
       ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2></div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
+      ${collection('tools',cardSections.tools,shelves.tools)}
+      ${collection('fun',cardSections.fun,shelves.fun)}
     </div>
     <div class="wrap"><footer><span>© 苏畅 · 蒜头的小站</span><button data-top>回到顶部 ${I('ArrowUp',15)}</button></footer></div>`;
   }
@@ -237,7 +246,9 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const area = button || video;
     const inDialog = !button;
     let inView = false;
-    let manual = null;
+    // The experiment grid can show six previews at once. Let readers choose one.
+    const grid=button?.closest('#s-fun');
+    let manual = grid ? false : null;
     const visible = () => inView && !suspended && !document.hidden && dlg.open === inDialog;
     function play() {
       video.muted = true;
@@ -272,6 +283,9 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     if (button) {
       button.onclick = () => {
         manual = video.paused || !button.classList.contains('has-frame') || !!video.error;
+        if(grid && manual)for(const clip of grid.querySelectorAll('video')){
+          if(clip!==video)previews.get(clip)?.stop();
+        }
         if (manual) play();
         else video.pause();
       };
@@ -284,17 +298,23 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       sync();
     }, {threshold: 0.5, rootMargin: button ? `-${$('#mast').offsetHeight}px 0px 0px` : '0px'});
     observer.observe(area);
-    previews.set(video, {sync, observer});
+    previews.set(video, {sync, observer, stop(){manual=false;video.pause()}});
   }
   function refreshClips() {
     for (const {sync} of previews.values()) sync();
   }
-  function clearDialogClip() {
-    const video = inside.querySelector('video');
+  function releaseClip(container) {
+    const video = container.querySelector('video');
     if (!video) return;
     previews.get(video)?.observer.disconnect();
     previews.delete(video);
     video.pause();
+  }
+  function showSceneCard(slot,x) {
+    releaseClip(slot);
+    slot.innerHTML=card(x,'scene');
+    const video=slot.querySelector('video');
+    if(video)watchClip(video);
   }
 
   // Article markup, modal history and search.
@@ -323,7 +343,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       `<article>
 <div class="sub">${e(group(x))}　/　${e(tag(x))}</div><h2>${e(x.title)}</h2>
 ${url || src ? `<div class="actions">${url ? btn(x.url, x.action || '查看作品', external(x.url) ? 'ArrowUpRight' : 'ArrowRight') : ''}${src ? btn(x.source, 'GitHub', 'ArrowUpRight', url ? 'outline' : 'primary', 'Github') : ''}</div>` : ''}
-<div class="prose">${section(x.body || x.summary)}</div>
+<div class="prose">${section(x.body || [x.summary,x.detail].filter(Boolean).join('\n\n'))}</div>
 ${x.frames?.length ? `<div class="series" data-series="${e(x.id)}">
 ${x.frames.map(f=>`<figure class="evidence">
 <button type="button" data-enlarge aria-label="查看大图 · ${e(f.title)}"><img src="${safe(f.src)}" loading="lazy" alt="${e(f.title)}"></button>
@@ -346,7 +366,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     );
   }
   function hide() {
-    clearDialogClip();
+    releaseClip(inside);
     if (dlg.open) dlg.close();
     body.classList.remove('show-panel');
     modal = '';
@@ -355,7 +375,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     refreshClips();
   }
   function show(id, html) {
-    clearDialogClip();
+    releaseClip(inside);
     if (!dlg.open) sourceFocus = document.activeElement;
     modal = id;
     inside.innerHTML = html;
@@ -372,9 +392,9 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     const id = modal;
     hide();
     if (id !== 'search' && id) {
-      history.replaceState(null, '', '#' + base);
-
-      document.title = pages[base] + ' · 蒜头的小站';
+      const work=base==='scenes' && byId($('#s-scenes .sg-turn')?.dataset.work);
+      history.replaceState(null, '', work ? '#scenes/'+work.id : '#'+base);
+      document.title = (work ? work.title+' · 3D 场景' : pages[base]) + ' · 蒜头的小站';
     }
   }
   function search() {
@@ -398,7 +418,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
         { title: '关于我', summary: '苏畅 / 蒜头 · 站内简介与联系方式', type: 'doc', id: 'about', group: 'self' },
         { title: '个人简历', summary: '工作与实习经历 · 下载 PDF', type: 'doc', id: 'resume', group: 'self', url: './resume.html' },
       ];
-      const sceneWords = x => x.scene ? ('3d 场景 3d场景 旋转 模型 ' + (x.sceneNote || '')).toLowerCase() : '';
+      const sceneWords = x => x.scene ? ('3d 场景 3d场景 旋转 模型 ' + (x.sceneTitle || '')+' '+(x.sceneNote || '')).toLowerCase() : '';
       const found = items.filter(x => {
         const words = [
           x.title, x.body, x.summary, x.detail, sceneWords(x), x.keywords, x.label, x.id, type(x)[0], group(x),
@@ -512,7 +532,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     if(modal) hide();
     if(sceneId)gallery?.select(sceneId);
     base=id;
-    const dest=id==='all' ? $('.home-wrap > section') : $('#s-'+id);
+    const dest=id==='all' ? $('.home-wrap > section') : $('#s-'+id) || (id==='games' && $('#s-scenes'));
     if(dest)dest.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     else window.scrollTo(0,0);
   }
@@ -537,6 +557,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       const h = hit.getAttribute('href') || '';
       if (h.startsWith('#') && h !== '#content' && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
         ev.preventDefault();
+        if(hit.closest('.sg-feature'))base='scenes';
         if (modal === 'search') hide();
         if (location.hash !== h) {
           history.pushState({ from: base }, '', h);
@@ -586,9 +607,11 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   reducedMotion.addEventListener('change', refreshClips);
   masthead();
   main.innerHTML=home();
+  main.querySelectorAll('[data-watch] video').forEach(watchClip);
   if(scenes.length){
     gallery=window.sceneGallery($('#s-scenes'),scenes,{
       start:location.hash.split('/')[1],
+      showCard:showSceneCard,
       onSelect:(x,manual)=>{
         if(!manual)return;
         const newHash='#scenes/'+x.id;
@@ -603,6 +626,5 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   const fitHeader = () => main.style.setProperty('--mast-height', mast.offsetHeight + 'px');
   fitHeader();
   new ResizeObserver(fitHeader).observe(mast);
-  main.querySelectorAll('[data-watch] video').forEach(watchClip);
   route();
 })();

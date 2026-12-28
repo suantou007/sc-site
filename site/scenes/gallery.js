@@ -11,7 +11,6 @@
     expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',
     shrink:'M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5',
     hand:'M7 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v8-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-4.5-1-6-3l-4-6q-1-3 2-2l3 3Z',
-    arrow:'M5 12h14m-6-6 6 6-6 6'
   };
   const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
   const control = (op,title) => {
@@ -36,6 +35,7 @@
     const n=entries.length, wrap=i=>(i%n+n)%n;
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
     const serial=i=>String(i).padStart(2,'0');
+    const exhibit=x=>x.sceneTitle||x.title;
     const start=entries.findIndex(x=>x.id===options.start);
     let selected=Math.max(0,start),pos=selected,goal=selected,velocity=0;
     let view,initializing=false,inView=false,expanded=false,near=false,interacting=false;
@@ -44,8 +44,8 @@
     let frame,expiry,ready=false,spinning=false;
     root.innerHTML=`
       <div class="sg-header">
-        <h2 id="h-scenes">3D 场景</h2>
-        <span>${icon('hand')}左右拖动展台 · 点正中作品近看</span>
+        <h2 id="h-scenes">3D 场景与游戏</h2>
+        <span>${icon('hand')}左右拖动切换 · 点正中近看</span>
       </div>
       <div class="sg-stage">
         <div class="sg-window">
@@ -80,13 +80,14 @@
           </div>
         </div>
       </div>
-      <div class="sg-text"><p></p><a hidden></a></div>`;
+      <div class="sg-feature" aria-label="当前展品的项目" role="region"></div>`;
     const stage=find('.sg-stage'),turn=find('.sg-turn'),tag=find('.sg-tag');
+    const feature=find('.sg-feature');
     const loading=find('.sg-loading'),retry=find('.sg-reload'),viewport=find('.sg-viewport');
     const op=name=>find('[data-op='+name+']');
     const dots=entries.map((entry,i)=>{
       const button=document.createElement('button');
-      button.type='button';button.setAttribute('aria-label',entry.title);button.title=entry.title;
+      button.type='button';button.setAttribute('aria-label',exhibit(entry));button.title=exhibit(entry);
       button.onclick=()=>choose(i,true);
       find('.sg-dots').append(button);
       return button;
@@ -98,20 +99,14 @@
     }
     function caption(){
       const x=entries[selected];
-      op('look').textContent=x.title;
-      op('look').title=near?'返回展台':'近看'+x.title;
+      op('look').textContent=exhibit(x);
+      op('look').title=near?'返回展台':'近看'+exhibit(x);
       find('.sg-index b').textContent=serial(selected+1);
       dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===selected)));
-      find('.sg-text p').textContent=x.sceneNote||x.summary;
-      const link=find('.sg-text a');
-      link.hidden=!x.url;
-      if(x.url){
-        link.href=options.link?options.link(x.url):x.url;
-        if(options.link){link.target='_blank';link.rel='noopener noreferrer'}
-        link.textContent=x.action||'打开作品';
-        link.insertAdjacentHTML('beforeend',icon('arrow'));
+      if(turn.dataset.work!==x.id){
+        turn.dataset.work=x.id;
+        options.showCard(feature,x);
       }
-      turn.dataset.work=x.id;
       const photo=media(x.sceneCover||x.cover);
       find('.sg-still').src=photo;
       if(!view)turn.style.backgroundImage='url("'+photo+'")';
@@ -120,6 +115,7 @@
       playing=value&&n>1;idle=0;
       label(op('auto'),playing?'stop':'spin',playing?'暂停轮播':'自动轮播');
       op('auto').setAttribute('aria-pressed',String(playing));
+      find('.sg-caption h3').setAttribute('aria-live',playing?'off':'polite');
       wake();
     }
     function go(to,manual){
@@ -132,8 +128,8 @@
       if(changed){
         caption();
         if(near)loadDetail();
-        options.onSelect?.(entries[i],manual);
       }
+      if(changed||manual)options.onSelect?.(entries[i],manual);
       wake();
     }
     function choose(i,manual){
@@ -147,7 +143,7 @@
     function tick(now){
       request=0;
       if(!visible()||near){last=0;return}
-      const drifting=playing&&hover<0&&!interacting&&!gesture&&!turn.matches(':focus-visible');
+      const drifting=playing&&hover<0&&!interacting&&!gesture&&!turn.matches(':focus-visible')&&!feature.matches(':focus-within');
       // Draw the idle sway at most 30 times a second. Swiping uses the display refresh rate.
       if(last&&drifting&&pos===goal&&!dirty&&now-last<32){wake();return}
       const elapsed=last?clamp((now-last)/1000,0,1):1/60;
@@ -309,7 +305,7 @@
       tag.hidden=i<0||Math.abs(pos-goal)>.06;
       if(!tag.hidden){
         const r=turn.getBoundingClientRect();
-        tag.textContent=i===selected?'近看作品':entries[i].title;
+        tag.textContent=i===selected?'近看作品':exhibit(entries[i]);
         tag.style.left=clamp(e.clientX-r.left,78,r.width-78)+'px';
         tag.style.top=Math.max(43,e.clientY-r.top-12)+'px';
       }
@@ -333,6 +329,8 @@
       }
       const length=clamp(turn.clientWidth*.31,174,455);
       pos=g.start-d/length;
+      const front=wrap(Math.round(pos));
+      if(selected!==front){selected=front;caption()}
       const v=(g.last-e.clientX)*1000/length/Math.max(10,e.timeStamp-g.at);
       velocity=.42*velocity+.58*clamp(v,-6,6);
       g.at=e.timeStamp;g.last=e.clientX;
@@ -359,17 +357,25 @@
     for(const event of ['pointerup','pointercancel','lostpointercapture'])turn.addEventListener(event,end);
     let wheelAt=-1000,distance=0;
     turn.addEventListener('wheel',e=>{
-      if(e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.25||!e.deltaX)return;
+      if(e.ctrlKey)return;
+      const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.25;
+      if(!horizontal&&!e.shiftKey&&!expanded&&!turn.matches(':focus-visible'))return;
+      const delta=horizontal?e.deltaX:e.deltaY;
+      if(!delta)return;
       e.preventDefault();
       const gap=e.timeStamp-wheelAt;
       wheelAt=e.timeStamp;
       if(gap>210)distance=0;
       if(Math.abs(distance)>32)return;
-      distance+=e.deltaX*(e.deltaMode===1?16:1);
+      distance+=delta*(e.deltaMode===1?16:1);
       if(Math.abs(distance)>32)go(goal+Math.sign(distance),true);
     },{passive:false});
-    find('.sg-dock').onpointerenter=e=>{interacting=e.pointerType==='mouse'};
-    find('.sg-dock').onpointerleave=()=>{interacting=false;wake()};
+    for(const area of [find('.sg-dock'),feature]){
+      area.onpointerenter=e=>{interacting=e.pointerType==='mouse';idle=0};
+      area.onpointerleave=()=>{interacting=false;wake()};
+    }
+    feature.addEventListener('focusout',wake);
+    feature.addEventListener('click',()=>play(false));
     turn.addEventListener('blur',wake);
     window.addEventListener('message',e=>{
       if(!frame||e.source!==frame.contentWindow||e.origin!==(local?'null':location.origin))return;

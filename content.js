@@ -18,12 +18,13 @@ window.entries = [
     "ring": 1,
     "scene": "./site/scenes/model.html?orbit=1#room",
     "sceneNote": "桌上的书、挂在墙上的吉他、柜子上的小熊，都收进了这间小房间。点正中的房间，关掉落地灯，看看月光照到了哪里。",
-    "sceneCover": "./assets/scenes/room.jpg"
+    "sceneCover": "./assets/scenes/room.jpg",
+    "sceneTitle": "窗边的小房间"
   },
   {
     "id": "shanhai",
     "title": "山海图鉴",
-    "summary": "一款可以在浏览器里玩的 3D 动作游戏，取材于《山海经》。",
+    "summary": "循着钟山烛龙的身影穿行五境，观察异兽的起手动作，找机会闪避和反击。",
     "detail": "从大荒出发，穿行五境，寻找图鉴中的异兽。交手时观察它们的起手动作，抓住闪避和反击的时机。",
     "group": "games",
     "type": "game",
@@ -40,60 +41,102 @@ window.entries = [
     "ring": 2,
     "scene": "./site/scenes/model.html?orbit=1#shanhai",
     "sceneNote": "《山海图鉴》里的钟山烛龙盘在群山之间。近看时，把山后的落日换成月亮，再转到侧面看龙脊上的金色鳞片。",
-    "sceneCover": "./assets/scenes/shanhai.jpg"
+    "sceneCover": "./assets/scenes/shanhai.jpg",
+    "sceneTitle": "钟山烛龙"
   },
   {
     "id": "farm",
     "section": "scenes",
     "type": "project",
     "group": "games",
-    "title": "风车农场",
-    "label": "Pastoral Dreams",
-    "summary": "我把 Pastoral Dreams 的农场缩在一座圆台上。点「吹一阵风」，看风车加快转动，叶片从屋前掠过。",
+    "title": "风车农场里，哪些东西需要动？",
+    "label": "Three.js 场景调研",
+    "summary": "把麦田、果树和小羊合成一组，让风车的叶轮单独旋转。吹过农场的 25 枚花瓣，共用一份模型。",
     "cover": "./assets/scenes/farm.jpg",
     "keywords": "微缩农场 风车 田园 Pastoral Dreams 农场模型",
-    "scene": "./site/scenes/model.html?orbit=1#farm"
+    "scene": "./site/scenes/model.html?orbit=1#farm",
+    "sceneTitle": "风车农场",
+    "action": "读调研笔记",
+    "source": "https://github.com/suantou007/sc-site/blob/main/scripts/scenes/farm.mjs",
+    "sceneNote": "点「吹一阵风」，看风车转快，花瓣从屋前掠过。等风停下来，再看看麦田和果树。",
+    "body": "我把 Pastoral Dreams 的农场缩在一座圆台上。风吹来时，叶轮要转得更快，花瓣要飞过屋前，房子和麦田留在原地。怎么让这些东西一起出现在网页里？\n\n## 先把不动的放在一起\n我把麦田、果树、小羊和风车塔身的几何形状合并到一个网格里。叶轮单独保留，旋转时只需要改变它的角度。\n\n## 一份花瓣，25 条轨迹\n花瓣形状相同，位置和角度各不相同。我用 Three.js 的 InstancedMesh 让 25 枚花瓣共用几何和材质，分别更新每一枚的位置和朝向。\n\n回到展台，点正中的风车农场，再点「吹一阵风」。留意叶轮什么时候慢下来，花瓣又是怎么从屋前掠过去的。"
   },
   {
     "id": "well",
     "section": "scenes",
     "type": "project",
     "group": "games",
-    "title": "河畔红瓦井",
-    "label": "Blender 建模",
-    "summary": "从一张河畔集市的概念图出发，我用 Codex 写了 Blender 脚本。转到井架侧面，可以看见摇柄、缠绳的木轴和悬着的水桶。",
+    "title": "从一张集市图到一口井",
+    "label": "Blender 技术调研",
+    "summary": "同一口井，右视图和顶视图的进深相差 11.7%。我用 Codex 写 Blender 脚本，建好模型再跟原图逐面比对。",
     "cover": "./assets/scenes/well.jpg",
     "scene": "./assets/scenes/well.glb",
-    "keywords": "3D 场景 三维 模型 旋转 红瓦水井 河畔集市 Blender Codex 三视图"
+    "keywords": "3D 场景 三维 模型 旋转 红瓦水井 河畔集市 Blender Codex 三视图",
+    "sceneTitle": "河畔红瓦井",
+    "action": "看建模实测",
+    "sceneNote": "转到井架侧面，看摇柄怎样连接缠绳的木轴。再从上方看屋顶的进深。",
+    "body": "我跟着西高君的 Codex 和 Blender 教程做了一次复验。先从河畔集市图里提取一口红瓦井，再让 Codex 写脚本，逐件搭出井沿、木架、摇柄和瓦片。\n\n## 三张图里的井一样大吗？\n把正面、右侧和顶部的轮廓分别量一遍。右视图里井的进深是 495 像素，顶视图里只有 437 像素，相差约 11.7%。我先按正面和右侧确定比例，再把模型按三个方向渲染回来对照。\n\n## 面数减半，文件小了多少？\n把三角面从 12,088 减到 5,962，导出的文件只从 8.57 MB 降到 8.13 MB。要让网页加载得更快，下一步还得看贴图占了多少空间。",
+    "frames": [
+      {
+        "src": "./assets/scenes/well-views.jpg",
+        "title": "三视图与实测模型",
+        "caption": "上排是参考图，下排是同一份模型。正面和右侧比较接近，差别最大的是顶视图。"
+      },
+      {
+        "src": "./assets/scenes/well-budget.jpg",
+        "title": "同一口井，两档面数",
+        "caption": "对照井沿、瓦片和摇柄的轮廓，再决定哪些细节值得保留。"
+      }
+    ]
   },
   {
     "id": "tree",
     "section": "scenes",
     "type": "project",
     "group": "games",
-    "title": "风里的阔叶树",
-    "label": "植被建模",
-    "summary": "我把成簇的叶子画在薄片上，让它们沿枝条交错生长。绕到树后面看，树冠的缝隙会跟着视角变化。",
+    "title": "少用 216 张插片，树冠还够密吗？",
+    "label": "植被插件调研 · CardTree Studio",
+    "summary": "树干不变，把叶簇画得更紧凑。插片从 606 张减到 390 张，正面和侧面看过去，树冠依然饱满。",
     "cover": "./assets/scenes/tree.jpg",
     "scene": "./assets/scenes/tree.glb",
-    "keywords": "3D 场景 三维 模型 旋转 插片树 糖果风 树叶 CardTree Studio"
+    "keywords": "3D 场景 三维 模型 旋转 插片树 糖果风 树叶 CardTree Studio",
+    "sceneTitle": "风里的阔叶树",
+    "action": "对照两版树冠",
+    "sceneNote": "慢慢转到侧面，从枝条之间的空隙看一簇簇叶片怎样交错排开。",
+    "body": "调研植被插件时，我想知道怎样用更少的面撑起树冠。于是我用 CardTree Studio 做了两版阔叶树。每一簇叶子画在带透明背景的薄片上，一张薄片只用两个三角面。\n\n## 让每张插片多装一点叶子\n两版用相同的随机种子，树干都用了 1,116 个三角面。我把叶簇画得更紧凑，减少透明留白，再沿枝条调整插片分布。叶片用的三角面从 1,212 降到 780。\n\n## 转到侧面再看一次\n正面估算覆盖率从 39.09% 变成 39.56%，侧面从 35.51% 变成 35.87%。这棵树少用了 216 张插片，两面看到的枝叶仍然差不多密。做下一棵树时，我会先检查叶簇贴图，再决定要加多少张插片。",
+    "frames": [
+      {
+        "src": "./assets/scenes/tree-first.png",
+        "title": "第一版 · 606 张插片",
+        "caption": "叶片用了 1,212 个三角面。"
+      },
+      {
+        "src": "./assets/scenes/tree-dense.png",
+        "title": "第二版 · 390 张插片",
+        "caption": "同一个正面视角，叶片用了 780 个三角面。"
+      }
+    ]
   },
   {
     "id": "hawk",
     "section": "scenes",
     "type": "project",
     "group": "games",
-    "title": "影隼直升机",
-    "label": "程序化建模",
-    "summary": "我对照三视图，用 Three.js 拼出机身、座舱和旋翼。拉近看机身的铆钉，再从上方看主旋翼和尾桨的位置。",
+    "title": "从三视图拼出一架直升机",
+    "label": "Three.js 程序化建模",
+    "summary": "对照正面、侧面和顶部的轮廓，用 Three.js 把座舱、机身与两组旋翼拼在一起。",
     "cover": "./assets/scenes/hawk.jpg",
     "scene": "./assets/scenes/helicopter.glb",
-    "keywords": "3D 场景 三维 模型 旋转 飞机 影隼 直升机 三视图 Three.js"
+    "keywords": "3D 场景 三维 模型 旋转 飞机 影隼 直升机 三视图 Three.js",
+    "sceneTitle": "影隼直升机",
+    "action": "看建模笔记",
+    "sceneNote": "拉近看座舱旁的铆钉，再从上方看主旋翼和尾桨的位置。",
+    "body": "做影隼直升机时，我先对照三视图拼机身和座舱，再补主旋翼、尾桨和铆钉。\n\n## 从侧面转到上方\n侧面最容易看清机头到尾桨的距离。转到上方，主旋翼的跨度和座舱宽度才一目了然。可以在展台点正中的直升机，拖动换个角度检查这两处比例。"
   },
   {
     "id": "mazu",
-    "title": "妈祖小岛",
-    "summary": "我用自己参与设计的抖音「造世界」编辑器，把家乡莆田的妈祖文化做成一座小岛。后来，我把这座岛搬到了浏览器里。",
+    "title": "妈祖寄福",
+    "summary": "从抖音「造世界」到浏览器，我把家乡莆田的妈祖文化做成了一座能逛、能祈福的小岛。",
     "detail": "在网页版《妈祖寄福》里，带猫仔去林默故居织一段平安纹，拿海贝换一朵簪花，再到广场点香、收一张福签。",
     "cover": "./mazu/plaza.webp",
     "video": "./mazu/tour.mp4",
@@ -124,12 +167,13 @@ window.entries = [
     ],
     "scene": "./mazu/index.html?orbit=1",
     "sceneCover": "./assets/scenes/mazu.jpg",
-    "sceneNote": "从码头绕到后山，看看湄洲小岛的广场、林默故居和栈桥是怎么连在一起的。"
+    "sceneNote": "从码头绕到后山，看看湄洲小岛的广场、林默故居和栈桥是怎么连在一起的。",
+    "sceneTitle": "妈祖小岛"
   },
   {
     "id": "yuexinmao",
     "title": "月薪猫的 AI 口播实验",
-    "summary": "“要是这个视频能玩就好了。”我在 Codex 里做了一段游戏解说，试着让 AI 把这句话说得像在跟朋友聊天。",
+    "summary": "用 Codex 做一段游戏解说，听听同一句话换了重音和停顿，哪一版更像朋友在聊天。",
     "detail": "同一份稿子，两版人声。我单独调了“玩”字的读音，又把句尾的停顿收短了一点。点开就能对照听。",
     "group": "fun",
     "type": "video",
@@ -153,7 +197,7 @@ window.entries = [
     "label": "音乐 MV",
     "cover": "./assets/wish.webp",
     "url": "https://www.bilibili.com/video/BV12tf2BdEne/",
-    "action": "去哔哩哔哩观看",
+    "action": "去 B 站看 MV",
     "duration": "03:02",
     "body": "一次爬山，一个在山顶许愿的小女孩，后来有了这首歌。\n\n我给这次实验起过一个名字，叫《俗人许愿指南》。从写歌到把它做成 MV，我尝试了 Suno 和 Seedance 2.0。三分钟的短片，装下了几个很普通、也很可爱的愿望。",
     "related": "making-mv",
@@ -178,7 +222,8 @@ window.entries = [
     "ring": 6,
     "scene": "./site/scenes/model.html?orbit=1#stringlight",
     "sceneNote": "六层发光的弦绕着同一个中心旋转。近看时，展开花瓣，再从侧面看光线如何交错。",
-    "sceneCover": "./assets/scenes/stringlight.jpg"
+    "sceneCover": "./assets/scenes/stringlight.jpg",
+    "sceneTitle": "镜像花阵"
   },
   {
     "id": "earth",
@@ -229,7 +274,8 @@ window.entries = [
     "ring": 3,
     "scene": "./earth/index.html?orbit=1",
     "sceneCover": "./assets/scenes/earth.jpg",
-    "sceneNote": "左右拖动，沿着展墙看窗光落在花和相机上。进入《沿途的光》，还能自己调整展品和灯光。"
+    "sceneNote": "左右拖动，沿着展墙看窗光落在花和相机上。进入《沿途的光》，还能自己调整展品和灯光。",
+    "sceneTitle": "花与相机"
   },
   {
     "id": "answer-book",
@@ -274,7 +320,7 @@ window.entries = [
     "type": "project",
     "title": "本命星盘报告",
     "label": "自我探索",
-    "summary": "脑子里推演了很多遍，什么时候该把小样拿给别人看？我从六页星盘报告里选了三段，拿来对照自己做项目的习惯。",
+    "summary": "什么时候该把小样拿给别人看？我从星盘报告里选了三段，对照自己做项目的习惯。",
     "detail": "用 Horosa Skill 在本地排盘。选「反复推演」「长期投入」或「共同目标」，从一句原文读到一个能试的小练习。",
     "cover": "./assets/chart/cover.jpg",
     "url": "./assets/chart/index.html",
@@ -354,13 +400,13 @@ window.entries = [
     "id": "pocket",
     "section": "tools",
     "title": "PocketStore",
-    "summary": "把 Windows 电脑变成一间局域网里的 Android 应用商店。",
-    "detail": "手机扫码配对后，在电脑端放入签名 APK，就能在手机的同一张应用卡片上安装或更新。文件共享可按应用单独开启。",
+    "summary": "电脑上发布 Android 应用，手机扫码配对后就能安装和更新。",
+    "detail": "手机端可以选择仅用 Wi-Fi 下载，支持的应用还可以免安装更新。",
     "group": "fun",
     "type": "project",
     "label": "跨端工具",
-    "cover": "./assets/pocket.svg",
-    "body": "自己写的手机应用，每改一版，都得想办法把安装包送到手机上。PocketStore 把这件事放进了家里的局域网。\n\n电脑和手机连上同一个网络，扫码配对。电脑端新建应用，手机上就会出现一张「待发布」卡片。放入签名 APK 后，在同一张卡片上就能安装和更新。\n\n文件共享默认关闭，需要时可以给单个应用开启。",
+    "cover": "./assets/pocket.webp",
+    "body": "自己写的手机应用，每改一版，都得想办法把安装包送到手机上。我把 Windows 电脑做成了一间应用商店，给家里的 Android 手机用。\n\n## 第一次安装\n手机和电脑连上同一局域网，用手机相机扫描电脑端「安装手机端」的临时下载码。装好 PocketStore 后，打开商店扫配对码。\n\n## 下一版就简单了\n把签名 APK 放进电脑端，手机上的应用卡片就会更新。点「下载安装」，按系统提示确认。兼容的应用可以直接更新内容。\n\n图中是 1.3.2 开发版的 Android 模拟器界面。这个版本还支持跨网访问和仅用 Wi-Fi 下载。",
     "action": "查看功能介绍"
   },
   {
