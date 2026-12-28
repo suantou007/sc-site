@@ -104,7 +104,8 @@
       .sort((a,b) => a.ring - b.ring);
     const screen = x=>{
       const original=x.url || x.source || videoFile(x);
-      const u=/^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest)\/index\.html$/.test(original) ? original+'?from=foyer' : original;
+      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang)\/index\.html(?:\?[^#]*)?$/.test(original);
+      const u = local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
       const file=videoFile(x), image=x.poster || x.cover;
       const frame = /^data:image\/(png|webp|jpeg);base64,/.test(image) ? e(image) : safe(image);
       const still = image ? `<img src="${frame}" alt="" draggable="false">` :

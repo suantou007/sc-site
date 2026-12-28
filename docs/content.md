@@ -48,7 +48,7 @@
 
 ## 首页作品展环
 
-下表记录首版交接时的 8 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
+下表列出当前的 10 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
 
 《山海图鉴》的钟山烛龙、Earth Online 的三件藏品和弦光工作室的镜像花阵实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
 
@@ -64,6 +64,8 @@
 | 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
 | 07 | [给蒜头的信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
 | 08 | [视频转调研文档 Skill](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
+| 09 | [答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer) | [转到正面](https://suantou007.github.io/sc-site/?work=answer-book) |
+| 10 | [八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins) | [转到正面](https://suantou007.github.io/sc-site/?work=bagua) |
 
 ## 作品列表
 

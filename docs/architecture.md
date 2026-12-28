@@ -38,6 +38,7 @@ docs/                   内容指南、设计决策和本说明
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
 | [earth/](../earth/) | Earth Online 个人博物馆的网页构建。包含模型和查看器，私人生成服务未接入 |
 | [stringlight/](../stringlight/) | 弦光网页体验。代码、着色器与样式可直接编辑，`?preview=1` 用于展环 |
+| [wenxiang/](../wenxiang/) | 《问象室》原作。[site-entry.js](../wenxiang/site-entry.js) 用 `?scene=answer` 进入答案之书，`?scene=coins` 进入铜钱六爻。无参数打开案台。两件作品各自的封面和录屏在 [answer-book](../assets/answer-book/) 与 [bagua](../assets/bagua/) |
 | [letter/](../letter/) | 年度信原文页面和 `2026.pdf` |
 | [museum/](../museum/) | 早期 3D 展厅，另有 `earth-preview.html` 和 `zhulong/index.html` 为首页提供实时预览。展厅与地球预览共用 `three.min.js`、`objects.js`、`hall.js` |
 | [room/](../room/) | 旧版独立房间。日夜与灯光素材由代码动态拼接文件名 |
