@@ -1016,6 +1016,15 @@ article .actions {
 .clip-tag {font-family:inherit;font-size:12px;font-variant-numeric:tabular-nums}
 @media (max-width:640px) {.row .cat{display:none}}
 
+/* Leave the bottom line of the workflow readable behind the clip controls. */
+#s-tools [data-card="tool"] .stage {container-type:inline-size}
+#s-tools [data-card="tool"] .clip-tag {bottom:4px;left:6px;padding:4px 7px}
+#s-tools [data-card="tool"] .expand-clip {bottom:4px;right:6px;width:30px;height:30px}
+@container (max-width:470px) {
+  #s-tools [data-card="tool"] .stage video {object-position:center top;height:calc(100% - 14px)}
+  #s-tools [data-card="tool"] .stage .pic {height:calc(100% - 14px)}
+  #s-tools [data-card="tool"] .stage .pic > img {object-fit:contain}
+}
 /* Tools and experiments keep the same links and media controls as the main card. */
 .compact .shelf {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.55vw,22px)}
 #s-fun .shelf {grid-template-columns:repeat(3,minmax(0,1fr))}

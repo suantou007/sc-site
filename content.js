@@ -344,38 +344,21 @@ window.entries = [
   },
   {
     "id": "tool",
-    "title": "视频转调研文档 Skill",
-    "summary": "给 AI 一段产品演示视频，自动生成带截图、操作流程和竞品对比的调研文档。",
-    "detail": "这次用 4 段共约 19 分钟的 LibTV 录屏，整理出从剧本生成到镜头预演的 6 个模块。点开报告，可以对照运镜轨迹和时间轴看分析。",
+    "title": "视频调研 Skill",
+    "summary": "给出产品录屏和调研问题，Skill 自动选取关键帧、写图注，把操作流程和竞品对比整理成图文报告。",
+    "detail": "我做编辑器调研时，用它生成飞书文档和 HTML 报告，每份约省 40 分钟。",
     "group": "games",
     "type": "repo",
-    "label": "调研自动化",
-    "url": "./assets/tool/report.html",
-    "action": "读调研报告节选",
+    "label": "开源工具 · 调研自动化",
+    "url": "./assets/tool/index.html",
+    "action": "看调研演示",
     "source": "https://github.com/suantou007/diaoyan-skill",
-    "cover": "./assets/tool/report.jpg",
-    "poster": "./assets/tool/report.jpg",
-    "video": "./assets/tool/libtv.mp4",
-    "duration": "00:13",
-    "body": "我做游戏编辑器调研时，常常在录屏和文档之间来回切换。要说明一个功能好不好用，得把入口、操作过程和最后的结果都找出来。我把这套整理工作交给了 Skill，自己做一份报告大约能省 40 分钟。\n\n## 从录屏到飞书文档\n给出产品录屏、产品名和想研究的问题，Skill 会按操作流程拆分视频，找出画面变化的位置，再比较前后几秒，选出能说明问题的截图，写好图注和体验分析。定价、团队和竞品信息另查公开来源，查不到的会注明。\n\n配置好检索和飞书授权后，Skill 会生成飞书文档和同结构的 HTML 报告，检查图片与图注是否齐全。读者打开报告，先看到速览结论，再按需翻到产品信息、功能介绍、体验流程、竞品分析和来源。\n\n## 实际案例 · LibTV 的 3D 导演台\n我想弄清楚，创作者怎样告诉工具，镜头从哪里走、什么时候转向？录屏到 03:01 时，能看清人物站位。再往后 9 秒，紫色轨迹和时间轴一起出现，这一帧进了报告。",
-    "frames": [
-      {
-        "src": "./assets/tool/timeline.jpg",
-        "title": "03:10 · 把镜头路径和移动节奏放在一起看",
-        "caption": "画面里的紫线说明镜头经过哪里，底部的关键帧说明它何时转向。截图和图注放在同一节，读者能回到画面核对判断。"
-      },
-      {
-        "src": "./assets/tool/comparison.jpg",
-        "title": "从导演台回到画布",
-        "caption": "录屏里可以看到导回画布的预演视频。要判断最终生成的镜头是否逐帧遵循这条轨迹，还需要对照成片。"
-      },
-      {
-        "src": "./assets/tool/report.jpg",
-        "title": "报告里保留了操作依据",
-        "caption": "人物站位、机位预设和相机属性并排展示，每张图都配有说明。点击「读调研报告节选」可以打开这一节，放大查看原图。"
-      }
-    ],
-    "keywords": "diaoyan Skill 视频自动生成调研文档 竞品分析 视频抽帧 体验分析 飞书 HTML LibTV",
+    "cover": "./assets/tool/excerpt.webp",
+    "poster": "./assets/tool/workflow.webp",
+    "video": "./assets/tool/workflow.mp4",
+    "duration": "00:08",
+    "body": "做游戏编辑器调研时，我常常要反复拖动进度条，找出功能入口、操作过程和结果。现在我给 Skill 一段产品录屏、产品名和一个问题，每份调研报告大约能省 40 分钟。\n\n它会比较操作前后的画面，选出清晰的关键帧，去掉重复截图，写出图注和体验分析。定价和竞品信息会另查公开资料，附上来源。\n\n配置好检索并授权飞书后，可以同时生成飞书文档和 HTML 报告。演示用同一段录屏里的两个时间点，展示截图和结论如何对应。",
+    "keywords": "diaoyan Skill 视频转调研文档 自动生成调研报告 视频抽帧 竞品分析 截图 体验流程 飞书 HTML LibTV",
     "ring": 8
   },
   {

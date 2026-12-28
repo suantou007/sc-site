@@ -83,7 +83,7 @@
 | 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
 | 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
 | 07 | [月薪猫的 AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
-| 08 | [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
+| 08 | [视频调研 Skill](../assets/tool/index.html) · [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
 | 09 | [问象室](https://suantou007.github.io/sc-site/wenxiang/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=wenxiang) |
 
 问象室共用一个展位，保留[答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer)和[八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins)两个入口。旧展位链接 `?work=answer-book` 和 `?work=bagua` 都会选中问象室，旧详情链接 `#answer-book` 和 `#bagua` 仍可直接进入相应玩法。
@@ -97,7 +97,7 @@
 ### 更新图文样例
 
 - Earth Online 从 0.6.2（构建 47）的 3D 展厅录制《沿途的光》。更换展览时同时更新 `scripts/earth/show.tsx` 和 `assets/earth/` 中的实录与截图。正式站和展环预览共用同一个展厅。
-- 调研 Skill 的 `assets/tool/libtv.mp4` 使用 LibTV 录屏 03:06.5 至 03:11.5 的无声片段和图文报告节选。`report.html` 保留导演台原稿的分析、图注和 6 张截图，移除了内部链接。替换时请核对录屏时间、截图及公开范围。
+- 视频调研 Skill 的 `workflow.mp4` 和静态预览 `workflow.webp` 同屏展示录屏输入、自动分析和报告输出。首屏下方的 `excerpt.webp` 对应 03:10 的运镜截图。演示页在 `assets/tool/index.html`，保留原始报告节选 `report.html` 和旧版预览 `libtv.mp4`。更新示例时请核对截图、时间点和公开范围。
 - 妈祖小岛的 `mazu/original.webp` 与游玩数据来自造世界原版，其他配图、实录和试玩入口来自 Three.js 网页版。
 - 月薪猫的两个片段取自同一段稿子，V12 为 17.88 秒，V18 为 16.16 秒。更新时同步更换 MP4、VTT 和封面，按两份字幕的第 5 至 7 句更新 `yuexinmao/index.html` 中的试听起止秒数和 `voice.js` 里的两行波形。每行 80 根柱子，取对应片段等长分段的均方根振幅。首页用 `jump.jpg` 和 `phone.jpg` 在竖屏视频两侧展示原片定格。
 
