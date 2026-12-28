@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a101b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>本命星盘报告 · 蒜头的小站</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f1f5fe;--sub:#aab9d2;--line:#adbfd82b;--mint:#7af1ce;--gold:#f0ca8e;--mono:Consolas,Menlo,monospace;--serif:"Songti SC","STSong","SimSun",serif;font:16px/1.75 "Avenir Next","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:var(--ink);background:#0a101b}
+body{margin:0;background:radial-gradient(ellipse 55% 32rem at 75% 22rem,#18315188,transparent)}
+main{max-width:1200px;padding:0 clamp(22px,5.2vw,68px) 56px;margin:auto}
+header,.rail,footer{display:flex;gap:16px;align-items:center;justify-content:space-between;color:var(--sub);font-size:14px}
+header{border-bottom:1px solid var(--line);height:80px}
+a{color:inherit;text-underline-offset:4px}
+header a{text-decoration:none;color:var(--ink)}
+a:hover,header span b{color:var(--mint)}
+header span b{margin-right:10px}
+.hero{display:grid;grid-template-columns:1fr 48%;align-items:center;min-height:clamp(570px,48vw,650px);gap:3%}
+h1,h2,p,figure,blockquote{margin:0}
+h1,h2,blockquote{font-family:var(--serif);text-wrap:balance}
+h1{font-size:clamp(40px,5.1vw,63px);letter-spacing:.055em;line-height:1.35;font-weight:600}
+.kicker{font:14px/1.4 var(--mono);letter-spacing:.12em;color:var(--mint);margin-bottom:15px}
+.intro{color:var(--sub);line-height:1.95;margin:16px 0 30px;max-width:30em}
+.choices{display:flex;gap:5%;border-bottom:1px solid var(--line);margin:0 0 24px}
+button{font:inherit;padding:0 0 11px;position:relative;border:0;cursor:pointer;white-space:nowrap;background:none;color:var(--sub)}
+button:after{position:absolute;content:"";left:0;bottom:-1px;height:2px;background:transparent;width:100%}
+button:hover,button[aria-pressed=true]{color:var(--mint)}
+button[aria-pressed=true]:after{background:var(--mint)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+blockquote{font-size:clamp(23px,2.15vw,28px);line-height:1.62;letter-spacing:.02em;font-weight:600}
+.quote{min-height:165px}
+cite{font-style:normal;display:block;margin-top:16px;color:var(--sub);font-size:13px}
+svg{display:block;width:100%;max-width:540px;margin:auto;overflow:visible}
+svg text{fill:var(--sub);font-family:var(--serif);font-size:16px;text-anchor:middle}
+.orbit{fill:none;stroke:#81b9c7;stroke-opacity:.35;stroke-width:1}
+.star{fill:var(--gold);stroke:#f7d28733;stroke-width:10}
+.route{fill:none;stroke:var(--gold);stroke-width:1.5}
+#sign{font-size:19px;font-weight:600;letter-spacing:.09em;fill:var(--gold)}
+#relation{font-size:21px;font-weight:600;fill:#f2f7ff;font-family:inherit}
+#topic{font-size:15px;fill:#c1d0e3;font-family:inherit}
+.context{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 65%;gap:5%;padding:48px 0;align-items:start}
+.context>div>p{font-size:15px;color:var(--sub);line-height:2}
+h2{font-size:29px;line-height:1.5;font-weight:600;margin-bottom:14px}
+img{width:100%;display:block}
+figcaption{margin:12px 0 0;color:var(--sub);font-size:13px}
+.context a{display:block;text-decoration:none}
+footer{padding:28px 0 0;font-size:13px;align-items:baseline}
+footer a{white-space:nowrap}
+.source{margin-top:22px}
+.diagram{position:relative;min-width:0}
+@media(max-width:840px){.hero{grid-template-columns:1fr 44%;gap:1%;min-height:510px}.quote{min-height:154px}.choices{gap:6%}h1{font-size:39px}.context{grid-template-columns:1fr;gap:24px;padding:32px 0}button{font-size:14px}.intro{font-size:15px;margin-bottom:24px}}
+@media(max-width:700px){main{padding-bottom:30px}header{height:59px;font-size:13px}.hero{display:flex;flex-direction:column;gap:0;padding-top:26px}.kicker{font-size:12px;margin-bottom:9px}h1{font-size:clamp(34px,9.7vw,45px)}.intro{margin:9px 0 20px}.choices{margin-bottom:20px;gap:0;justify-content:space-between}.quote{min-height:0}blockquote{font-size:22px}cite{margin-top:10px}.diagram{width:min(105%,380px);margin:0 auto}.context{padding:26px 0}h2{font-size:24px}.context>div>p{font-size:14px}footer{flex-wrap:wrap;gap:13px}.source{margin-top:13px}}
+@media(max-width:385px){main{padding-inline:17px}.intro{font-size:14px}button{font-size:13px}header{font-size:12px}blockquote{font-size:20px}}
+</style>
+<main>
+<header><a href="../../index.html#fun">←　蒜头的小站</a><span><b>✦</b>自我探索　/　报告节选</span></header>
+<article>
+<section class="hero">
+<div>
+<p class="kicker">HOROSA SKILL　/　自我观察</p>
+<h1>本命星盘报告</h1>
+<p class="intro">我用 Horosa Skill 在本地排了一次星盘。从六页报告里挑了三段，留着做项目时对照自己的习惯。</p>
+<div class="choices" role="group" aria-label="选择一段原文">
+<button aria-pressed="true">反复推演</button>
+<button aria-pressed="false">长期投入</button>
+<button aria-pressed="false">共同目标</button>
+</div>
+<div class="quote" aria-live="polite">
+<blockquote id="quote">“你是否会在脑中反复推演，却没有及时让别人看见中间成果？”</blockquote>
+<cite id="citation">第 3 页　/　学习与工作方式</cite>
+</div>
+</div>
+<figure class="diagram">
+<svg viewBox="0 0 500 534" aria-labelledby="diagramTitle" role="img">
+<title id="diagramTitle">水星合冥王星，深入思考与反复推演。相位符号示意。</title>
+<defs>
+<radialGradient id="wash"><stop stop-color="#274e72" stop-opacity=".63"/><stop offset="1" stop-color="#101f32" stop-opacity=".1"/></radialGradient>
+<path id="spark" d="M0 -10 Q1 -1 9 0 Q1 1 0 10 Q-1 1 -9 0 Q-1 -1 0 -10Z" fill="#f0ca8e"/>
+<path id="zodiac" d="M0 -228 L0 -198 M0 -198 L-3 -194 L0 -190 L3 -194 Z" stroke="#d1b984" fill="none"/>
+</defs>
+<g transform="translate(250 249)">
+<g id="stars"></g>
+<circle r="225" fill="url(#wash)"/>
+<g class="orbit">
+<circle r="226"/><circle r="212"/><circle r="183"/><circle r="173"/><circle r="116"/>
+<circle r="161" stroke-dasharray="1 6"/><circle r="221" stroke-dasharray="1 5"/>
+<path d="M-240 0H-130 M130 0H240 M0 -240V-129 M0 129V240"/>
+<path d="M-150 -87 L0 -173 L150 -87 L150 87 L0 173 L-150 87 Z M-173 0 L-86 -150 L86 -150 L173 0 L86 150 L-86 150 Z"/>
+</g>
+<g id="divisions"></g>
+<g id="symbols"></g>
+<g fill="none" stroke="#e1c586" stroke-width="1.2" opacity=".83">
+<circle r="124"/><circle r="127" stroke-dasharray="1 9"/>
+</g>
+<use href="#spark" x="0" y="-127"/><use href="#spark" x="0" y="127"/>
+<use href="#spark" x="-127" y="0"/><use href="#spark" x="127" y="0"/>
+<g id="mark" transform="translate(0 -45)" fill="none" stroke="#f0ca8e" stroke-width="3"><circle cx="-6" cy="5" r="17"/><path d="M6 -7 L26 -27"/></g>
+<text id="relation" y="12">水星合冥王星</text>
+<text id="topic" y="44">深入思考与反复推演</text>
+<g id="focus"></g>
+</g>
+<text x="250" y="514" style="font:14px 'Microsoft YaHei',sans-serif;letter-spacing:.05em">象征示意图 · 省略个人星位与度数</text>
+</svg>
+</figure>
+</section>
+<section class="context">
+<div><h2 id="question">先交出一个小样</h2>
+<p id="exercise">报告建议把思考过程变成一页提纲、一个小样或一次简短讲解，提早听一听别人的反馈。</p>
+</div>
+<figure><a href="./advice.png" target="_blank" rel="noopener" aria-label="放大查看报告原文">
+<img src="./advice.png" width="1503" height="407" style="height:auto" alt="学习或项目中，每周做一次可展示的小输出，用实际反馈验证自己的判断。关系中把感受、需要和可承担的边界分别说清楚，再观察双方是否能持续回应。同时记录成就和日常满足感，观察自己是否把外界认可当成唯一评价标准。">
+</a><figcaption>第 6 页　/　原文截图，点击放大</figcaption></figure>
+</section>
+</article>
+<footer><p>报告采用热带黄道与普拉西德宫制。占星解读仅供自我观察，不能可靠测量人格或预测事件。</p><a href="https://github.com/Horace-Maxwell/horosa-skill" target="_blank" rel="noopener noreferrer">Horosa Skill 0.41.1 ↗</a></footer>
+</main>
+<script>
+const id=s=>document.getElementById(s);
+const records=[
+ [id('quote').textContent,id('citation').textContent,'水星合冥王星','深入思考与反复推演',id('question').textContent,id('exercise').textContent,id('mark').innerHTML],
+ ['“当你把宏大目标拆成能够完成的步骤时，持续推进可能比短期爆发更适合你。”','第 2 页　/　性格与内在需要','太阳拱土星','长期投入与结构','把目标拆成小步','可以回想一段有清晰目标、能持续收到反馈的长期任务，再和临时冲刺比较，看看哪一种更适合自己。','<path d="M0 -26 L27 21 H-27Z"/>'],
+ ['“无需把每次分歧都解释为关系失效，可以先确认双方对任务与边界的理解是否一致。”','第 3 页　/　感情与人际关系','太阳在第十一宫','友谊与共同目标','一起做事前先对一遍','报告建议把感受、需要、自己能承担的部分分开说清楚，再看彼此能否持续回应。','<circle r="22"/><circle r="5" fill="#f0ca8e"/>']
+];
+const buttons=[...document.querySelectorAll('button')];
+function select(i){
+ const [text,page,sign,topic,task,desc,mark]=records[i];
+ id('quote').textContent=text;id('citation').textContent=page;
+ id('relation').textContent=sign;id('topic').textContent=topic;
+ id('question').textContent=task;id('exercise').textContent=desc;id('mark').innerHTML=mark;
+ id('diagramTitle').textContent=sign+'，'+topic+'。象征示意图。';
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
+function append(target,name,props,text=''){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const key of Object.keys(props))el.setAttribute(key,props[key]);
+ el.textContent=text;id(target).appendChild(el);
+}
+const zodiac=['白羊','金牛','双子','巨蟹','狮子','处女','天秤','天蝎','射手','摩羯','水瓶','双鱼'];
+for(let i=0;i<12;i++){
+ const a=i*30,rad=(a+15)*Math.PI/180;
+ append('divisions','use',{href:'#zodiac',transform:'rotate('+a+')'});
+ append('symbols','text',{x:Math.sin(rad)*197,y:5-Math.cos(rad)*197},zodiac[i]);
+ if(i%2===1)append('focus','circle',{r:3,fill:'#f0ca8e',cx:173*Math.sin(a*Math.PI/180),cy:-173*Math.cos(a*Math.PI/180)});
+}
+let seed=21;
+function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
+for(let n=0;n<230;n++){
+ const x=random()*490-245,y=random()*486-243;
+ if(x*x+y*y<16000)continue;
+ append('stars','circle',{cx:x,cy:y,r:.35+random()*1.12,opacity:.3+random()*.6,fill:n%4?'#bcdef1':'#ffe0a8'});
+}
+</script>
+</html>

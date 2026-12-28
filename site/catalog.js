@@ -14,13 +14,16 @@
     home: '个人主页',
     docs: '文档与随笔',
     tools: '工具与开源项目',
+    scenes: '3D 场景',
     about: '关于我',
     resume: '个人简历',
     all: '全部作品',
     ...groups,
   };
 
-  const cardSections = {games:'游戏与互动', fun:'视频与趣味实验', tools:'工具与开源项目'};
+  const cardSections = {games:'游戏与互动', scenes:pages.scenes, fun:'视频与趣味实验', tools:'工具与开源项目'};
+  const sceneSource = path => typeof path==='string' &&
+    /^\.\/(?:[\w-]+\/)*[\w.-]+(?:\.glb|\.html\?orbit=1)$/.test(path);
 
   // Dedicated letter and ENTP cards have custom artwork. Articles use compact rows.
   // For a regular work, an optional section overrides the inferred placement.
@@ -34,5 +37,5 @@
     return 'fun';
   }
 
-  window.siteCatalog = {groups, types, pages, cardSections, sectionFor};
+  window.siteCatalog = {groups, types, pages, cardSections, sectionFor, sceneSource};
 })();

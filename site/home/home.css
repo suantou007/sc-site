@@ -890,6 +890,17 @@ article .actions {
 .stage .pic {display:grid}
 .sleeve:hover {color:inherit}
 .stage video {background:#080e17;object-fit:contain;pointer-events:none}
+/* Frame the portrait clip with two stills from the same scene. */
+[data-card="yuexinmao"] .sleeve {
+  background:linear-gradient(#160c0850,#160c0850),
+    url(../../yuexinmao/jump.jpg) left center/35% auto no-repeat,
+    url(../../yuexinmao/phone.jpg) right center/35% auto no-repeat;
+}
+[data-card="yuexinmao"] .stage :is(video,.pic) {
+  width:32%;left:34%;box-shadow:0 0 0 3px #090e18;
+}
+[data-card="yuexinmao"] .stage .pic > img {object-fit:contain}
+#inside > video[src$="/yuexinmao/cat.mp4"] {aspect-ratio:9/16;max-height:67dvh}
 .stage [data-watch] .pic {transition:opacity .18s ease}
 .stage .has-frame .pic {opacity:0}
 .expand-clip {
@@ -1034,9 +1045,20 @@ article .actions {
 .stage .frame-wall {display:grid;grid-template-columns:1fr 1fr;gap:3px;transform:none;background:#253349;padding:4px}
 .stage .frame-wall > img {display:block;position:static;aspect-ratio:16/9;object-fit:cover;min-width:0}
 .card:hover .stage .frame-wall > img {transform:none}
-.evidence {margin:23px 0 0}
-.evidence img {width:100%;height:auto;border-radius:9px;border:1px solid var(--line)}
+.prose p + h3 {margin-top:24px;color:var(--ink)}
+.prose h3 + p {margin-top:5px}
+.series {display:grid;gap:24px 14px;margin-top:21px}
+.evidence {min-width:0;margin:0}
+.evidence button {display:block;width:100%;cursor:zoom-in}
+.still-viewer {width:fit-content;max-height:96dvh;overflow:hidden;border:0;border-radius:10px}
+.still-viewer button {display:block;cursor:zoom-out;outline-offset:-3px}
+.still-viewer img {max-width:96vw;max-height:96dvh;object-fit:contain}
+.still-viewer .ico {position:absolute;right:8px;top:8px;padding:7px;width:36px;height:36px;border-radius:50%;background:#081322d4;color:white}
+.evidence img {width:100%;height:auto;aspect-ratio:auto 16/9;border-radius:9px;border:1px solid var(--line)}
 .evidence figcaption {margin-top:11px;color:var(--sub);font-size:14px;line-height:1.8}
 .evidence strong {display:block;font-size:16px;color:var(--ink)}
+@media (max-width:580px) {
+  .evidence strong {font-size:15px}
+}
 .clip-tag {font-family:inherit;font-size:12px;font-variant-numeric:tabular-nums}
 @media (max-width:640px) {.row .cat{display:none}}

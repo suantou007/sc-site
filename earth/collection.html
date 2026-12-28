@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <link rel="icon" href="../logo.svg" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta
+      name="description"
+      content="地球 Online：用纪念章记录和陈列自己的经历。"
+    />
+    <meta name="theme-color" content="#171e1a" />
+    <title>地球 Online</title>
+    <link rel="modulepreload" href="./assets/model-viewer-DcKZKTIJ.js" fetchpriority="high" crossorigin>
+    <script type="module" crossorigin src="./assets/index-GGzXSFKn.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DZqPXJKq.css">
+    <!-- Compact interface fonts take precedence. The originals cover additional text entered by visitors. -->
+    <style>
+      @font-face{font-family:"Museum Serif";src:url(./fonts/EarthGallerySerif.woff2) format("woff2");font-weight:400 700;font-display:swap}
+      @font-face{font-family:"Museum Hand";src:url(./fonts/EarthGalleryHand.woff2) format("woff2");font-weight:400;font-display:swap}
+      @font-face{font-family:"Museum Display";src:url(./fonts/EarthGalleryDisplay.woff2) format("woff2");font-weight:400;font-display:swap}
+      @font-face{font-family:LXGW WenKai Screen;src:url(./fonts/EarthGalleryHand.woff2)format("woff2");font-weight:400;font-display:swap}
+    </style>
+  <style>
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes scOpen {from {clip-path:circle(0 at 50% 50%)} to {clip-path:circle(72% at 50% 50%)}}
+  html.from-gallery{background:#071425}
+  .from-gallery body{animation:scOpen .46s cubic-bezier(.17,.75,.34,1)}
+}
+</style>
+<script>if(new URLSearchParams(location.search).get('from')==='foyer')document.documentElement.classList.add('from-gallery')</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 1 | 保留 ID `letter`、`manual` | 更多关于我，两张定制卡片 |
 | 2 | 类型 `doc` | 文档与随笔 |
-| 3 | 可选字段 `section` | `games` 游戏与互动、`fun` 视频与趣味实验、`tools` 工具与开源项目 |
+| 3 | 可选字段 `section` | `games` 游戏与互动、`scenes` 3D 场景、`fun` 视频与趣味实验、`tools` 工具与开源项目 |
 | 4 | 类型 `video`、`music` 或 `repo` | 视频和音乐进入趣味实验，代码仓库进入工具 |
 | 5 | 类型 `game` 或探索方向 `games` | 游戏与互动 |
 | 6 | 其余 | 视频与趣味实验 |
@@ -26,10 +26,12 @@
 | `id` | 唯一且长期稳定。新条目推荐小写英文和短横线，已发布的 ID 保留原样。首页的「关于我」还用到 `aboutme` |
 | `title`、`summary`、`detail` | 标题、一句话介绍和可选的作品补充说明 |
 | `group`、`type` | 方向可选 games、fun、self。类型可选 game、project、video、music、doc、repo |
-| `url`、`source`、`video`、`body` | 原作网址、源码地址、预览视频、详情正文。至少填一项，展环还需要可打开的入口 |
+| `url`、`source`、`video`、`body`、`scene` | 原作网址、源码地址、预览视频、详情正文或 3D 场景。至少填一项，展环还需要可打开的入口 |
+| `sceneCover`、`sceneNote` | 场景预览图和操作提示，留空分别沿用 `cover` 和 `summary`。场景必须有预览图或封面 |
 | `cover`、`poster` | 列表封面和可选的展环专用封面。站内路径以仓库根目录为基准 |
 | `featured`、`ring` | 前者为布尔值，只影响栏目排序。后者是唯一正整数，控制展环顺序，编辑室可选 1 到 12 |
 | `related`、`keywords` | 关联另一项的 ID、额外检索词。删除作品时检查指向它的关联和手写链接 |
+| `frames` | 图文样例数组，每项填写 `src`、`title`、`caption`。在清单中维护，编辑室导出时保留。图题和图注参与搜索 |
 
 下面是一条可以放进数组的示例文章。改成自己的内容再提交。在已有条目之间插入时注意逗号。
 
@@ -46,11 +48,19 @@
 
 外层保留 `window.entries = [ ... ];`。数组按 JSON 写，字符串用双引号，末项后省去逗号。手改后运行 `python3 scripts/check_site.py`。
 
+## 3D 场景
+
+首页的 3D 走马灯每隔约 7.2 秒转一格。左右拖动展台或点两侧作品可以切换，点正中作品近看。选择作品后停在原位，点播放按钮继续轮播。新加入的 GLB 默认使用原件上展台，大模型建议另存一份轻量副本，按 [展台代码](../scripts/scenes/carousel.mjs) 中的 `miniature` 设置朝向和比例。新网页场景可单独提供立体模型，否则展台显示预览图。
+
+带有 `scene` 的作品按清单顺序进入 `#scenes`。只展示模型时，选「3D 场景」栏目，填入站内路径，如 `./assets/scenes/well.glb`。已有游戏可以保留原栏目和 `url`，额外填写 `./mazu/index.html?orbit=1` 这样的场景入口。网页须实现旋转、缩放和复位等交互。直接分享某件作品用 `#scenes/well`，其中 `well` 是条目 ID。`scenes` 是栏目保留名。
+
+预览时在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，访问 `http://127.0.0.1:8000/#scenes`。直接双击站点首页时，浏览器可能阻止 GLB 加载。发布后访客能够下载模型文件，提交前检查公开范围、贴图和附加数据。
+
 ## 首页作品展环
 
 下表列出当前的 10 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
 
-《山海图鉴》的钟山烛龙、Earth Online 的三件藏品和弦光工作室的镜像花阵实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
+《山海图鉴》的钟山烛龙、Earth Online 的 3D 展厅和弦光工作室的镜像花阵实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
 
 点击站内作品，粒子会从点击处向外散开，再进入作品。按 Esc 可在跳转前取消。简历、电话、邮箱和站外原文直接打开。顶部的邮箱和电话可点击或复制，联系方式在 profile.js 更新。简历原件和联系方式分别维护。
 
@@ -63,7 +73,7 @@
 | 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
 | 06 | [弦光工作室](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
 | 07 | [给蒜头的信](https://suantou007.github.io/sc-site/letter/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=letter) |
-| 08 | [视频转调研文档 Skill](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
+| 08 | [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
 | 09 | [答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer) | [转到正面](https://suantou007.github.io/sc-site/?work=answer-book) |
 | 10 | [八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins) | [转到正面](https://suantou007.github.io/sc-site/?work=bagua) |
 
@@ -72,6 +82,13 @@
 [从作品列表开始浏览](https://suantou007.github.io/sc-site/#games)。电脑上左侧是演示或封面，右侧是项目类型、标题、简介和相关入口。手机将说明排在画面下方。
 
 编辑室里的「卡片补充说明」对应 content.js 的 detail 字段，可选填玩法、功能或实际成果。它与一句话介绍一起显示在作品卡片上，也可以被站内搜索找到。正文保留在详情页，文档、年度信和个人档案沿用各自的版式。
+
+### 更新图文样例
+
+- Earth Online 从 0.6.2（构建 47）的 3D 展厅录制《沿途的光》。更换展览时同时更新 `scripts/earth/show.tsx` 和 `assets/earth/` 中的实录与截图。正式站和展环预览共用同一个展厅。
+- 调研 Skill 的 `assets/tool/libtv.mp4` 使用 LibTV 录屏 03:06.5 至 03:11.5 的无声片段和图文报告节选。`report.html` 保留导演台原稿的分析、图注和 6 张截图，移除了内部链接。替换时请核对录屏时间、截图及公开范围。
+- 妈祖小岛的 `mazu/original.webp` 与游玩数据来自造世界原版，其他配图、实录和试玩入口来自 Three.js 网页版。
+- 月薪猫的两个片段取自同一段稿子，V12 为 17.88 秒，V18 为 16.16 秒。更新时同步更换 MP4、VTT 和封面，按两份字幕的第 5 至 7 句更新 `yuexinmao/index.html` 中的试听起止秒数和 `voice.js` 里的两行波形。每行 80 根柱子，取对应片段等长分段的均方根振幅。首页用 `jump.jpg` 和 `phone.jpg` 在竖屏视频两侧展示原片定格。
 
 ## 换一件作品
 
@@ -86,7 +103,7 @@
 - content.js 管理作品、文档、外链、正文和排序。id 保持不变，已分享的详情链接就能沿用。文档与作品可通过 related 字段互相推荐。
 - 编辑室的「预览视频」可以粘贴 MP4 或 WebM 直链，作品链接单独填写。B 站等平台的播放页地址请填在「作品或文档链接」。本地视频可放在 assets 文件夹里，填入 ./assets/文件名.mp4 并一起提交视频文件。
 - GitHub Pages 兼容 #games、#fun、#self、#docs 和 #all 链接，直接跳到首页对应部分。letter/ 下为年度信原文网页和四页 PDF。
-- 房间便签留在访问者的浏览器里。Earth Online 使用三件样品，支持本地策展，未连接私人 AI 服务。弦光网页版使用桌面版四套着色器，支持导入本地音频，MP4 导出保留在桌面版。PocketStore 卡片使用产品示意插画。
+- 房间便签留在访问者的浏览器里。Earth Online 允许访客在本次参观中编辑示例展墙。弦光网页版使用桌面版四套着色器，支持导入本地音频，MP4 导出保留在桌面版。PocketStore 卡片使用产品示意插画。
 - profile.js 管理「关于我」的介绍和 GitHub 地址。resume.html 按原简历两页展示。更新时使用[两页简历生成工具](../scripts/resume/README.md)，一并生成预览、原件和文字链接。
 - 首页的海浪声在本机合成，按需开启。
 - 站点文件公开可见，发布前请确认文字、链接及附件适合公开。

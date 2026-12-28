@@ -15,9 +15,11 @@ site/
   catalog.js            首页与编辑室共用的分类规则
   home/                 卡片、搜索、详情、导航和装饰动画
   ring/                 展环、实时预览切换和展厅背景
+  scenes/               首页 3D 场景、缩略图切换和模型查看器
   editor/               本地表单、校验、文件保存和导出
 scripts/
   check_site.py         离线校验，不依赖第三方包
+  scenes/               模型查看器源码和打包脚本
   resume/               更新简历的源模板、脚本和依赖
 docs/                   内容指南、设计决策和本说明
 .github/                PR 模板、自动校验工作流
@@ -31,21 +33,34 @@ docs/                   内容指南、设计决策和本说明
 4. 卡片视频由 `watchClip()` 观察可见比例，展环使用独立播放逻辑。改视频时分别检查两处。站内跳转效果由 [link-transition.js](../site/home/link-transition.js) 处理。栏目小动画和年度信插画分别在 `section-accents.*`、`personal-cards.*`。
 5. `route()` 处理分享地址。`?work=room` 把房间转到首屏正面，`#games` 定位栏目，`#room` 打开站内详情，`my-favorite-room/index.html` 才是房间原作。`#resume` 跳到 `resume.html`。
 
+## 场景预览
+
+[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。五件作品共用一个 Three.js 场景。展厅、地板和纪念物沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
+
+展台上的小岛模型从公开试玩场景提取，井、树和直升机使用合并网格并压缩贴图的副本，见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
+
 ## 子站和公开链接
 
 | 路径 | 身份与维护方式 |
 | --- | --- |
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
-| [earth/](../earth/) | Earth Online 个人博物馆的网页构建。包含模型和查看器，私人生成服务未接入 |
+| [earth/](../earth/) | Earth Online 3D 展厅《沿途的光》。展环通过 `?preview=1` 调用同一渲染器。旧馆藏页保留为 [collection.html](../earth/collection.html) |
+| [mazu/](../mazu/) | 《妈祖寄福》Three.js 单文件体验与预览实录。发布版只保留渲染需要的模型数据，使用原工程重新构建时须移除编辑器脚本与元数据，保留目录内许可 |
+| [yuexinmao/](../yuexinmao/) | 月薪猫 AI 口播实验。两个有声节选、字幕和各版本的试听时间点放在同一目录。首页预览用定稿版 |
+| [assets/chart/](../assets/chart/) | 本命星盘报告公开节选。页面只用节选文字、示意图与末页建议截图，原始报告与排盘信息保留在站外 |
 | [stringlight/](../stringlight/) | 弦光网页体验。代码、着色器与样式可直接编辑，`?preview=1` 用于展环 |
 | [wenxiang/](../wenxiang/) | 《问象室》原作。[site-entry.js](../wenxiang/site-entry.js) 用 `?scene=answer` 进入答案之书，`?scene=coins` 进入铜钱六爻。无参数打开案台。两件作品各自的封面和录屏在 [answer-book](../assets/answer-book/) 与 [bagua](../assets/bagua/) |
 | [letter/](../letter/) | 年度信原文页面和 `2026.pdf` |
-| [museum/](../museum/) | 早期 3D 展厅，另有 `earth-preview.html` 和 `zhulong/index.html` 为首页提供实时预览。展厅与地球预览共用 `three.min.js`、`objects.js`、`hall.js` |
+| [museum/](../museum/) | 早期 3D 展厅，`earth-preview.html` 是旧版展台，`zhulong/index.html` 继续为首页提供实时预览 |
 | [room/](../room/) | 旧版独立房间。日夜与灯光素材由代码动态拼接文件名 |
 | [farm/](../farm/)、[cloudtest/](../cloudtest/)、[game-show/](../game-show/) | 保留曾公开的直达地址，首页已撤下。Cloud Test 和 Game Show 包含打包资源 |
 | 山海图鉴、ENTP、B 站和飞书等站外页面 | 原作在其他地址，展示信息和原始链接由 `content.js` 管理 |
 
 带哈希的 JS、CSS 和模型属于子站构建结果。大改先取得对应源工程及权限，在原工程编译，核对资源使用相对路径，再整体替换对应目录并保留许可证。当前仓库可以直接部署这些页面，完整子站开发环境需从各自源工程取得。
+
+## 更新 Earth Online
+
+从安装过依赖的 Earth Online 0.6.2 源码构建，运行 `node scripts/earth/build.cjs "<Earth Online 工程目录>"`。适配入口在 `scripts/earth/show.tsx`，产物为 `earth/hall.js` 和 `earth/hall.css`。构建仅引入展厅组件、内置模型、站台示例与材质。材质和窗景来源见原项目 `src/gallery/assets/*-source.md`，第三方许可见 `earth/NOTICE.txt` 和 `earth/fonts/`。
 
 ## 命名和清理约定
 
