@@ -108,7 +108,7 @@
       .map(x=>x.id==='mazu' && x.sceneTitle ? {...x,title:x.sceneTitle} : x);
     const projectURL = x=>{
       const original=x.url || x.source || videoFile(x);
-      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao)\/index\.html(?:\?[^#]*)?$/.test(original);
+      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao|assets\/tool)\/index\.html(?:\?[^#]*)?$/.test(original);
       return local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
     };
     const screen = x=>{
@@ -198,11 +198,12 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const head = file
       ? `<button class="sleeve" data-watch="${e(x.id)}" aria-label="播放${e(x.title)}预览">
       <video muted playsinline loop preload="none" aria-hidden="true" data-src="${safe(file)}"></video>
-      ${art(x)}
+      ${art(layout==='compact' && x.poster ? {...x,cover:x.poster} : x)}
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
       <a class="expand-clip" href="#${e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
       : link(sample?'#'+x.id:u,art(cover),'sleeve',`aria-label="${e(sample?'打开样例':label)} · ${e(x.title)}"`);
-    const notes = x.frames && !file && !study ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
+    const notes = x.id==='tool' ? link('./assets/tool/report.html',I('NotebookText',16)+'报告样例','note-link') :
+      x.frames && !file && !study ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
       x.body && actionable ? link('#'+x.id, I('NotebookText',16)+(x.type==='repo' ? '项目说明' : '创作手记'),'note-link',`aria-label="阅读${e(x.title)}详情"`) : '';
     const source = linkOK(x.source) && x.source!==u ? link(x.source,I('Github',16)+'源码','note-link') : '';
     const primary = link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',16),project?'go project-open':'go');
