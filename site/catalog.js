@@ -23,7 +23,7 @@
 
   const cardSections = {games:'游戏与互动', scenes:pages.scenes, fun:'视频与趣味实验', tools:'工具与开源项目'};
   const sceneSource = path => typeof path==='string' &&
-    /^\.\/(?:[\w-]+\/)*[\w.-]+(?:\.glb|\.html\?orbit=1)$/.test(path);
+    /^\.\/(?:(?:[\w-]+\/)*[\w.-]+(?:\.glb|\.html\?orbit=1)|site\/scenes\/model\.html\?orbit=1#(?:room|shanhai|farm|stringlight))$/.test(path);
 
   // Dedicated letter and ENTP cards have custom artwork. Articles use compact rows.
   // For a regular work, an optional section overrides the inferred placement.

@@ -8,11 +8,18 @@
   body{background:radial-gradient(ellipse at 50% 60%,#abbfbc,#627d86)}
   body[data-set=tree]{background:radial-gradient(ellipse at 50% 56%,#dae4c9,#759d95)}
   body[data-set=hawk]{background:radial-gradient(ellipse at 50% 60%,#8898ad,#304056)}
+  body:is([data-set=room],[data-set=shanhai],[data-set=farm],[data-set=stringlight]){
+    background:radial-gradient(ellipse at 50% 66%,#345774,#101e31 67%,#05101b)}
+  #effect{position:absolute;top:max(14px,env(safe-area-inset-top));right:68px;border:1px solid #dcb88766;
+    border-radius:25px;padding:7px 16px;background:#071220d6;color:#ffefd2;font:13px/1.7 "Microsoft YaHei",sans-serif;cursor:pointer}
+  #effect:hover{background:#ffebc6;color:#091727}
+  @media(max-width:680px){#effect{top:8px;right:54px;padding:6px 11px}}
   canvas{cursor:grab;touch-action:none}
   canvas:active{cursor:grabbing}
 </style>
 <body>
 <canvas aria-label="拖动旋转，双指缩放"></canvas>
-<script src="model.js"></script>
+<button type="button" id="effect" hidden></button>
+<script src="model.js?v=exhibits9"></script>
 </body>
 </html>
