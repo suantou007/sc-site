@@ -114,7 +114,7 @@ async function main(){
   renderer.toneMapping=T.AgXToneMapping;
   renderer.toneMappingExposure=1.05;
   const camera=new T.PerspectiveCamera(30,1,.035,45);
-  const target=new T.Vector3(0,height*(original ? .38 : isHawk ? .25 : .41),0);
+  const target=new T.Vector3(0,height*(id==='fireworks' ? .20 : original ? .38 : isHawk ? .25 : .41),0);
   const homeTarget=target.clone();
   let yaw,pitch,zoom,auto=false,paused=false,draw=0,last=0;
   let time=0,angle=0,windUntil=0,level=0,setting=0;
@@ -158,8 +158,8 @@ async function main(){
   }
   const labels={
     room:['关灯','开灯'], shanhai:['换成月夜','看落日'],
-    farm:['吹一阵风','再吹一阵风'],stringlight:['展开花瓣','收拢花瓣'],
-    fireworks:['加强喷水','恢复喷水'],linmo:['掀开屋顶','合上屋顶']
+    farm:['吹一阵风','再吹一阵风'],stringlight:['点亮伞街','恢复原色'],
+    fireworks:['点亮夜空','恢复夜空'],linmo:['掀开屋顶','合上屋顶']
   };
   const button=document.querySelector('#effect');
   if(original||house){
@@ -182,8 +182,8 @@ async function main(){
   const clamp=T.MathUtils.clamp;
   function reset(){
     target.copy(homeTarget);
-    yaw=insect?-1.05:house?-.34:original?0:isHawk?.91:.64;
-    pitch=id==='fireworks' ? .20 : house ? .30 : original ? .32 : isHawk ? .36 : .27;
+    yaw=insect?-1.05:house?-.34:id==='stringlight'?-.29:original?0:isHawk?.91:.64;
+    pitch=id==='fireworks' ? .45 : house ? .30 : original ? .32 : isHawk ? .36 : .27;
     zoom=1;angle=0;
   }
   reset();
@@ -223,7 +223,7 @@ async function main(){
       if(model.userData.tick && id!=='fireworks')renderer.shadowMap.needsUpdate=true;
     }
     if(insect)animateClip(dt);
-    const distance=insect?3.86:original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.95,fireworks:4.65})[id]
+    const distance=insect?3.86:original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.25,fireworks:3.81})[id]
       :house?2.88+level*.18:isHawk?4.08:id==='tree'?5.05:5.95;
     const d=Math.max(distance,(insect?4.53:house?4.85:original?4.68:isHawk?5.5:5.7)/camera.aspect)/zoom;
     camera.position.setFromSphericalCoords(d,pi/2-pitch-(house?level*.77:0),yaw+(house?level*.31:0)).add(target);

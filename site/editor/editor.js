@@ -139,7 +139,8 @@
     function ringOptions(){
       const field = $('ring');
       field.replaceChildren(new Option('仅在下方栏目展示', ''));
-      for(let n=1;n<=12;n++){
+      const slots=Math.max(12,rows.filter(row=>row.ring).length+1,...rows.map(row=>row.ring||0));
+      for(let n=1;n<=slots;n++){
         const other=rows.find(r=>r.ring===n);
         field.add(new Option(String(n).padStart(2,'0')+'　'+(other ? other.title || '新作品' : '空位'), n));
       }
@@ -253,7 +254,7 @@
           return problem(row,'id','请使用唯一的英文或数字标识，避免与站点栏目重名。');
         }
         ids.add(row.id);
-        if(row.ring&&!row.url&&!row.source&&!row.video)return problem(row,'url','请给展环上的作品填写一个原始链接。');
+        if(row.ring&&!row.url&&!row.source&&!row.video&&!row.body&&!row.scene)return problem(row,'url','展环作品需要原作链接、视频、正文或场景。');
         if(row.ring&&!row.poster&&!row.cover&&!row.frames?.length&&!row.video)return problem(row,'cover','请给展环上的作品选择一张封面或填写预览视频。');
         if((row.scene||row.section==='scenes')&&!window.siteCatalog.sceneSource(row.scene))return problem(row,'scene','请使用站内 GLB 或支持 ?orbit=1 的网页路径。');
         if(row.scene&&!row.sceneCover&&!row.cover)return problem(row,'sceneCover','请为 3D 场景选择封面或填写场景预览图。');

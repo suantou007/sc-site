@@ -79,13 +79,21 @@
     toggle.setAttribute('aria-label',toggle.title);
     toggle.setAttribute('aria-pressed',String(playing));
   }
+  const compact=matchMedia('(max-width:700px)');
+  function setName(){
+    const screen=films[front];
+    if(!screen)return;
+    const short={earth:'人生博物馆',room:'我的小屋',linmo:'林默故居',yuexinmao:'月薪猫 · AI 口播'};
+    title.querySelector('span').textContent=(compact.matches && short[screen.dataset.id])||screen.dataset.caption;
+  }
+  compact.addEventListener('change',setName);
   function caption(i){
     if(i===front)return;
     const first=front<0;
     front=i;
     const screen=films[i];
     stage.dataset.work=screen.dataset.id;
-    title.querySelector('span').textContent=screen.dataset.caption;
+    setName();
     title.title=screen.dataset.caption;
     title.setAttribute('href',screen.getAttribute('href'));
     title.target=screen.target||'_self';
@@ -143,7 +151,7 @@
       screen.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,${depth}px) rotateY(${turn}deg) scale(${size/film*lens})`;
       const order=String(1+Math.round(100*near));
       if(screen.style.zIndex!==order)screen.style.zIndex=order;
-      const shade=(.46*(1-near**3)).toFixed(2);
+      const shade=(.10*(1-near**3)).toFixed(2);
       if(screen.dataset.shade!==shade){
         screen.dataset.shade=shade;
         screen.style.setProperty('--shade',shade);

@@ -18,7 +18,7 @@
     return '<button type="button" data-op="'+op+'" title="'+title+'" aria-label="'+title+'">'+icon(name)+'</button>';
   };
   const local=location.protocol==='file:';
-  const bundle=new URL('carousel.js?v=lunge1',document.currentScript.src||location.href).href;
+  const bundle=new URL('carousel.js?v=worlds2',document.currentScript.src||location.href).href;
   async function engine(){
     if(!window.sceneTurntable)await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
@@ -81,7 +81,6 @@
           <div class="sg-choose">
             ${control('prev','上一件')}
             <div class="sg-caption">
-              <h3><button type="button" data-op="look"></button></h3>
               <div class="sg-dots" role="group" aria-label="选择作品"></div>
             </div>
             ${control('next','下一件')}
@@ -106,11 +105,13 @@
       send(value);
     }
     finishes.forEach(btn=>btn.onclick=()=>material(btn.dataset.view));
+    const rail=find('.sg-dots');
     const dots=entries.map((entry,i)=>{
       const button=document.createElement('button');
       button.type='button';button.setAttribute('aria-label',exhibit(entry));button.title=exhibit(entry);
       button.onclick=()=>choose(i,true);
-      find('.sg-dots').append(button);
+      button.textContent=exhibit(entry);
+      rail.append(button);
       return button;
     });
     const visible=()=>inView&&!document.hidden&&!document.querySelector('dialog[open]');
@@ -120,10 +121,13 @@
     }
     function caption(){
       const x=entries[selected];
-      op('look').textContent=exhibit(x);
-      op('look').title=near?'返回展台':'近看'+exhibit(x);
       find('.sg-index b').textContent=serial(selected+1);
       dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===selected)));
+      const active=dots[selected];
+      if(active&&rail.scrollWidth>rail.clientWidth){
+        rail.scrollTo({left:active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2,
+          behavior:reduced.matches||!inView?'instant':'smooth'});
+      }
       if(turn.dataset.work!==x.id){
         turn.dataset.work=x.id;
         options.showCard(feature,x);
@@ -136,7 +140,7 @@
       playing=value&&n>1;idle=0;
       label(op('auto'),playing?'stop':'spin',playing?'暂停轮播':'自动轮播');
       op('auto').setAttribute('aria-pressed',String(playing));
-      find('.sg-caption h3').setAttribute('aria-live',playing?'off':'polite');
+      feature.setAttribute('aria-live',playing?'off':'polite');
       wake();
     }
     function go(to,manual){
@@ -164,7 +168,7 @@
     function tick(now){
       request=0;
       if(!visible()||near){last=0;return}
-      const drifting=playing&&hover<0&&!interacting&&!gesture&&!turn.matches(':focus-visible')&&!feature.matches(':focus-within');
+      const drifting=playing&&hover<0&&!interacting&&!gesture&&!turn.matches(':focus-visible')&&!feature.matches(':focus-within')&&!rail.matches(':focus-within');
       // Draw the idle sway at most 30 times a second. Swiping uses the display refresh rate.
       if(last&&drifting&&pos===goal&&!dirty&&now-last<32){wake();return}
       const elapsed=last?clamp((now-last)/1000,0,1):1/60;
@@ -253,7 +257,7 @@
       frame.onerror=failDetail;
       if(options.attach)options.attach(frame,x);
       else if(x.scene.endsWith('.glb')){
-        frame.src='./site/scenes/model.html?'+new URLSearchParams({id:x.id,src:x.scene,v:'lunge1'});
+        frame.src='./site/scenes/model.html?'+new URLSearchParams({id:x.id,src:x.scene,v:'worlds2'});
       }else frame.src=x.scene;
       viewport.append(frame);
       expiry=setTimeout(failDetail,45000);
@@ -291,7 +295,7 @@
         case 'prev': return go(goal-1,true);
         case 'next': return go(goal+1,true);
         case 'auto': return play(!playing);
-        case 'detail': case 'look': case 'back': return inspect(!near);
+        case 'detail': case 'back': return inspect(!near);
       }
       if(!ready)return;
       if(verb==='spin')return spin(!spinning);
@@ -304,6 +308,11 @@
     retry.onclick=()=>near?loadDetail():init();
     stage.addEventListener('keydown',e=>{
       if(e.ctrlKey||e.metaKey||e.altKey)return;
+      if(rail.contains(e.target)&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+        e.preventDefault();
+        const next=({Home:0,End:n-1,ArrowLeft:wrap(selected-1),ArrowRight:wrap(selected+1)})[e.key];
+        choose(next,true);dots[next].focus({preventScroll:true});return;
+      }
       const action=near
         ? {ArrowLeft:'left',ArrowRight:'right',Home:'reset','+':'in','=':'in','-':'out'}
         : {ArrowLeft:'prev',ArrowRight:'next'};
@@ -398,6 +407,7 @@
       area.onpointerleave=()=>{interacting=false;wake()};
     }
     feature.addEventListener('focusout',wake);
+    rail.addEventListener('focusout',wake);
     feature.addEventListener('click',()=>play(false));
     turn.addEventListener('blur',wake);
     window.addEventListener('message',e=>{

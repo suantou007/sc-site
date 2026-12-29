@@ -1059,3 +1059,21 @@ article .actions {
   #s-fun .copy {padding-inline:9px}
   #s-fun .stage .pic time {display:none}
 }
+
+#s-docs .heading .more {white-space:nowrap;gap:5px}
+#s-docs .journal-row {padding-block:14px}
+#s-docs .date {font:14px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.02em;color:var(--accent);min-width:48px}
+.earlier summary {width:fit-content;display:flex;align-items:center;gap:6px;color:var(--sub);font-size:14px;padding:12px 0;list-style:none;cursor:pointer}
+.earlier summary::-webkit-details-marker {display:none}
+.earlier summary:hover {color:var(--accent)}
+.earlier[open] summary svg {transform:rotate(180deg)}
+.earlier[open] summary {color:var(--accent)}
+.home-wrap > #s-docs {margin-top:clamp(30px,3vw,42px)}
+#s-docs + #s-scenes {margin-top:clamp(22px,2.3vw,32px)}
+@media(max-width:680px){
+  #s-docs .journal-row {padding:12px 1px;gap:10px}
+  #s-docs .journal-row strong {font-size:14px}
+  #s-docs .journal-row p {font-size:12px;line-height:1.6}
+  #s-docs .journal-row .date {font-size:12px;min-width:39px}
+  #s-docs .heading .more {font-size:12px}
+}

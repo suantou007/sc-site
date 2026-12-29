@@ -1,5 +1,5 @@
 /* Decorative, non-interactive. Use only the free space between title and controls. */
-:is(#s-games,#s-fun,#s-tools,#s-docs) .sh-art {
+:is(#s-games,#s-fun,#s-tools,#s-docs,#s-self,#s-scenes) .sh-art {
   --sh-gold:#f5c078;
   flex:1 1 0;
   min-width:0;
@@ -10,7 +10,7 @@
   pointer-events:none;
   user-select:none;
 }
-:is(#s-games,#s-fun,#s-tools,#s-docs) .sh-art svg {
+:is(#s-games,#s-fun,#s-tools,#s-docs,#s-self,#s-scenes) .sh-art svg {
   display:block;
   fill:currentColor;
   width:auto;
@@ -18,7 +18,7 @@
   height:1.48em;
   font-size:clamp(20px,1.65vw,27px);
 }
-:is(#s-games,#s-fun,#s-tools,#s-docs) .sh-gold {fill:var(--sh-gold)}
+:is(#s-games,#s-fun,#s-tools,#s-docs,#s-self,#s-scenes) .sh-gold {fill:var(--sh-gold)}
 #s-games .sh-art svg {overflow:visible}
 #s-games .sh-run {transform:translate(88px,7px)}
 #s-games .sh-puff {opacity:0}
@@ -93,3 +93,22 @@
   100%{transform:none}
 }
 @keyframes sh-turn {0%{transform:scaleX(1);opacity:0}20%,80%{opacity:1}100%{transform:scaleX(-1);opacity:0}}
+
+#s-scenes .sg-header .sh-art svg {stroke:none;stroke-width:0;color:var(--accent);display:block}
+#s-scenes .sg-header .sh-art {max-width:none}
+.sh-sprout,.sh-blink,.sh-wink,.sh-starlet {transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference) {
+  .sh-active .sh-sprout {transform-origin:center bottom;animation:sh-hello 1.5s ease-in-out both}
+  .sh-active .sh-blink {animation:sh-blink .21s .85s ease both}
+  .sh-active .sh-wink,.sh-active .sh-starlet {animation:sh-beat .92s .64s ease-in-out 2}
+  .sh-active .sh-orbit {stroke-dasharray:1;animation:sh-type 1.15s ease-out both}
+}
+@keyframes sh-hello {
+  0%,100% {transform:none} 27% {transform:rotate(-11deg) scale(1.06)} 55% {transform:rotate(9deg)} 80% {transform:rotate(-4deg)}
+}
+@keyframes sh-blink {50% {transform:scaleY(.08)}}
+@media(max-width:680px){
+  #s-scenes .sg-header .sh-art svg {height:1.2em}
+  #s-scenes .sg-header {gap:6px}
+  #s-scenes .sg-header h2 {flex:none}
+}

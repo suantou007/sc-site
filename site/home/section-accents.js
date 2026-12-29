@@ -2,6 +2,24 @@
 (() => {
   const bars = [4,8,16,10,5,13,22,27,17,6,10,18,8,5,12,18,9,4];
   const art = {
+    self: `<svg viewBox="0 0 55 36">
+      <g class="sh-sprout">
+        <path d="M19 13C9 13 6 8 6 3c8 0 13 2 15 8C24 4 28 2 36 2c-1 7-6 11-13 11v5h-4z"/>
+        <path fill="#ffebc6" d="M16 13c-1 5-10 7-10 14 0 6 5 8 14 7 12 1 17-2 16-8-1-7-9-8-10-13z"/>
+        <path class="sh-blink" fill="#102230" d="M16 24h2v4h-2zm9 0h2v4h-2z"/>
+        <path fill="#f48a74" d="M11 28h4v2h-4zm17 0h4v2h-4z"/>
+      </g>
+      <path class="sh-wink sh-gold" d="M44 6C39 0 34 8 44 15c11-7 5-15 0-9Z"/>
+    </svg>`,
+    scenes: `<svg viewBox="0 0 64 38" fill="none">
+      <g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path fill="#183848" d="m26 4 14 8v16l-14 8-14-8V12z"/>
+        <path fill="none" d="m12 12 14 8 14-8m-14 8v16"/>
+        <path fill="#80f1cc" opacity=".43" d="m26 4 14 8-14 8-14-8z"/>
+      </g>
+      <path fill="none" d="M11 17C-8 30 10 34 31 25S63 5 40 10" stroke="#f7cc87" stroke-width="1.6" stroke-linecap="round" class="sh-orbit" pathLength="1"/>
+      <path class="sh-starlet sh-gold" d="M48 2q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6"/>
+    </svg>`,
     games: `<svg viewBox="0 0 116 36" shape-rendering="crispEdges">
       <path opacity=".55" d="M2 31h28v2H2zm35-5h22v2H37zm29 5h15v2H66zm24 0h25v2H90z"/>
       <path opacity=".22" d="M8 34h14v1H8zm33-5h14v1H41zm55 5h14v1H96z"/>
@@ -43,7 +61,7 @@
     for(const entry of entries)entry.target.classList.toggle('sh-active',entry.isIntersecting);
   },{rootMargin:'-60px 0px -40px 0px'}) : null;
   for(const [key,graphic] of Object.entries(art)){
-    const heading=document.querySelector('#s-'+key+' > .heading');
+    const heading=document.querySelector('#s-'+key+' > :is(.heading,.sg-header)');
     if(!heading||heading.querySelector('.sh-art'))continue;
     const title=heading.querySelector('h2');
     title.insertAdjacentHTML('afterend','<span class="sh-art" aria-hidden="true">'+graphic+'</span>');
