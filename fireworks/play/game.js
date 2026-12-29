@@ -11,7 +11,7 @@ const {clamp,smoothstep}=T.MathUtils
 const V=T.Vector3
 const aim=new V(),ray=new V(),target=new V()
 
-export function start(){
+export async function start(){
   const canvas=get('stage'),touch=matchMedia('(pointer: coarse)').matches
   const mobile=touch||Math.min(innerWidth,innerHeight)<550
   const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'})
@@ -242,7 +242,7 @@ export function start(){
   canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(look?.id===e.pointerId)look=null}
   window.addEventListener('resize',resize)
   function frame(time){
-    const dt=last?Math.min(.11,(time-last)/1000):.016
+    const dt=last?clamp((time-last)/1000,0,.11):.016
     last=time;sec+=dt
     if(sec>9)guide.classList.add('fade')
     if(show)updateShow(dt)
@@ -257,5 +257,6 @@ export function start(){
   resize();view()
   pyro.launch('peony',new V(-8,.45,-10),new V(-10,26,-39),1.41,{travel:.19})
   pyro.launch('dahlia',new V(11,.45,-12),new V(13,37,-44),1.3,{travel:.67})
-  frame(performance.now())
+  // Use the same animation clock from the first draw, including on a cold start.
+  frame(await new Promise(resolve=>requestAnimationFrame(resolve)))
 }
