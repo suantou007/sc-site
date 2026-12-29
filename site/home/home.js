@@ -107,7 +107,7 @@
     </div>`;
     return `<section class="project-showcase" aria-labelledby="h-projects">
       <div class="rotunda">
-        <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="环形展厅。左右滑动或按方向键切换，点正面屏幕或按回车直接打开作品。">
+        <div class="room-mount" id="foyer" tabindex="0" role="group" aria-label="项目展环，左右拖动切换，轻点正面打开。方向键切换，回车进入，空格播放或暂停预览。">
           <div class="orbit" aria-hidden="true"></div>
           ${items.map(screen).join('')}
         </div>
@@ -115,13 +115,21 @@
           <div class="actions">${btn('#about', '关于我', 'ArrowUpRight','ivory')}${btn('./resume.html', '详细简历', 'ArrowUpRight', 'resume-link')}</div>
         </div>
         <div class="deck wrap">
-          <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">${String(items.length).padStart(2,'0')}</span></div>
-          <div class="rotor" role="group" aria-label="切换作品">
-            <button id="show-prev" aria-label="上一件作品">${I('ChevronLeft',21)}</button>
-          <div class="caption"><a id="show-name" aria-live="polite" aria-atomic="true"><span></span>${I('ArrowUpRight',18)}</a></div>
-            <button id="show-next" aria-label="下一件作品">${I('ChevronRight',21)}</button>
+          <div class="folio"><span id="show-index">01</span><i></i><span id="show-total">${String(items.length).padStart(2,'0')}</span>
+            <button id="show-preview" type="button" title="暂停预览" aria-label="暂停预览">${I('Play',14)}<span>暂停预览</span></button>
           </div>
-          <div class="how"><span>悬停暂停 · 点击进入</span><button id="show-spin" aria-label="暂停播放" aria-pressed="true" title="暂停播放">${I('Play',15)}</button></div>
+          <div class="caption"><a id="show-name" aria-live="polite" aria-atomic="true"><span></span>${I('ArrowUpRight',18)}</a></div>
+          <div class="how">
+            <div class="rotor" role="group" aria-label="切换作品">
+              <button id="show-prev" aria-label="上一件作品">${I('ChevronLeft',20)}</button>
+              <label class="turn-scale">
+                <span aria-hidden="true">${items.map(()=>'<i></i>').join('')}</span>
+                <input id="show-dial" type="range" min="1" max="${items.length}" value="1" step="1" aria-label="选择项目">
+              </label>
+              <button id="show-next" aria-label="下一件作品">${I('ChevronRight',20)}</button>
+            </div>
+            <button id="show-spin" type="button" aria-label="开启自动轮播" title="开启自动轮播" aria-pressed="false">${I('Play',13)}<span>轮播</span></button>
+          </div>
         </div>
         <span id="object-tag" aria-hidden="true" hidden></span>
       </div>

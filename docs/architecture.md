@@ -30,7 +30,7 @@ docs/                   内容指南、设计决策和本说明
 1. [index.html](../index.html) 按顺序加载 `profile.js`、`content.js`、`site/catalog.js`、图标和首页代码。脚本使用 `defer` 保证依赖顺序。编辑室使用同一个内容文件和同一套栏目规则。
 2. [home.js](../site/home/home.js) 中的 `hero()` 取有 `ring` 的作品并按数字排序。`home()` 通过 `sectionFor()` 分栏，同栏内精选靠前，其他条目按清单顺序排列。图左文右的项目卡片由 `card()` 生成。
 3. [ring.js](../site/ring/ring.js) 处理旋转、拖动、方向键和惯性。[live-previews.js](../site/ring/live-previews.js) 按 ID 加载三种实时场景，失败时保留封面或录屏。点击正面屏幕进入原作品。新建普通项目只需更新内容清单。
-4. 卡片视频由 `watchClip()` 观察可见比例，展环使用独立播放逻辑。改视频时分别检查两处。站内跳转效果由 [link-transition.js](../site/home/link-transition.js) 处理。栏目小动画和年度信插画分别在 `section-accents.*`、`personal-cards.*`。
+4. 卡片视频由 `watchClip()` 观察可见比例，展环使用独立播放逻辑。改视频时分别检查两处。项目经历区点击后直接打开链接，其他卡片的站内跳转效果由 [link-transition.js](../site/home/link-transition.js) 处理。栏目小动画和年度信插画分别在 `section-accents.*`、`personal-cards.*`。
 5. `route()` 处理分享地址。`?work=room` 把房间转到首屏正面，`#games` 定位栏目，`#room` 打开站内详情，`my-favorite-room/index.html` 才是房间原作。`#resume` 跳到 `resume.html`。
 
 ## 场景预览
@@ -38,6 +38,8 @@ docs/                   内容指南、设计决策和本说明
 [gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。展品共用一个 Three.js 场景。展厅、地板和照明沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
 
 [exhibits.mjs](../scripts/scenes/exhibits.mjs) 统一创建我的小屋、钟山烛龙、烟花地图和弦光工作室。弦光用 [avenue.mjs](../scripts/scenes/avenue.mjs) 将《飞越长卷 3D》里的伞街、海湾和摩天轮合成微缩景观。首屏的烛龙实时预览仍使用 `museum/zhulong/`。
+
+展台停稳后按需重绘，拖动时降低阴影和反射的更新频率，松手停稳时完整绘制。近看页在 `orbit:ready` 后通过 `orbit:bearing:<度数>` 双向同步相对初始朝向的角度，范围为 −180° 到 180°。收到角度反馈后才显示滑杆，独立场景可继续使用方向按钮。
 
 人生博物馆用 [earth-hall.mjs](../scripts/scenes/earth-hall.mjs) 制作微缩展品，三面展墙呈现相机、花和站台。穹顶是展台专用造型。近看和首屏从 [Earth Online](../earth/index.html) 载入真实展厅。
 

@@ -12,14 +12,31 @@
   const requested=new URLSearchParams(location.search).get('work');
   const work=['answer-book','bagua'].includes(requested)?'wenxiang':requested;
   const start=films.findIndex(el=>el.dataset.id===work);
-  const secondsPerWork=11;
-  let position=Math.max(0,start), destination=null, front=-1, velocity=0;
-  let gesture=null, frame=0, lastTime=0, swallow=false;
-  let resumeAt=start>=0 ? performance.now()+secondsPerWork*1000 : 0;
-  let inView=false, asleep=false, playing=!motion.matches, hovered=false, keyed=false;
+  const preview=$('show-preview'), dial=$('show-dial');
+  let position=Math.max(0,start), destination=null, front=-1;
+  let gesture=null, frame=0, swallow=false, timer=0, transition=null;
+  let inView=false, asleep=false, playing=!motion.matches, automatic=false, hovered=false;
   let width=0, height=0, distance=0, film=0, portrait=0, backY=0, frontY=0;
   const visible=()=>inView&&!document.hidden&&!asleep&&!$('panel').open&&!document.documentElement.hasAttribute('data-flying');
-  const drifting=()=>playing&&!motion.matches&&!hovered&&!keyed&&count>1;
+  // Only an explicit request can start a tour. No frame loop is needed during a hold.
+  function schedule(){
+    clearTimeout(timer);
+    if(automatic&&!hovered&&!gesture&&destination===null&&visible()&&count>1){
+      timer=setTimeout(()=>go(Math.round(position)+1),11000);
+    }
+  }
+  function tour(value){
+    automatic=value;
+    toggle.title=value?'停止自动轮播':'开启自动轮播';
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.setAttribute('aria-pressed',String(value));
+    toggle.querySelector('span').textContent=value?'停止':'轮播';
+    title.setAttribute('aria-live',value?'off':'polite');
+    schedule();
+  }
+  function manual(){
+    if(automatic)tour(false);
+  }
   const videos=films.map(el=>el.querySelector('video'));
   const scenes=window.foyerScenes?.(films);
   const strip=$('project-tabs');
@@ -31,7 +48,7 @@
     more.hidden=strip.scrollWidth-strip.clientWidth-strip.scrollLeft<2;
   }
   for(const [button,dir] of [[back,-1],[more,1]]){
-    button.onclick=()=>strip.scrollBy({left:dir*strip.clientWidth*.72,behavior:motion.matches?'instant':'smooth'});
+    button.onclick=()=>{manual();strip.scrollBy({left:dir*strip.clientWidth*.72,behavior:motion.matches?'instant':'smooth'})};
   }
   strip.addEventListener('scroll',edges,{passive:true});
   new ResizeObserver(edges).observe(strip);
@@ -54,18 +71,18 @@
     tabs[i].onclick=()=>select(i);
     screen.addEventListener('dragstart',e=>e.preventDefault());
     screen.addEventListener('click',e=>{
-      if(i!==front||destination!==null&&Math.abs(position-destination)>.14){
+      if(i!==front||destination!==null){
         e.preventDefault();select(i);
       }
     });
     videos[i]?.addEventListener('playing',()=>{
-      if(i!==front||!playing||!visible()||screen.classList.contains('live'))videos[i].pause();
+      if(i!==front||!playing||!visible()||destination!==null||gesture?.drag||screen.classList.contains('live'))videos[i].pause();
     });
   });
 
   function syncMedia(){
-    const show=visible()&&playing&&(destination===null||Math.abs(position-destination)<.55);
-    scenes?.show(show&&!gesture&&destination===null ? front : -1);
+    const show=visible()&&playing&&destination===null&&!gesture?.drag;
+    scenes?.show(show ? front : -1);
     videos.forEach((video,i)=>{
       if(!video)return;
       if(!show||i!==front||films[i].classList.contains('live')){
@@ -75,9 +92,11 @@
       if(!video.hasAttribute('src'))video.src=video.dataset.src;
       if(video.paused)video.play().catch(()=>{});
     });
-    toggle.title=playing?'暂停预览与旋转':'播放预览与旋转';
-    toggle.setAttribute('aria-label',toggle.title);
-    toggle.setAttribute('aria-pressed',String(playing));
+    preview.hidden=!videos[front]&&films[front]?.dataset.id!=='wenxiang';
+    preview.title=playing?'暂停预览':'播放预览';
+    preview.setAttribute('aria-label',preview.title);
+    preview.dataset.playing=String(playing);
+    preview.querySelector('span').textContent=preview.title;
   }
   const compact=matchMedia('(max-width:700px)');
   function setName(){
@@ -99,6 +118,9 @@
     title.target=screen.target||'_self';
     title.rel='noopener noreferrer';
     $('show-index').textContent=String(i+1).padStart(2,'0');
+    dial.value=i+1;
+    dial.setAttribute('aria-valuetext',(i+1)+' / '+count+' · '+screen.dataset.caption);
+    dial.title=screen.dataset.caption;
     tabs.forEach((el,j)=>{
       el.setAttribute('aria-selected',String(j===i));
       el.tabIndex=j===i?0:-1;
@@ -106,8 +128,7 @@
       films[j].classList.toggle('front',j===i);
       films[j].setAttribute('aria-label',(j===i?'打开':'转到')+films[j].dataset.caption);
     });
-    if(destination===null||wrap(destination)===i)revealTab(i,first);
-    syncMedia();
+    revealTab(i,first);
   }
 
   function size(){
@@ -116,7 +137,8 @@
     portrait=clamp((height/width-.6)/.8,0,1);
     film=Math.min(width*(.54+.335*portrait),height*.96);
     distance=Math.max(width*1.05,film*1.7);
-    frontY=.556+.075*portrait;
+    const footer=width>700?64:matchMedia('(max-height:490px)').matches?74:94;
+    frontY=Math.min(.556+.075*portrait,1-(film*.28125+footer)/height);
     backY=.206-.008*portrait;
     stage.style.setProperty('--film-width',film+'px');
     stage.style.setProperty('--distance',distance+'px');
@@ -127,7 +149,7 @@
   }
   function draw(){
     if(!film)return;
-    caption(wrap(Math.round(position)));
+
     const farWidth=Math.min(width*(.143+.03*portrait),film*.369);
     for(let i=0;i<count;i++){
       const screen=films[i],phase=(i-position)*2*Math.PI/count;
@@ -160,70 +182,72 @@
     stage.classList.add('drawn');
   }
   function request(){
-    if(!frame&&visible()&&!gesture&&(destination!==null||drifting()))frame=requestAnimationFrame(animate);
+    if(!frame&&visible())frame=requestAnimationFrame(animate);
+  }
+  function settle(){
+    if(destination!==null)position=destination;
+    transition=null;destination=null;
+    draw();syncMedia();schedule();
   }
   function animate(t){
     frame=0;
-    if(!visible()||gesture){lastTime=0;return}
-    const dt=lastTime?clamp((t-lastTime)*.001,0,.065):1/60;
-    lastTime=t;
-    if(destination!==null){
-      const damping=11,offset=position-destination,v=velocity+damping*offset,decay=Math.exp(-damping*dt);
-      position=destination+(offset+v*dt)*decay;
-      velocity=(velocity-damping*v*dt)*decay;
-      const done=motion.matches||Math.abs(position-destination)<.0005&&Math.abs(velocity)<.006;
-      if(done){
-        position=destination;destination=null;velocity=0;
-        resumeAt=t+secondsPerWork*1000;
-      }
-      draw();
-      if(done)syncMedia();
-    }else if(drifting()&&t>resumeAt){
-      position+=dt/secondsPerWork;
-      draw();
-    }
-    request();
-    if(!frame)lastTime=0;
+    if(gesture?.drag){draw();return}
+    if(!transition)return;
+    const {from,at,ms}=transition;
+    const progress=clamp((t-at)/ms,0,1);
+    if(progress===1||!visible()){settle();return}
+    position=from+(destination-from)*(1-(1-progress)**3);
+    draw();request();
   }
   function go(n){
-    tag.hidden=true;velocity=0;
+    clearTimeout(timer);
+    tag.hidden=true;
     destination=n;
-    if(motion.matches||!inView){
-      position=n;destination=null;
-      draw();syncMedia();return;
-    }
-    request();
+    caption(wrap(n));
+    const delta=Math.abs(n-position);
+    if(motion.matches||!visible()||delta<.002){settle();return}
+    // One easing curve per selection. Skip media and tab updates for all passing cards.
+    transition={from:position,at:performance.now(),ms:clamp(245+delta*58,250,480)};
+    syncMedia();request();
   }
   function select(i){
-    revealTab(i);
+    manual();
     const base=Math.round(position),delta=wrap(i-base);
     go(base+(delta>count/2?delta-count:delta));
   }
-  function step(dir){go((destination??Math.round(position))+dir)}
-  function refresh(){
-    lastTime=0;
-    syncMedia();request();
+  function step(dir){
+    manual();
+    go((destination??Math.round(position))+dir);
   }
-  function play(){playing=!playing;refresh()}
+  function refresh(){
+    if(!visible()&&transition)settle();
+    else{syncMedia();schedule()}
+  }
+  function play(){
+    manual();playing=!playing;syncMedia();
+  }
   $('show-prev').onclick=()=>step(-1);
   $('show-next').onclick=()=>step(1);
-  toggle.onclick=play;
+  preview.onclick=play;
+  toggle.onclick=()=>{hovered=false;tour(!automatic)};
+  dial.oninput=()=>select(Number(dial.value)-1);
+  dial.onpointerdown=manual;
   stage.onkeydown=e=>{
-    if(e.key==='Enter'){e.preventDefault();title.click();return}
-    if(e.key===' '){e.preventDefault();play();return}
+    if(e.key==='Enter'){e.preventDefault();if(destination===null)title.click();return}
+    if(e.key===' '){e.preventDefault();if(!preview.hidden)play();return}
     if(e.key==='Home'||e.key==='End'){e.preventDefault();select(e.key==='Home'?0:count-1);return}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
   };
-  // Capture actual mouse movement. A card passing under an idle cursor must not lock the carousel.
   function hover(value){
     if(hovered===value)return;
     hovered=value;
-    if(!value){tag.hidden=true;lastTime=0;request()}
+    if(!value)tag.hidden=true;
+    schedule();
   }
   foyer.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||gesture)return;
     const screen=e.target.closest('.screen');
-    hover(!!screen||!!e.target.closest('.rotor, .how, .project-tray'));
+    hover(!toggle.contains(e.target));
     if(!screen||destination!==null){tag.hidden=true;return}
     const rect=stage.getBoundingClientRect();
     tag.textContent=screen===films[front]?screen.dataset.action+' ↗':screen.dataset.caption;
@@ -232,47 +256,55 @@
     tag.hidden=false;
     if(screen===films[front])scenes?.point(e);
   });
-  // Touch readers can explore the label strip without moving the video ring.
-  strip.parentElement.addEventListener('pointerdown',()=>{resumeAt=performance.now()+secondsPerWork*1000});
   foyer.addEventListener('pointerleave',()=>hover(false));
-  foyer.addEventListener('focusin',e=>{keyed=e.target.matches(':focus-visible')&&e.target!==toggle});
-  foyer.addEventListener('focusout',()=>{keyed=false;request()});
-
+  foyer.addEventListener('focusin',e=>{if(e.target!==toggle)manual()});
+  foyer.addEventListener('pointerdown',e=>{if(!toggle.contains(e.target))manual()});
   stage.addEventListener('click',e=>{
-    if(swallow){e.preventDefault();e.stopPropagation();swallow=false}
+    if(swallow&&e.detail){e.preventDefault();e.stopPropagation();swallow=false}
   },true);
   stage.addEventListener('pointerdown',e=>{
     if(e.button!==0||gesture||!e.isPrimary)return;
-    swallow=false;keyed=false;
-    if(e.pointerType!=='mouse')hover(false);
-    gesture={x:e.clientX,y:e.clientY,from:position,base:Math.round(position),id:e.pointerId,drag:false,dx:0};
-    tag.hidden=true;velocity=0;lastTime=0;
+    manual();swallow=false;
+    const hit=e.target.closest('.screen');
+    // A moving panel may change under the pointer. It cannot become a link mid-press.
+    gesture={x:e.clientX,y:e.clientY,from:position,base:Math.round(position),id:e.pointerId,
+      hit,moving:destination!==null,threshold:e.pointerType==='mouse'?5:9,dx:0};
+    tag.hidden=true;
   });
-  stage.addEventListener('pointermove',e=>{
+  function track(e){
     const g=gesture;
-    if(!g||g.id!==e.pointerId)return;
-    const dx=g.x-e.clientX;
+    if(!g||g.id!==e.pointerId||g.vertical)return;
+    const dx=g.x-e.clientX,dy=g.y-e.clientY;
     if(!g.drag){
-      if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-g.y))return;
-      g.drag=true;swallow=true;destination=null;
-      stage.classList.add('dragging');stage.setPointerCapture(e.pointerId);
+      if(Math.hypot(dx,dy)<g.threshold)return;
+      swallow=true;
+      if(Math.abs(dx)<=Math.abs(dy)){g.vertical=true;return}
+      g.drag=true;g.from=position;g.base=Math.round(position);
+      destination=transition=null;stage.classList.add('dragging');
+      if(e.type==='pointermove')stage.setPointerCapture(e.pointerId);
+      syncMedia();
     }
-    // One drag is one selection. A long swipe stops at the adjacent work even before lift-off.
     g.dx=dx;
-    const travel=clamp(Math.abs(dx)/clamp(width*.32,132,420),0,1);
+    const travel=clamp(Math.abs(dx)/clamp(width*.27,120,360),0,1);
     position=g.from+(g.base+Math.sign(dx)-g.from)*travel;
-    draw();
-  });
+    request();
+  }
+  window.addEventListener('pointermove',track);
   function end(e){
     if(e.type==='lostpointercapture'&&e.target!==stage)return;
     const g=gesture;
     if(!g||g.id!==e.pointerId)return;
+    if(e.type==='pointerup')track(e);
     gesture=null;stage.classList.remove('dragging');
     if(g.drag){
-      const change=e.type==='pointerup'&&Math.abs(g.dx)>clamp(width*.055,22,44);
+      const change=e.type==='pointerup'&&Math.abs(g.dx)>=(e.pointerType==='mouse'?14:20);
       go(g.base+(change?Math.sign(g.dx):0));
-    }else {syncMedia();request()}
-    if(e.pointerType==='mouse')hover(!!document.elementFromPoint(e.clientX,e.clientY)?.closest('.screen'));
+    }else if(g.moving||g.vertical||e.type!=='pointerup'||g.hit!==e.target.closest?.('.screen')){
+      swallow=true;
+      if(g.moving&&g.hit&&!g.vertical&&e.type==='pointerup'&&g.hit===e.target.closest?.('.screen')){
+        select(films.indexOf(g.hit));
+      }
+    }
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end);
   let lastWheel=-Infinity, wheel=0, previousDelta=0, committed=false;
@@ -306,6 +338,9 @@
   document.addEventListener('visibilitychange',refresh);
   window.addEventListener('pagehide',()=>{asleep=true;refresh()});
   window.addEventListener('pageshow',()=>{asleep=false;refresh()});
-  motion.addEventListener('change',()=>{playing=!motion.matches;refresh()});
+  motion.addEventListener('change',()=>{playing=!motion.matches;tour(false);settle()});
+  caption(Math.round(position));
+  tour(false);
+  syncMedia();
   size();
 })();

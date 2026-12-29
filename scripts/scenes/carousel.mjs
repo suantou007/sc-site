@@ -139,7 +139,13 @@ window.sceneTurntable=async function(mount,entries,media){
     return ray.intersectObjects(hits,false)[0]?.object.userData.work??-1;
   }
   scene.fog.density=.039;
+  // The floor is a second camera pass over the entire rotunda. Its texture
+  // stays valid between draws because the lens is fixed until resize().
+  const floor=scene.children.find(object=>object.isReflector);
+  const reflect=floor?.onBeforeRender, keepReflection=()=>{};
+  let lastPosition=null, movingFrame=0;
   function resize(){
+    lastPosition=null;
     hall.resize();
     const {clientWidth:w,clientHeight:h}=mount;
     if(!w||!h)return;
@@ -151,7 +157,7 @@ window.sceneTurntable=async function(mount,entries,media){
     lens.lookAt(0,y,zCenter+radius);
     lens.updateProjectionMatrix();
   }
-  function draw(pos,t,hover){
+  function draw(pos,t,hover,moving=false){
     track.rotation.y=-pos*tau/count;
     for(const [i,w] of works.entries()){
       const phase=(i-pos)*tau/count;
@@ -166,6 +172,14 @@ window.sceneTurntable=async function(mount,entries,media){
       w.body.rotation.y=-x*.42+.15*Math.sin(t*.8)*near;
       w.model.userData.tick?.(t);
     }
+    // Stagger the floor and shadow passes during a gesture. Large steps need
+    // fresh shadows. Always render both passes on first draw, resize and rest.
+    const reuse=moving&&floor&&lastPosition!==null;
+    const refreshFloor=!reuse||movingFrame===1;
+    if(floor)floor.onBeforeRender=refreshFloor?reflect:keepReflection;
+    hall.renderer.shadowMap.autoUpdate=!reuse||!refreshFloor||Math.abs(pos-lastPosition)>.05;
+    movingFrame=reuse?(movingFrame+1)%3:0;
+    lastPosition=pos;
     hall.draw(t*1000);
   }
   return {canvas,resize,draw,pick};
