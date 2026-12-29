@@ -74,93 +74,22 @@ window.entries = [
     "sceneTitle": "钟山烛龙"
   },
   {
-    "id": "farm",
+    "id": "blender",
+    "title": "Blender 技术调研",
     "section": "scenes",
-    "type": "project",
     "group": "games",
-    "title": "风车农场里，哪些东西需要动？",
-    "label": "Three.js 场景调研",
-    "summary": "把麦田、果树和小羊合成一组，让风车的叶轮单独旋转。吹过农场的 25 枚花瓣，共用一份模型。",
-    "cover": "./assets/scenes/farm.jpg",
-    "keywords": "微缩农场 风车 田园 Pastoral Dreams 农场模型",
-    "scene": "./site/scenes/model.html?orbit=1#farm",
-    "sceneTitle": "风车农场",
-    "action": "读调研笔记",
-    "source": "https://github.com/suantou007/sc-site/blob/main/scripts/scenes/farm.mjs",
-    "sceneNote": "绕到塔后看木廊和运果车，切换白模看屋瓦与麦穗的层次。点「吹一阵风」，叶轮会加速，花瓣从屋前掠过。",
-    "body": "我把 Pastoral Dreams 的农场缩在一座圆台上。风吹来时，叶轮要转得更快，花瓣要飞过屋前，房子和麦田留在原地。怎么让这些东西一起出现在网页里？\n\n## 先把不动的放在一起\n我把麦田、果树、小羊和风车塔身的几何形状合并到一个网格里。叶轮单独保留，旋转时只需要改变它的角度。\n\n## 一份花瓣，25 条轨迹\n花瓣形状相同，位置和角度各不相同。我用 Three.js 的 InstancedMesh 让 25 枚花瓣共用几何和材质，分别更新每一枚的位置和朝向。\n\n回到展台，点正中的风车农场，再点「吹一阵风」。留意叶轮什么时候慢下来，花瓣又是怎么从屋前掠过去的。"
-  },
-  {
-    "id": "well",
-    "section": "scenes",
     "type": "project",
-    "group": "games",
-    "title": "从一张集市图到一口井",
-    "label": "Blender 技术调研",
-    "summary": "同一口井，右视图和顶视图的进深相差 11.7%。我用 Codex 写 Blender 脚本，建好模型再跟原图逐面比对。",
-    "cover": "./assets/scenes/well.jpg",
-    "scene": "./assets/scenes/well.glb",
-    "keywords": "3D 场景 三维 模型 旋转 红瓦水井 河畔集市 Blender Codex 三视图",
-    "sceneTitle": "河畔红瓦井",
-    "action": "看建模实测",
-    "sceneNote": "转到井架侧面，看摇柄怎样连接缠绳的木轴。再从上方看屋顶的进深。",
-    "body": "我跟着西高君的 Codex 和 Blender 教程做了一次复验。先从河畔集市图里提取一口红瓦井，再让 Codex 写脚本，逐件搭出井沿、木架、摇柄和瓦片。\n\n## 三张图里的井一样大吗？\n把正面、右侧和顶部的轮廓分别量一遍。右视图里井的进深是 495 像素，顶视图里只有 437 像素，相差约 11.7%。我先按正面和右侧确定比例，再把模型按三个方向渲染回来对照。\n\n## 面数减半，文件小了多少？\n把三角面从 12,088 减到 5,962，导出的文件只从 8.57 MB 降到 8.13 MB。要让网页加载得更快，下一步还得看贴图占了多少空间。",
-    "frames": [
-      {
-        "src": "./assets/scenes/well-views.jpg",
-        "title": "三视图与实测模型",
-        "caption": "上排是参考图，下排是同一份模型。正面和右侧比较接近，差别最大的是顶视图。"
-      },
-      {
-        "src": "./assets/scenes/well-budget.jpg",
-        "title": "同一口井，两档面数",
-        "caption": "对照井沿、瓦片和摇柄的轮廓，再决定哪些细节值得保留。"
-      }
-    ]
-  },
-  {
-    "id": "tree",
-    "section": "scenes",
-    "type": "project",
-    "group": "games",
-    "title": "少用 216 张插片，树冠还够密吗？",
-    "label": "植被插件调研 · CardTree Studio",
-    "summary": "树干不变，把叶簇画得更紧凑。插片从 606 张减到 390 张，正面和侧面看过去，树冠依然饱满。",
-    "cover": "./assets/scenes/tree.jpg",
-    "scene": "./assets/scenes/tree.glb",
-    "keywords": "3D 场景 三维 模型 旋转 插片树 糖果风 树叶 CardTree Studio",
-    "sceneTitle": "风里的阔叶树",
-    "action": "对照两版树冠",
-    "sceneNote": "慢慢转到侧面，从枝条之间的空隙看一簇簇叶片怎样交错排开。",
-    "body": "调研植被插件时，我想知道怎样用更少的面撑起树冠。于是我用 CardTree Studio 做了两版阔叶树。每一簇叶子画在带透明背景的薄片上，一张薄片只用两个三角面。\n\n## 让每张插片多装一点叶子\n两版用相同的随机种子，树干都用了 1,116 个三角面。我把叶簇画得更紧凑，减少透明留白，再沿枝条调整插片分布。叶片用的三角面从 1,212 降到 780。\n\n## 转到侧面再看一次\n正面估算覆盖率从 39.09% 变成 39.56%，侧面从 35.51% 变成 35.87%。这棵树少用了 216 张插片，两面看到的枝叶仍然差不多密。做下一棵树时，我会先检查叶簇贴图，再决定要加多少张插片。",
-    "frames": [
-      {
-        "src": "./assets/scenes/tree-first.png",
-        "title": "第一版 · 606 张插片",
-        "caption": "叶片用了 1,212 个三角面。"
-      },
-      {
-        "src": "./assets/scenes/tree-dense.png",
-        "title": "第二版 · 390 张插片",
-        "caption": "同一个正面视角，叶片用了 780 个三角面。"
-      }
-    ]
-  },
-  {
-    "id": "hawk",
-    "section": "scenes",
-    "type": "project",
-    "group": "games",
-    "title": "从三视图拼出一架直升机",
-    "label": "Three.js 程序化建模",
-    "summary": "对照正面、侧面和顶部的轮廓，用 Three.js 把座舱、机身与两组旋翼拼在一起。",
-    "cover": "./assets/scenes/hawk.jpg",
-    "scene": "./assets/scenes/helicopter.glb",
-    "keywords": "3D 场景 三维 模型 旋转 飞机 影隼 直升机 三视图 Three.js",
-    "sceneTitle": "影隼直升机",
-    "action": "看建模笔记",
-    "sceneNote": "拉近看座舱旁的铆钉，再从上方看主旋翼和尾桨的位置。",
-    "body": "做影隼直升机时，我先对照三视图拼机身和座舱，再补主旋翼、尾桨和铆钉。\n\n## 从侧面转到上方\n侧面最容易看清机头到尾桨的距离。转到上方，主旋翼的跨度和座舱宽度才一目了然。可以在展台点正中的直升机，拖动换个角度检查这两处比例。"
+    "label": "Three.js × Blender · 骨骼动画",
+    "summary": "在同一副骨架上，我用原生脚本和 Blender Skills 分别编排了一次短扑。逐帧看，哪一版蓄力更深，哪一版先离地？",
+    "detail": "我还把动作放回 Three.js，核对网页里看到的姿态和 Blender 里的差别。",
+    "sceneTitle": "镰刀虫 · 动作对照",
+    "sceneNote": "切换 A、B 看同一时刻的两种动作。暂停后，转到侧面看前镰、腹部和脚尖的位置。",
+    "url": "./blender/index.html",
+    "action": "看完整调研",
+    "cover": "./blender/attack.webp",
+    "sceneCover": "./blender/attack.webp",
+    "scene": "./blender/insect.glb",
+    "keywords": "Blender Skills Three.js ThreeJS 燕子 镰刀虫 虫兽 绑骨 骨骼动画 导出 GLB 回读 Cycles 3D 技术调研"
   },
   {
     "id": "mazu",

@@ -60,9 +60,11 @@
 
 首页的 3D 走马灯每隔约 7.2 秒转一格。左右拖动展台或点两侧作品可以切换，点正中作品近看。选择作品后停在原位，点播放按钮继续轮播。新加入的 GLB 默认使用原件上展台，大模型建议另存一份轻量副本，按 [展台代码](../scripts/scenes/carousel.mjs) 中的 `miniature` 设置朝向和比例。新网页场景可单独提供立体模型，否则展台显示预览图。
 
-带有 `scene` 的作品按清单顺序进入 `#scenes`。只展示模型时，选「3D 场景」栏目，填入站内路径，如 `./assets/scenes/well.glb`。已有游戏可以保留原栏目和 `url`，额外填写 `./mazu/index.html?orbit=1` 这样的场景入口。网页须实现旋转、缩放和复位等交互。直接分享某件作品用 `#scenes/well`，其中 `well` 是条目 ID。`scenes` 是栏目保留名。
+带有 `scene` 的作品按清单顺序进入 `#scenes`。只展示模型时，选「3D 场景」栏目，填入站内路径，如 `./assets/scenes/linmo.glb`。已有游戏可以保留原栏目和 `url`，额外填写 `./mazu/index.html?orbit=1` 这样的场景入口。网页须实现旋转、缩放和复位等交互。直接分享某件作品用 `#scenes/linmo`，其中 `linmo` 是条目 ID。`scenes` 是栏目保留名。
 
-五件程序建模作品使用 `./site/scenes/model.html?orbit=1#room` 这类路径。末尾的模型名可选 `room`、`shanhai`、`farm`、`stringlight`、`fireworks`。外部分享用首页地址加 `#scenes/room` 或 `#scenes/shanhai` 等作品锚点。它们各有一张近看实拍图，在 `assets/scenes/` 中按模型名存放。
+程序建模作品使用 `./site/scenes/model.html?orbit=1#room` 这类路径。当前展品可选 `room`、`shanhai`、`stringlight`、`fireworks`。外部分享用首页地址加 `#scenes/room` 或 `#scenes/shanhai` 等作品锚点。
+
+镰刀虫用 `#scenes/blender` 分享展台，用 `?view=model#scenes/blender` 直接切换两段骨骼动画。[调研页](../blender/index.html) 的三个标签可分别分享 `#motion`、`#web`、`#export`。旧展品 `farm`、`well`、`tree`、`hawk` 缺席时，其首页锚点转到该调研。
 
 预览时在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，访问 `http://127.0.0.1:8000/#scenes`。直接双击站点首页时，浏览器可能阻止 GLB 加载。发布后访客能够下载模型文件，提交前检查公开范围、贴图和附加数据。
 

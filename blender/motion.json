@@ -1,0 +1,131 @@
+{
+  "units": "Blender units; rest height 1.60",
+  "samples": 181,
+  "method": "Skinned world surfaces each integer frame. Limb intersection uses triangles with at least two majority-weight vertices in that body segment. Sole minimum and toe-tip displacement are distinct tests.",
+  "groups": {
+    "A": {
+      "first_11_frames_vertex_max_error": 0.0,
+      "forward_end_units": 0.8500001430511475,
+      "pre_lunge_drop_units": 0.3720000982284546,
+      "floor_min_z": -2.086162567138672e-07,
+      "airborne_both_above_0_01": [
+        [
+          98,
+          117
+        ]
+      ],
+      "max_minimum_sole_height": 0.2566659450531006,
+      "blade_body_intersection_frames": {
+        "l": [],
+        "r": []
+      },
+      "blade_body_triangles": [
+        3439,
+        422,
+        432
+      ],
+      "max_joint_degrees_per_frame": {
+        "Head_9": [
+          3.1347093431618283,
+          16
+        ],
+        "Claw.l_11": [
+          8.680098949160161,
+          103
+        ],
+        "Claw.r_21": [
+          15.497935095656374,
+          120
+        ],
+        "Torso_43": [
+          3.2887448365410137,
+          138
+        ]
+      },
+      "toes_during_contact": {
+        "ll": {
+          "frames": 145,
+          "p95_horizontal_step": 8.306478775921278e-07,
+          "max_horizontal_step": 0.008848304860293865
+        },
+        "lr": {
+          "frames": 145,
+          "p95_horizontal_step": 7.129714276743471e-07,
+          "max_horizontal_step": 0.00916386116296053
+        },
+        "rl": {
+          "frames": 141,
+          "p95_horizontal_step": 0.00030277977930381894,
+          "max_horizontal_step": 0.009276489727199078
+        },
+        "rr": {
+          "frames": 141,
+          "p95_horizontal_step": 0.00029444886604323983,
+          "max_horizontal_step": 0.009016063995659351
+        }
+      }
+    },
+    "B": {
+      "first_11_frames_vertex_max_error": 3.5762786865234375e-07,
+      "forward_end_units": 0.9350000619888306,
+      "pre_lunge_drop_units": 0.278999924659729,
+      "floor_min_z": -5.245208740234375e-06,
+      "airborne_both_above_0_01": [
+        [
+          93,
+          109
+        ]
+      ],
+      "max_minimum_sole_height": 0.20971491932868958,
+      "blade_body_intersection_frames": {
+        "l": [],
+        "r": []
+      },
+      "blade_body_triangles": [
+        3439,
+        422,
+        432
+      ],
+      "max_joint_degrees_per_frame": {
+        "Claw.l_11": [
+          23.647033794398624,
+          108
+        ],
+        "Claw.r_21": [
+          38.727476537390366,
+          123
+        ],
+        "Head_9": [
+          2.7437557183726455,
+          97
+        ],
+        "Torso_43": [
+          3.559645506949352,
+          96
+        ]
+      },
+      "toes_during_contact": {
+        "ll": {
+          "frames": 150,
+          "p95_horizontal_step": 0.0012908398639410734,
+          "max_horizontal_step": 0.013652168214321136
+        },
+        "lr": {
+          "frames": 150,
+          "p95_horizontal_step": 0.0012908144854009151,
+          "max_horizontal_step": 0.013689606450498104
+        },
+        "rl": {
+          "frames": 151,
+          "p95_horizontal_step": 0.0005853244219906628,
+          "max_horizontal_step": 0.011686526238918304
+        },
+        "rr": {
+          "frames": 151,
+          "p95_horizontal_step": 0.0005852985777892172,
+          "max_horizontal_step": 0.011709967628121376
+        }
+      }
+    }
+  }
+}

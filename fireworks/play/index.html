@@ -53,7 +53,7 @@
     document.querySelector('#movie').href='../index.html?from=foyer'
   }
   document.querySelector('#stage').addEventListener('webglcontextlost',fallback)
-  import('./game.js').then(({start})=>{start();loading.hidden=true}).catch(err=>{console.error(err);fallback()})
+  import('./game.js?v=clock1').then(async ({start})=>{await start();loading.hidden=true}).catch(err=>{console.error(err);fallback()})
 </script>
 </body>
 </html>

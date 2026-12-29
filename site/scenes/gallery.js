@@ -18,7 +18,7 @@
     return '<button type="button" data-op="'+op+'" title="'+title+'" aria-label="'+title+'">'+icon(name)+'</button>';
   };
   const local=location.protocol==='file:';
-  const bundle=new URL('carousel.js?v=studio1',document.currentScript.src||location.href).href;
+  const bundle=new URL('carousel.js?v=lunge1',document.currentScript.src||location.href).href;
   async function engine(){
     if(!window.sceneTurntable)await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
@@ -253,7 +253,7 @@
       frame.onerror=failDetail;
       if(options.attach)options.attach(frame,x);
       else if(x.scene.endsWith('.glb')){
-        frame.src='./site/scenes/model.html?'+new URLSearchParams({id:x.id,src:x.scene});
+        frame.src='./site/scenes/model.html?'+new URLSearchParams({id:x.id,src:x.scene,v:'lunge1'});
       }else frame.src=x.scene;
       viewport.append(frame);
       expiry=setTimeout(failDetail,45000);

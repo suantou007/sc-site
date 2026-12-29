@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09121c">
+  <meta name="description" content="对照原生 Blender 与 Blender Skills 编排的镰刀虫短扑，逐帧验证 GLB 在 Three.js 中的动作与尺度。">
+  <title>Blender 技术调研 · 蒜头的小站</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="study.css">
+  <script src="study.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="../index.html#scenes/blender" class="back">←　返回 3D 展台</a>
+    <a href="../index.html?view=model#scenes/blender" class="orbit">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/></svg>
+      旋转模型，切换动作
+    </a>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="title">
+        <h1>Blender 技术调研</h1>
+        <p>用同一只镰刀虫，检验动作编排、网页渲染和模型导出。</p>
+      </div>
+      <nav aria-label="实验">
+        <a href="#motion" aria-current="page">短扑动作</a>
+        <a href="#web">Three.js 与 Blender</a>
+        <a href="#export">导出复查</a>
+      </nav>
+    </div>
+    <section data-page="motion" aria-labelledby="motion-title">
+      <div class="bench">
+        <div class="player">
+          <div class="bar">
+            <div class="modes" role="group" aria-label="观察部位">
+              <button data-camera="pair" aria-pressed="true">全身</button>
+              <button data-camera="detail" aria-pressed="false">前镰与脚尖</button>
+            </div>
+            <span class="stamp">60 FPS　/　3 秒</span>
+          </div>
+          <div class="labels">
+            <span><b>A</b>原生 Blender</span>
+            <span><b>B</b>Blender + Skills</span>
+          </div>
+          <div class="screen">
+            <video id="pair" playsinline muted preload="auto" poster="pair.webp" src="pair.mp4" aria-label="两版短扑动作全身同帧对照"></video>
+            <video id="detail" playsinline muted preload="none" poster="detail.webp" src="detail.mp4" aria-label="前镰与支撑足同帧对照" hidden></video>
+          </div>
+          <div class="transport">
+            <button id="play" type="button" aria-label="播放" title="播放">
+              <svg class="start" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9Z"/></svg>
+              <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16m12-16v16"/></svg>
+            </button>
+            <button id="prev" aria-label="上一帧" title="上一帧">‹</button>
+            <button id="next" aria-label="下一帧" title="下一帧">›</button>
+            <output id="frame" for="seek">097 / 181</output>
+            <label><span>速度</span>
+              <select aria-label="播放速度">
+                <option value=".25">0.25×</option>
+                <option value=".5" selected>0.5×</option>
+                <option value="1">1×</option>
+              </select>
+            </label>
+          </div>
+          <input type="range" min="1" max="181" step="1" value="97" id="seek" aria-label="选择帧">
+          <div class="cues" role="group" aria-label="动作关键帧">
+            <button data-frame="78">蓄力 <span>078</span></button>
+            <button data-frame="97" aria-pressed="true">起跳 <span>097</span></button>
+            <button data-frame="106">腾空 <span>106</span></button>
+            <button data-frame="115">落地 <span>115</span></button>
+            <button data-frame="123">挥镰 <span>123</span></button>
+            <button data-frame="181">收势 <span>181</span></button>
+          </div>
+          <p id="observation">B 已离地，A 的脚尖还贴着地面。</p>
+          <p id="video-error" hidden>当前浏览器无法逐帧播放，可打开<a href="pair.mp4">全身实录</a>或<a href="detail.mp4">局部实录</a>。</p>
+        </div>
+        <aside>
+          <h2 id="motion-title">加上 Skills，短扑有什么变化？</h2>
+          <p>我清掉原动作，保留相同的网格、材质和 85 根骨骼。两组都用 Blender Python 独立编排，B 组额外参考了 <a href="https://github.com/arjun988/blender-skills">Blender Skills</a> 的动画、战斗节奏和绑骨指南。</p>
+          <table>
+            <caption>逐帧测量结果</caption>
+            <thead><tr><th>比较项</th><th>A 原生</th><th>B Skills</th></tr></thead>
+            <tbody>
+              <tr><th>蓄力下沉 / 身高</th><td>23.25%</td><td>17.44%</td></tr>
+              <tr><th>终点前移 / 身高</th><td>53.13%</td><td>58.44%</td></tr>
+              <tr><th>双脚离地</th><td>20 帧</td><td>17 帧</td></tr>
+              <tr><th>前镰穿身</th><td>0 帧</td><td>0 帧</td></tr>
+            </tbody>
+          </table>
+          <p class="finding">A 蹲得更深，B 早 5 帧起跳、向前多扑了 10%。两版各做了一条动作，我还不能据此判断 Skills 能普遍提升动画质量。</p>
+        </aside>
+      </div>
+      <details>
+        <summary>我怎样测量蓄力、离地和穿插</summary>
+        <p>静止身高为 1.60 个 Blender 单位，前 11 帧保持同一姿势。我用骨盆的位置测量前移和下沉。A 向前 0.850、下沉 0.372，B 向前 0.935、下沉 0.279。</p>
+        <p>按 60 帧每秒采样，首尾共 181 帧。两脚最低点都高于地面 0.01 个单位才计为腾空。A 在第 98 至 117 帧离地，B 在第 93 至 109 帧离地。前镰和躯干按顶点的主要骨骼权重划分，逐帧检查三角面相交。零帧只表示按这个规则没有检出穿插。</p>
+        <p>把速度降到 0.25 倍，切到「前镰与脚尖」观察挥击。右前镰相邻两帧的最大转角，A 是 15.50°，B 是 38.73°。如果要让动作更连贯，我会先复查 B 的第 123 帧。</p>
+        <a href="motion.json">查看两组测量记录 ↗</a>
+      </details>
+    </section>
+    <section data-page="web" aria-labelledby="web-title" hidden>
+      <div class="bench">
+        <figure class="player layers">
+          <div class="bar"><strong>同机位对照</strong><span class="stamp">A 组　/　第 106 帧</span></div>
+          <div class="wipe">
+            <img src="three.webp" width="1440" height="1080" loading="lazy" alt="Three.js 中实时渲染的腾空姿态">
+            <img class="before" src="cycles.webp" width="1440" height="1080" loading="lazy" alt="Blender Cycles 渲染的同一帧">
+            <span class="left">Blender · Cycles</span><span class="right">Three.js</span>
+            <i aria-hidden="true"></i>
+            <input type="range" value="50" min="0" max="100" aria-label="调整 Blender 画面占比">
+          </div>
+          <figcaption>左右拖动分界线，看同一个姿势在两端的翅膜、腹部高光和落影。</figcaption>
+        </figure>
+        <aside>
+          <h2 id="web-title">从 Blender 到网页，动作还对得上吗？</h2>
+          <p>我把 A 组导出为 GLB，在 Three.js 中按原帧率回放。两边用同样的正交机位和取景范围，逐帧核对骨盆位置和模型高度。</p>
+          <table>
+            <caption>181 帧的最大偏差</caption>
+            <thead><tr><th>检查项</th><th>最大偏差</th><th>所在帧</th></tr></thead>
+            <tbody>
+              <tr><th>骨盆位置</th><td>1.45 × 10⁻⁷</td><td>103</td></tr>
+              <tr><th>模型高度</th><td>8.12 × 10⁻⁷</td><td>82</td></tr>
+            </tbody>
+          </table>
+          <p class="finding">两项偏差都小于百万分之一个场景单位。这个模型的动作和尺寸保住了。两边使用的灯光和渲染方式不同，材质观感还得回到网页里检查。</p>
+          <a href="transfer.csv" download>下载 181 帧对照数据 ↓</a>
+        </aside>
+      </div>
+      <details open>
+        <summary>建模选型时，我先用同一只燕子做了对照</summary>
+        <p>最早我用同一个目标，分别让 Three.js 和 Blender 生成一只燕子。对照时我把翅膀放大，看羽片如何分层、翼根有没有穿进身体，再看背部和腹部的颜色能否分开。只看正面，很容易把光影带来的层次当成模型细节。</p>
+        <p>如果要在网页里反复改部件的尺寸、数量和相对位置，我会先在 Three.js 里拼出结构。遇到有机曲面、拓扑、UV 和绑骨，我会在 Blender 里处理，再把 GLB 放回目标环境验证。这次镰刀虫用同一份资产复验，单独检查交付过程中发生了什么。</p>
+        <p>复验使用 Blender 5.1 与 Three.js r183。把 Blender 坐标转换成网页坐标 (X, Z, −Y)，按 (帧号 − 1) / 60 秒采样。骨盆误差取两个骨盆位置之间的直线距离，高度取两个网格蒙皮后的最高点减最低点。两项都在世界坐标下计算。</p>
+      </details>
+    </section>
+    <section data-page="export" aria-labelledby="export-title" hidden>
+      <div class="bench">
+        <figure class="player">
+          <div class="bar"><strong>交付文件回读</strong><span class="stamp">警戒动作　/　第 14 帧</span></div>
+          <img src="scale.webp" loading="lazy" width="1232" height="636" alt="同一标尺下，直接导出的虫兽高度为 8.10，修正父级变换以后高度为 1.56">
+          <figcaption>两份 GLB 分别居中拍摄，正交镜头宽度都设为 12 个 Blender 单位。</figcaption>
+        </figure>
+        <aside>
+          <h2 id="export-title">为什么导出后高度变成了原来的 5.19 倍？</h2>
+          <p>在更早的一次实验里，我给现有的潜行动作加了一版警戒动作。两组都能导出文件。按 Skills 的交付检查流程重新导入后，我才发现尺寸和位置都变了。</p>
+          <table>
+            <caption>修正共同父节点变换前后</caption>
+            <thead><tr><th>检查项</th><th>直接导出</th><th>修正后</th></tr></thead>
+            <tbody>
+              <tr><th>模型高度</th><td>8.10279</td><td>1.56169</td></tr>
+              <tr><th>双颚间距</th><td>0.91901</td><td>0.17713</td></tr>
+              <tr><th>动作数</th><td>2</td><td>2</td></tr>
+            </tbody>
+          </table>
+          <p class="finding">我会把“重新打开交付文件”列为固定检查项。修正共同父节点的变换后，双颚间距回到接近原工程的 0.17712，两段动作和 85 根骨骼也都保留了。</p>
+        </aside>
+      </div>
+      <details open><summary>下一次交付，我会按这个顺序检查</summary>
+        <p>先记录源工程的骨架、网格、动作列表和关键尺寸。再把导出的 GLB 放进空场景，用相同机位、相同帧号和相同标尺比较。最后放到实际运行的网页里，检查动作切换、落脚点和贴图。</p>
+      </details>
+    </section>
+  </main>
+  <footer id="source">
+    模型来自 DM-913（SuperKapoo913）的 <a href="https://sketchfab.com/3d-models/01323e4b2563430f9da85cd255b6e176">Insectoid Monster Rig</a>，采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可。短扑实验移除了原动画、统一了尺寸，并重新编排两版动作。早期交付实验保留原潜行动作，新增警戒动作。
+  </footer>
+</body>
+</html>
