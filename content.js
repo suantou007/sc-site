@@ -1,5 +1,34 @@
 window.entries = [
   {
+    "id": "linmo",
+    "section": "scenes",
+    "group": "games",
+    "type": "project",
+    "title": "林默故居 · 一屋三间",
+    "label": "建筑建模 · 妈祖小岛",
+    "summary": "从屋脊上的一排红瓦，到织布机上的一束经线，我把妈祖小岛里的林默故居拆成三间相通的屋子。",
+    "sceneTitle": "林默故居",
+    "cover": "./assets/scenes/linmo-inside.jpg",
+    "sceneCover": "./assets/scenes/linmo.jpg",
+    "scene": "./assets/scenes/linmo.glb",
+    "sceneNote": "点「掀开屋顶」看左侧织布房、中间供案和右侧寝室。切到白模，看看屋檐、门框和家具的结构。",
+    "action": "看建模手记",
+    "keywords": "湄洲岛 莆田 建筑建模 三开间 织布机 明间 3D 精模 屋顶 GLB",
+    "body": "在妈祖小岛里，玩家走进这座房子，可以在织布机旁织一段平安纹。我把它单独放到展台上，让人从平时走不到的地方看一看。\n\n## 一座房子，三个视角\n\n正面能看到连成一排的红瓦和三块门牌。把屋顶掀开，左边是织布房，中间摆着供案，右边是寝室。隔墙留出两道门，三间屋子就能走通。\n\n## 从颜色看到结构\n\n近看时选择白模，可以先看木作的厚度和屋檐的层次。换成线框后，屋瓦、梁柱和室内小件的网格都能单独看清。这是为游戏创作的场景，尺寸和布置都经过了风格化处理。",
+    "frames": [
+      {
+        "src": "./assets/scenes/linmo.jpg",
+        "title": "外观 · 连续的屋脊",
+        "caption": "从檐下看三间屋子的门窗和招牌。"
+      },
+      {
+        "src": "./assets/scenes/linmo-inside.jpg",
+        "title": "内部 · 三间相通",
+        "caption": "俯视织布机、供案与寝室的摆放。"
+      }
+    ]
+  },
+  {
     "id": "room",
     "section": "games",
     "title": "My Favorite Room",
@@ -58,7 +87,7 @@ window.entries = [
     "sceneTitle": "风车农场",
     "action": "读调研笔记",
     "source": "https://github.com/suantou007/sc-site/blob/main/scripts/scenes/farm.mjs",
-    "sceneNote": "点「吹一阵风」，看风车转快，花瓣从屋前掠过。等风停下来，再看看麦田和果树。",
+    "sceneNote": "绕到塔后看木廊和运果车，切换白模看屋瓦与麦穗的层次。点「吹一阵风」，叶轮会加速，花瓣从屋前掠过。",
     "body": "我把 Pastoral Dreams 的农场缩在一座圆台上。风吹来时，叶轮要转得更快，花瓣要飞过屋前，房子和麦田留在原地。怎么让这些东西一起出现在网页里？\n\n## 先把不动的放在一起\n我把麦田、果树、小羊和风车塔身的几何形状合并到一个网格里。叶轮单独保留，旋转时只需要改变它的角度。\n\n## 一份花瓣，25 条轨迹\n花瓣形状相同，位置和角度各不相同。我用 Three.js 的 InstancedMesh 让 25 枚花瓣共用几何和材质，分别更新每一枚的位置和朝向。\n\n回到展台，点正中的风车农场，再点「吹一阵风」。留意叶轮什么时候慢下来，花瓣又是怎么从屋前掠过去的。"
   },
   {
@@ -177,11 +206,11 @@ window.entries = [
     "section": "games",
     "group": "games",
     "type": "game",
-    "label": "多人地图 · 跨年灯舞广场",
-    "summary": "我把《跨年灯舞广场》从「造世界」搬到网页上，让朋友们能在同一片夜空下放烟花。",
-    "detail": "你可以在广场搬好烟花箱，一键齐放。朋友能在另一头看见你点的烟花，也能登上观景台，看蓝鲸从舞台上方游过。",
-    "url": "./fireworks/index.html",
-    "action": "看 30 秒实录",
+    "label": "跨年灯舞广场 · 单人试玩",
+    "summary": "在广场上挑一种烟花，点一下夜空，再放飞一排孔明灯。",
+    "detail": "我把多人地图改成了能直接玩的单人版。你可以上台跳舞，或者打开 80 秒烟花秀，看蓝鲸从舞台上方游过。",
+    "url": "./fireworks/play/index.html",
+    "action": "试玩烟花地图",
     "video": "./fireworks/preview.mp4",
     "duration": "00:11",
     "cover": "./fireworks/whale.webp",

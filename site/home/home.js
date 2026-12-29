@@ -36,20 +36,6 @@
 
     sourceFocus,
     toastTimer;
-  function store(k, val) {
-    try {
-      localStorage.setItem('sc.' + k, val);
-    } catch {}
-  }
-  function get(k) {
-    try {
-      return localStorage.getItem('sc.' + k);
-    } catch {
-      return null;
-    }
-  }
-  if (get('theme') === 'light') body.classList.add('light');
-
   const brand = '<a href="#home" class="brand"><img width="42" height="42" alt="" src="./logo.svg">蒜头的小站</a>';
   function contacts() {
     const phone=e(user.phone),email=e(user.email);
@@ -77,20 +63,10 @@
   }
   function masthead() {
     $('#mast').innerHTML = `<div class="wrap">${brand}${contacts()}<div class="head-links">
-      ${scenes.length ? '<a class="scene-jump" href="#scenes" aria-label="3D 场景" title="3D 场景">'+I('Box',17)+'<span>3D 场景</span></a>' : ''}
+      ${scenes.length ? '<a class="scene-jump" href="#scenes" aria-label="3D 建模与游戏" title="3D 建模与游戏">'+I('Box',17)+'<span>3D 建模</span></a>' : ''}
       <button class="search" data-search aria-label="站内搜索">${I('Search',17)}<span>搜索作品和文档</span><kbd>⌘ K</kbd></button>
       <a class="square" aria-label="苏畅的 GitHub" title="GitHub" href="${safe(user.github)}" ${out}>${I('Github',21)}</a>
-      <button class="square" data-audio aria-label="开启海浪声" aria-pressed="false" title="开启海浪声">${I('VolumeX', 17)}</button>
-      <button class="theme" data-theme></button></div></div>`;
-    theme();
-  }
-
-  function theme() {
-    const b = $('[data-theme]'),
-      light = body.classList.contains('light');
-    b.innerHTML = I(light ? 'Moon' : 'Sun', 18);
-    b.title = light ? '切换至夜间模式' : '切换至浅色模式';
-    b.setAttribute('aria-label', b.title);
+      </div></div>`;
   }
 
   function notice(s) {
@@ -108,7 +84,7 @@
       .map(x=>x.id==='mazu' && x.sceneTitle ? {...x,title:x.sceneTitle} : x);
     const projectURL = x=>{
       const original=x.url || x.source || videoFile(x);
-      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao|fireworks|assets\/tool)\/index\.html(?:\?[^#]*)?$/.test(original);
+      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao|fireworks\/play|assets\/tool)\/index\.html(?:\?[^#]*)?$/.test(original);
       return local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
     };
     const screen = x=>{
@@ -198,13 +174,14 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const actionable = !u.startsWith('#');
     const label = x.url && x.url !== file ? x.action || '打开作品' : actionable ? 'GitHub' : x.action || '查看详情';
     const cover = project ? {...x,cover:x.id==='stringlight'?x.cover:x.sceneCover||x.cover,featured:false} : x;
+    const recording='./fireworks/index.html'+(project?'?from=foyer':'');
     const sample = x.frames && !project && !study;
     const head = file
       ? `<button class="sleeve" data-watch="${e(x.id)}" aria-label="播放${e(x.title)}预览">
       <video muted playsinline loop preload="none" aria-hidden="true" data-src="${safe(file)}"></video>
       ${art(layout==='compact' && x.poster ? {...x,cover:x.poster} : x)}
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
-      <a class="expand-clip" href="${layout==='scene' && ['stringlight','fireworks'].includes(x.id) ? safe(u) : '#'+e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
+      <a class="expand-clip" href="${x.id==='fireworks' ? recording : layout==='scene' && x.id==='stringlight' ? safe(u) : '#'+e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
       : link(sample?'#'+x.id:u,art(cover),'sleeve',`aria-label="${e(sample?'打开样例':label)} · ${e(x.title)}"`);
     const notes = x.id==='tool' ? link('./assets/tool/report.html',I('NotebookText',16)+'报告样例','note-link') :
       x.frames && !file && !study ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
@@ -216,8 +193,9 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       const live=project?'./stringlight/live.html?from=foyer':'./stringlight/live.html';
       actions = primary + link(live,I('Music2',16)+'实时光效','note-link','aria-label="导入音乐体验实时光效"') + (project ? notes : '');
     }
-    if(project && x.id==='fireworks'){
-      actions += link('#scenes/fireworks',I('Box',16)+'旋转蓝鲸','note-link');
+    if(x.id==='fireworks'){
+      actions += link(recording,I('Play',16)+'30 秒实录','note-link');
+      if(project)actions += link('#scenes/fireworks',I('Box',16)+'旋转蓝鲸','note-link');
     }
     if(x.id==='wenxiang'){
       const mode=(scene,text)=>link(u+(u.includes('?')?'&':'?')+'scene='+scene,e(text)+I('ArrowRight',15),'go');
@@ -456,7 +434,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       const q = input.value.trim().toLowerCase().split(/\s+/);
       const items = [
         ...(scenes.length ? [{
-          title: '3D 场景', summary: '旋转、缩放，近看 '+scenes.length+' 件作品',
+          title: '3D 建模与游戏', summary: '旋转、缩放，近看 '+scenes.length+' 件作品',
           keywords: '3D场景', type: 'project', id: 'scenes', group: 'games',
         }] : []),
         ...list,
@@ -504,62 +482,6 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     };
     input.focus();
     change();
-  }
-  let sound;
-  async function toggleAudio() {
-    const b = $('[data-audio]');
-    if (!b) return;
-    if (sound) {
-      stopSound();
-      return;
-    }
-    try {
-      const ctx = new AudioContext();
-      sound = ctx;
-      await ctx.resume();
-      if (sound !== ctx) return;
-      const noise = ctx.createBuffer(1, ctx.sampleRate * 9, ctx.sampleRate);
-      const data = noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      const s = ctx.createBufferSource();
-      s.buffer = noise;
-      s.loop = true;
-      const f = ctx.createBiquadFilter();
-      f.type = 'lowpass';
-      f.frequency.value = 730;
-      f.Q.value = 0.35;
-      const gain = ctx.createGain();
-      gain.gain.value = 0.14;
-      const wave = ctx.createOscillator(),
-        swell = ctx.createGain();
-      wave.frequency.value = 0.105;
-      swell.gain.value = 0.092;
-      wave.connect(swell).connect(gain.gain);
-      const master = ctx.createGain();
-      master.gain.value = 0;
-      master.gain.linearRampToValueAtTime(1, ctx.currentTime + 1);
-      s.connect(f).connect(gain).connect(master).connect(ctx.destination);
-      s.start();
-      wave.start();
-      b.setAttribute('aria-pressed', 'true');
-      b.title = '关闭海浪声';
-      b.setAttribute('aria-label', b.title);
-      b.innerHTML = I('Volume2', 17);
-    } catch {
-      stopSound();
-      notice('当前浏览器无法播放海浪声');
-    }
-  }
-  function stopSound() {
-    if (sound) sound.close().catch(() => {});
-    sound = null;
-    const b = $('[data-audio]');
-    if (b) {
-      b.title = '开启海浪声';
-      b.setAttribute('aria-label', b.title);
-      b.setAttribute('aria-pressed', 'false');
-      b.innerHTML = I('VolumeX', 17);
-    }
   }
   function route() {
     const work=new URLSearchParams(location.search).get('work');
@@ -618,12 +540,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     else if ('copy' in d) copyContact(hit);
     else if ('close' in d) dismiss();
     else if ('search' in d) search();
-    else if ('audio' in d) toggleAudio();
-    else if ('theme' in d) {
-      body.classList.toggle('light');
-      store('theme', body.classList.contains('light') ? 'light' : 'dark');
-      theme();
-    } else if ('top' in d) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else if ('top' in d) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   document.addEventListener('click', action);
   document.addEventListener(
@@ -651,7 +568,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     }
   });
   window.addEventListener('hashchange', route);
-  window.addEventListener('pagehide', () => { suspended = true; refreshClips(); stopSound(); });
+  window.addEventListener('pagehide', () => { suspended = true; refreshClips(); });
   window.addEventListener('pageshow', () => { suspended = false; refreshClips(); });
   document.addEventListener('visibilitychange', refreshClips);
   reducedMotion.addEventListener('change', refreshClips);

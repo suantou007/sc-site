@@ -67,19 +67,19 @@ async function miniature(entry,hall,media){
   if(builtIn)return builtIn;
   if(entry.id==='earth')return souvenirs(hall);
   const id=entry.id;
-  const source=['well','tree','hawk','mazu'].includes(id)
+  const source=['well','tree','hawk','mazu','linmo'].includes(id)
     ? './assets/scenes/mini/'+id+'.glb' : entry.scene;
   if(!source.endsWith('.glb'))throw Error('No miniature');
   const {scene:model}=await loader.loadAsync(media(source));
   const bounds=new T.Box3().setFromObject(model,true);
   const size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3());
-  const diameter=({well:3.22,hawk:4.02,tree:3.4,mazu:3.85})[id]||3.28;
+  const diameter=({well:3.22,hawk:4.02,tree:3.4,mazu:3.85,linmo:3.92})[id]||3.28;
   const scale=Math.min(diameter/Math.max(size.x,size.z),2.94/size.y);
   const root=new Group();
   root.add(model);
   root.scale.setScalar(scale);
   model.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z));
-  root.rotation.y=({well:-.58,tree:-.46,hawk:-.94,mazu:0})[id]||0;
+  root.rotation.y=({well:-.58,tree:-.46,hawk:-.94,mazu:0,linmo:.41})[id]||0;
   const holder=new Group();
   holder.add(root);
   if(['tree','well','hawk'].includes(id)){
@@ -159,8 +159,8 @@ window.sceneTurntable=async function(mount,entries,media){
     const {clientWidth:w,clientHeight:h}=mount;
     if(!w||!h)return;
     const phone=w<=640;
-    const span=Math.max(5.82,(phone?7.05:10.24)*h/w);
-    const distance=9.25, pitch=.307, y=phone?1.39:1.44;
+    const span=Math.max(5.42,(phone?6.64:9.64)*h/w);
+    const distance=9.25, pitch=.30, y=phone?1.51:1.56;
     lens.fov=2*Math.atan(span/(2*distance))*180/Math.PI;
     lens.position.set(0,y+distance*Math.sin(pitch),zCenter+radius+distance*Math.cos(pitch));
     lens.lookAt(0,y,zCenter+radius);

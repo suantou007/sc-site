@@ -35,11 +35,11 @@ docs/                   内容指南、设计决策和本说明
 
 ## 场景预览
 
-[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。九件作品共用一个 Three.js 场景。展厅、地板和纪念物沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
+[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。展品共用一个 Three.js 场景。展厅、地板和纪念物沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
 
 [exhibits.mjs](../scripts/scenes/exhibits.mjs) 统一创建小房间、青玉盘龙、风车农场和弦光花阵，展台与近看都使用同一份几何和材质。它们分别来自 `44de4a7` 的 `museum/mini-room.js`、`shanhai.js`、`farm.js`、`exhibits.js`。近看的开关灯、日月、阵风和花瓣开合由 [model.mjs](../scripts/scenes/model.mjs) 调用。首屏的钟山烛龙实时预览仍使用 `museum/zhulong/`。
 
-展台上的小岛模型从公开试玩场景提取，井、树和直升机使用合并网格并压缩贴图的副本，见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
+林默故居从建模工程导出，近看保留 RoofFront 和 RoofBack 两组屋顶，缩略版合并为四个绘制批次。展台上的小岛模型从公开试玩场景提取，井、树和直升机使用合并网格并压缩贴图的副本，见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
 
 [蓝鲸巡游](../scripts/scenes/fireworks.mjs) 使用《跨年灯舞广场》中的[蓝鲸曲面](../scripts/scenes/whale-data.mjs)生成 7,168 个灯位。两种视图共用摆尾、喷水和涟漪，近看时可调喷水强度。
 
@@ -47,7 +47,7 @@ docs/                   内容指南、设计决策和本说明
 
 | 路径 | 身份与维护方式 |
 | --- | --- |
-| [fireworks/](../fireworks/) | 跨年灯舞广场的分段实录。更新视频时同步调整章节起点与缩略图 |
+| [烟花地图试玩](../fireworks/play/) · [实录](../fireworks/) | 单人试玩依赖本地 Three.js 和 scripts/scenes 下的 fireworks.mjs、whale-data.mjs。分段实录展示原版多人地图。更新视频时同步调整章节起点与缩略图 |
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
 | [earth/](../earth/) | Earth Online 3D 展厅《沿途的光》。展环通过 `?preview=1` 调用同一渲染器。旧馆藏页保留为 [collection.html](../earth/collection.html) |
 | [mazu/](../mazu/) | 《妈祖寄福》Three.js 单文件体验与预览实录。发布版只保留渲染需要的模型数据，使用原工程重新构建时须移除编辑器脚本与元数据，保留目录内许可 |
