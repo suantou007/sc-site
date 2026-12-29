@@ -55,6 +55,10 @@ git push -u origin HEAD
 
 本次接手的是[网页单人试玩](fireworks/play/)。[多人版实录](fireworks/)单独保留。请维护者确认后，直接把下面的问题改成操作说明。
 
+**请先确认首次进入广场时画面是否停住。** 在 `67062f3` 用本地 Chrome 从首页展环进入，或在模拟触屏下直开试玩，都出现了广场画面，但点击「看烟花秀」后倒计时为空。控制台报错 `Cannot read properties of undefined (reading '0')`，位置在 [truss-rig.js 第 128 行](fireworks/play/plaza/truss-rig.js#L128)。
+
+[首帧和后续帧](fireworks/play/game.js#L244-L260)分别取自 `performance.now()` 和动画回调。按当前逻辑依次传入 1000 ms 和 970 ms，累计时间会变成 −0.014 秒，[灯光配色下标](fireworks/play/plaza/truss-rig.js#L145-L146)变成 −1，可复现同一错误。能否让首帧也由 `requestAnimationFrame` 启动，并复测冷启动后的移动和倒计时？
+
 1. **在哪里改玩法？** [主程序](fireworks/play/game.js)和[广场、烟花与演出脚本](fireworks/play/plaza/)可以直接在这里维护吗？如果还会从原工程同步，哪些文件会被覆盖，怎样保留网页版的改动？
 2. **怎样复现蓝鲸的构建？** 试玩直接加载[蓝鲸源码](scripts/scenes/fireworks.mjs)，展台和近看使用打包文件。[构建说明](docs/architecture.md#场景预览)指定了 Three.js 版本，能否补上当前使用的 Node.js、esbuild 版本，以及在新电脑上重建并核对两份产物的命令？
 3. **换电脑时去哪里看迭代理由？** 调整玩法或 80 秒烟花秀的节奏时，是否把原因、要保留的效果和对应 PR 写进[决策记录](docs/decisions.md)？尚未合并的改动，是否在草稿 PR 里注明工作分支、已验证的操作和剩余问题？
