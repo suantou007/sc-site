@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060e1e">
+  <title>跨年灯舞广场 · 烟花地图 · 蒜头的小站</title>
+  <meta name="description" content="我把跨年灯舞广场从造世界搬到了网页。在同一间房里点烟花、放孔明灯，抬头看蓝鲸游过舞台。">
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="show.css">
+  <script src="show.js" defer></script>
+</head>
+<body>
+  <header>
+    <a id="back" href="../index.html#scenes/fireworks">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+      <span>返回 3D 展台</span>
+    </a>
+    <span class="edition">苏畅<span> / </span>多人烟花地图</span>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>跨年灯舞广场
+          <svg class="bloom" viewBox="0 0 80 68" aria-hidden="true">
+            <g id="burst">
+              <path id="spark" d="M27 18Q26 13 27 8 M28 4V3 M31 19Q34 13 38 12"/>
+              <use href="#spark" transform="rotate(60 27 27)"/>
+              <use href="#spark" transform="rotate(120 27 27)"/>
+              <use href="#spark" transform="rotate(180 27 27)"/>
+              <use href="#spark" transform="rotate(240 27 27)"/>
+              <use href="#spark" transform="rotate(300 27 27)"/>
+            </g>
+            <use href="#burst" transform="translate(43 24) scale(.65)" stroke="#93e9fc"/>
+            <path d="M12 66q2-12 8-16m23 15 8-10M54 5v9m-4-5h8"/>
+          </svg>
+        </h1>
+        <p>我把「造世界」里的跨年地图搬到了网页上。你在广场点燃烟花，朋友在观景台也能看见。同一场演出，每个人都能自己选视角。</p>
+      </div>
+      <a class="model" href="../index.html#scenes/fireworks">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/></svg>
+        近看 3D 蓝鲸
+      </a>
+    </div>
+    <section class="show" aria-label="跨年灯舞广场游戏实录">
+      <div class="screen">
+        <video muted playsinline controls preload="metadata" poster="whale.webp" src="show.mp4"
+          aria-label="跨年烟花地图，30 秒无声实录，右侧或下方可选择片段">
+          <a href="show.mp4">打开实录</a>
+        </video>
+        <div class="caption">
+          <span>游戏实录</span>
+          <span>无声 · 30 秒</span>
+          <a href="show.mp4" id="fallback" hidden>直接打开视频 ↗</a>
+        </div>
+      </div>
+      <nav aria-label="跳到实录片段">
+        <button data-start="0" aria-current="true">
+          <img src="plaza.webp" alt="">
+          <span><b>走进广场</b><small>沿舞台往前跑，抬头看孔明灯。</small></span><time>00:00</time>
+        </button>
+        <button data-start="6">
+          <img src="year.webp" alt="">
+          <span><b>点亮 2027</b><small>烟花一散，金色的数字就浮了出来。</small></span><time>00:06</time>
+        </button>
+        <button data-start="12">
+          <img src="whale.webp" alt="">
+          <span><b>蓝鲸巡游</b><small>7,168 个灯点汇成一头蓝鲸。</small></span><time>00:12</time>
+        </button>
+        <button data-start="22.5">
+          <img src="jelly.webp" alt="">
+          <span><b>水母烟花</b><small>光环先绽开，再从边缘垂下银丝。</small></span><time>00:22</time>
+        </button>
+        <button data-start="25.5">
+          <img src="wish.webp" alt="">
+          <span><b>新年快乐</b><small>把最后一句祝福写在夜空里。</small></span><time>00:25</time>
+        </button>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

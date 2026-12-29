@@ -1,4 +1,5 @@
-// The four original sculptures share their geometry between the hall and the close-up.
+// The original sculptures share their geometry between the hall and the close-up.
+import {buildFireworks} from './fireworks.mjs';
 import {buildRoom} from './room.mjs';
 import {buildDragon} from './dragon.mjs';
 import {buildFarm} from './farm.mjs';
@@ -16,6 +17,7 @@ export function createExhibit(id){
       dragon.rotation.y=.21;
       return dragon;
     }
+    case 'fireworks': return buildFireworks();
     case 'farm': return buildFarm();
     case 'stringlight': return buildStringlight();
     default: return null;

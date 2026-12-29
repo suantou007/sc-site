@@ -23,7 +23,7 @@
 
   const cardSections = {games:'游戏与互动', scenes:pages.scenes, fun:'视频与趣味实验', tools:'工具与开源项目'};
   const sceneSource = path => typeof path==='string' &&
-    /^\.\/(?:(?:[\w-]+\/)*[\w.-]+(?:\.glb|\.html\?orbit=1)|site\/scenes\/model\.html\?orbit=1#(?:room|shanhai|farm|stringlight))$/.test(path);
+    /^\.\/(?:(?:[\w-]+\/)*[\w.-]+(?:\.glb|\.html\?orbit=1)|site\/scenes\/model\.html\?orbit=1#(?:room|shanhai|farm|stringlight|fireworks))$/.test(path);
 
   const personalOrder = ['aboutme', 'manual', 'letter'];
   // For a regular work, an optional section overrides the inferred placement.

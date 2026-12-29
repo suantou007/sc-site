@@ -172,6 +172,27 @@ window.entries = [
     "ring": 4
   },
   {
+    "id": "fireworks",
+    "title": "跨年烟花地图",
+    "section": "games",
+    "group": "games",
+    "type": "game",
+    "label": "多人地图 · 跨年灯舞广场",
+    "summary": "我把《跨年灯舞广场》从「造世界」搬到网页上，让朋友们能在同一片夜空下放烟花。",
+    "detail": "你可以在广场搬好烟花箱，一键齐放。朋友能在另一头看见你点的烟花，也能登上观景台，看蓝鲸从舞台上方游过。",
+    "url": "./fireworks/index.html",
+    "action": "看 30 秒实录",
+    "video": "./fireworks/preview.mp4",
+    "duration": "00:11",
+    "cover": "./fireworks/whale.webp",
+    "scene": "./site/scenes/model.html?orbit=1#fireworks",
+    "sceneTitle": "烟花地图 · 蓝鲸巡游",
+    "sceneCover": "./fireworks/sculpture.webp",
+    "sceneNote": "点「近看作品」，转到鲸尾，看看 7,168 个灯点怎样跟着尾鳍摆动。",
+    "keywords": "跨年灯舞广场 元旦 2027 新年 烟花秀 烟花地图 孔明灯 光环水母 蓝鲸 无人机编队 多人联机 抖音造世界 Hamlet",
+    "ring": 10
+  },
+  {
     "id": "yuexinmao",
     "title": "月薪猫 · AI 口播实验",
     "summary": "我在 Codex 里用 Sound 给同一份讲解稿配了两版人声，想听听哪一版更像朋友在聊天。",
