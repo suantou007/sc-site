@@ -116,7 +116,9 @@ async function main(){
   const camera=new T.PerspectiveCamera(30,1,.035,45);
   const target=new T.Vector3(0,height*(id==='fireworks' ? .20 : original ? .38 : isHawk ? .25 : .41),0);
   const homeTarget=target.clone();
-  let yaw,pitch,zoom,auto=false,paused=false,draw=0,last=0;
+  const homeYaw=insect?-1.05:house?-.34:id==='stringlight'?-.29:original?0:isHawk?.91:.64;
+  let yaw,goalYaw,pitch,zoom,auto=false,paused=false,draw=0,last=0;
+  let sliderDegrees=null,reported;
   let time=0,angle=0,windUntil=0,level=0,setting=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let running=false,animateClip;
@@ -180,9 +182,31 @@ async function main(){
   }
   const moon=new T.Color();
   const clamp=T.MathUtils.clamp;
+  function setBearing(degrees){
+    auto=false;
+    sliderDegrees=clamp(degrees,-180,180);
+    // Choose the nearest copy of this heading even after several full turns.
+    const delta=(homeYaw+sliderDegrees*pi/180-goalYaw)%(2*pi);
+    goalYaw+=Math.abs(delta)>pi ? delta-Math.sign(delta)*2*pi : delta;
+  }
+  function reportBearing(){
+    if(reported===undefined)return;
+    // The slider owns its thumb while the camera catches up. Keep the two
+    // endpoints distinct, even though they describe the same physical pose.
+    if(sliderDegrees!==null && yaw!==goalYaw)return;
+    let degrees=Math.round(sliderDegrees??((yaw-homeYaw)*180/pi))%360;
+    if(Math.abs(degrees)>180)degrees-=Math.sign(degrees)*360;
+    if(sliderDegrees===null&&Math.abs(degrees)===180&&Math.abs(reported)===180)degrees=reported;
+    if(degrees===reported)return;
+    reported=degrees;
+    notify('bearing:'+degrees);
+  }
   function reset(){
     target.copy(homeTarget);
-    yaw=insect?-1.05:house?-.34:id==='stringlight'?-.29:original?0:isHawk?.91:.64;
+    auto=false;sliderDegrees=null;
+    // Reset can interrupt a slider move before its final value was reported.
+    if(reported!==undefined)reported=null;
+    yaw=goalYaw=homeYaw;
     pitch=id==='fireworks' ? .45 : house ? .30 : original ? .32 : isHawk ? .36 : .27;
     zoom=1;angle=0;
   }
@@ -199,7 +223,13 @@ async function main(){
         angle+=dt*.4;
         yaw+=(Math.sin(angle)-Math.sin(prev))*.58;
       }else yaw+=dt*.19;
+      goalYaw=yaw;
+    }else if(yaw!==goalYaw){
+      const rate=sliderDegrees===null?20:44;
+      yaw+=(goalYaw-yaw)*(1-Math.exp(-dt*rate));
+      if(reduced.matches||Math.abs(goalYaw-yaw)<.00075)yaw=goalYaw;
     }
+    reportBearing();
     if(house&&level!==setting){
       level+=(setting-level)*(reduced.matches?1:1-Math.exp(-dt*5));
       if(Math.abs(setting-level)<.001)level=setting;
@@ -231,7 +261,8 @@ async function main(){
     if(finish!=='color')for(const {mesh} of solids)mesh.material=finish==='clay'?clay:depth;
     renderer.render(stage,camera);
     if(finish!=='color')for(const item of solids)item.mesh.material=item.original;
-    if(auto||running||level!==setting||time<windUntil||(!reduced.matches&&model.userData.tick))request();
+    if(auto||yaw!==goalYaw||running||level!==setting||time<windUntil||(!reduced.matches&&model.userData.tick))request();
+    else last=0;
   }
   function request(){if(!draw&&!paused)draw=requestAnimationFrame(paint)}
   function resize(){
@@ -258,7 +289,8 @@ async function main(){
   canvas.onpointerdown=e=>{
     if(e.button!==0)return;
     canvas.setPointerCapture(e.pointerId);
-    held.set(e.pointerId,e);auto=false;notify('manual');
+    goalYaw=yaw;sliderDegrees=null;
+    held.set(e.pointerId,e);auto=false;notify('manual');request();
   };
   canvas.onpointermove=e=>{
     const old=held.get(e.pointerId);
@@ -268,6 +300,7 @@ async function main(){
     if(before>0)zoomBy(distance()/before);
     if(held.size===1){
       yaw-=(e.x-old.x)*5/Math.max(310,innerWidth);
+      goalYaw=yaw;
       const lift=house?.77*level:0;
       pitch=clamp(pitch+(e.y-old.y)*2.1/innerHeight,.04-lift,1.44-lift);
     }
@@ -282,13 +315,22 @@ async function main(){
   },{passive:false});
   addEventListener('message',e=>{
     if(e.source!==parent||e.origin!==origin||typeof e.data!=='string')return;
+    const bearing=/^orbit:bearing:([+-]?\d+(?:\.\d+)?)$/.exec(e.data);
+    if(bearing){
+      setBearing(Number(bearing[1]));
+      request();return;
+    }
     switch(e.data){
       case 'orbit:pause': paused=true;break;
       case 'orbit:resume': paused=false;last=0;break;
-      case 'orbit:spin': auto=true;break;
+      case 'orbit:spin':
+        if(!auto)angle=0;
+        auto=true;sliderDegrees=null;goalYaw=yaw;break;
       case 'orbit:stop': auto=false;break;
-      case 'orbit:left': yaw-=pi/7;break;
-      case 'orbit:right': yaw+=pi/7;break;
+      case 'orbit:left':case 'orbit:right':
+        auto=false;sliderDegrees=null;
+        goalYaw+=e.data==='orbit:left'?-pi/7:pi/7;
+        break;
       case 'orbit:reset': reset();break;
       case 'orbit:in': zoomBy(1.18);break;
       case 'orbit:out': zoomBy(1/1.18);break;
@@ -303,6 +345,7 @@ async function main(){
   resize();
   requestAnimationFrame(()=>{
     notify('ready');
+    reported=0;notify('bearing:0');
     if(triangles && id!=='stringlight')notify('mesh:'+Math.round(triangles));
   });
 }

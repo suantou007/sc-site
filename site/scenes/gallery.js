@@ -18,7 +18,7 @@
     return '<button type="button" data-op="'+op+'" title="'+title+'" aria-label="'+title+'">'+icon(name)+'</button>';
   };
   const local=location.protocol==='file:';
-  const bundle=new URL('carousel.js?v=worlds2',document.currentScript.src||location.href).href;
+  const bundle=new URL('carousel.js?v=steady1',document.currentScript.src||location.href).href;
   async function engine(){
     if(!window.sceneTurntable)await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
@@ -39,9 +39,10 @@
     const start=entries.findIndex(x=>x.id===options.start);
     let selected=Math.max(0,start),pos=selected,goal=selected,velocity=0;
     let view,initializing=false,inView=false,expanded=false,near=false,interacting=false;
-    let playing=options.autoplay!==false&&!reduced.matches&&start<0&&n>1;
-    let gesture,hover=-1,clock=0,idle=0,request=0,last=0,dirty=true;
+    let playing=options.autoplay===true&&!reduced.matches&&start<0&&n>1;
+    let gesture,hover=-1,timer=0,request=0,last=0,dirty=true;
     let frame,expiry,ready=false,spinning=false;
+    const ticks=count=>'<span aria-hidden="true">'+'<i></i>'.repeat(count)+'</span>';
     root.innerHTML=`
       <div class="sg-header">
         <h2 id="h-scenes">3D 建模与游戏</h2>
@@ -52,13 +53,18 @@
       </div>
       <div class="sg-stage">
         <div class="sg-window">
-          <div class="sg-turn" tabindex="0" role="group" aria-label="立体展台，方向键切换作品，空格暂停，回车近看"></div>
+          <div class="sg-turn" tabindex="0" role="group" aria-label="立体展台，方向键切换作品，空格开关轮播，回车近看"></div>
           <div class="sg-tag" hidden></div>
           <div class="sg-detail" hidden>
             <img class="sg-still" alt="" draggable="false">
             <div class="sg-viewport"></div>
             <div class="sg-toolbar" hidden>
-              <div>${control('left','向左转')}${control('spin','自动旋转')}${control('right','向右转')}</div>
+              <div class="sg-pan">
+                ${control('left','向左转')}
+                <label class="turn-scale sg-angle" hidden>${ticks(13)}<input type="range" min="-180" max="180" step="1" value="0" aria-label="转动模型"></label>
+                ${control('right','向右转')}
+                ${control('spin','自动旋转')}
+              </div>
               <div>${control('out','缩小')}${control('in','放大')}${control('reset','复位视角')}</div>
             </div>
             <button type="button" data-op="back">${icon('left')}返回展台</button>
@@ -86,6 +92,7 @@
             ${control('next','下一件')}
           </div>
           <div class="sg-tools">
+            <label class="turn-scale sg-scan">${ticks(n)}<input type="range" min="1" max="${n}" step="1" aria-label="选择展台作品"></label>
             <button type="button" data-op="detail">近看作品</button>
             ${control('auto','自动轮播')}
           </div>
@@ -96,6 +103,28 @@
     const feature=find('.sg-feature');
     const loading=find('.sg-loading'),retry=find('.sg-reload'),viewport=find('.sg-viewport');
     const op=name=>find('[data-op='+name+']');
+    const scan=find('.sg-scan input'),angle=find('.sg-angle input');
+    // Preview the turn while scrubbing. Only the committed choice needs a new card and video.
+    scan.oninput=()=>{
+      const i=Number(scan.value)-1;
+      scan.setAttribute('aria-valuetext',exhibit(entries[i]));
+      scan.title=exhibit(entries[i]);
+      move(nearest(i));
+    };
+    scan.onchange=()=>choose(Number(scan.value)-1,true);
+    scan.onpointercancel=()=>{
+      move(nearest(selected));
+      caption();
+    };
+    function bearing(value){
+      angle.value=value;
+      angle.setAttribute('aria-valuetext',value+'°');
+      angle.title=value+'°';
+    }
+    angle.oninput=()=>{
+      if(spinning)spin(false);
+      bearing(angle.value);send('bearing:'+angle.value);
+    };
     const modes=[...root.querySelectorAll('.sg-switch button')];
     modes.forEach((btn,i)=>btn.onclick=()=>inspect(i===1));
     const finishes=[...root.querySelectorAll('[data-view]')];
@@ -122,6 +151,8 @@
     function caption(){
       const x=entries[selected];
       find('.sg-index b').textContent=serial(selected+1);
+      scan.value=selected+1;scan.title=exhibit(x);
+      scan.setAttribute('aria-valuetext',exhibit(x));
       dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===selected)));
       const active=dots[selected];
       if(active&&rail.scrollWidth>rail.clientWidth){
@@ -136,18 +167,30 @@
       find('.sg-still').src=photo;
       if(!view)turn.style.backgroundImage='url("'+photo+'")';
     }
+    function schedule(){
+      clearTimeout(timer);
+      if(playing&&visible()&&!near&&!gesture&&!interacting&&!initializing){
+        timer=setTimeout(()=>go(goal+1,false),11000);
+      }
+    }
     function play(value){
-      playing=value&&n>1;idle=0;
-      label(op('auto'),playing?'stop':'spin',playing?'暂停轮播':'自动轮播');
+      playing=value&&n>1;interacting=false;
+      label(op('auto'),playing?'stop':'spin',playing?'停止自动轮播':'开启自动轮播');
+      op('auto').insertAdjacentHTML('beforeend',playing?'停止':'轮播');
       op('auto').setAttribute('aria-pressed',String(playing));
       feature.setAttribute('aria-live',playing?'off':'polite');
+      schedule();
+    }
+    function move(to){
+      goal=to;hover=-1;tag.hidden=true;
+      velocity=0;
+      if(near||reduced.matches||!view||!visible()){pos=goal;velocity=0}
       wake();
     }
     function go(to,manual){
       const i=wrap(to);
-      if(manual)play(false);
-      idle=0;goal=to;hover=-1;tag.hidden=true;
-      if(near||reduced.matches||!view||!visible()){pos=goal;velocity=0}
+      if(manual&&playing)play(false);
+      move(to);
       const changed=selected!==i;
       selected=i;
       if(changed){
@@ -155,12 +198,14 @@
         if(near)loadDetail();
       }
       if(changed||manual)options.onSelect?.(entries[i],manual);
-      wake();
+      schedule();
+    }
+    function nearest(i){
+      const base=Math.round(pos),diff=wrap(i-base);
+      return base+(diff>n/2?diff-n:diff);
     }
     function choose(i,manual){
-      if(i<0)return;
-      const base=Math.round(pos),diff=wrap(i-base);
-      go(base+(diff>n/2?diff-n:diff),manual);
+      if(i>=0)go(nearest(i),manual);
     }
     function wake(){
       if(!request&&visible()&&!near)request=requestAnimationFrame(tick);
@@ -168,34 +213,25 @@
     function tick(now){
       request=0;
       if(!visible()||near){last=0;return}
-      const drifting=playing&&hover<0&&!interacting&&!gesture&&!turn.matches(':focus-visible')&&!feature.matches(':focus-within')&&!rail.matches(':focus-within');
-      // Draw the idle sway at most 30 times a second. Swiping uses the display refresh rate.
-      if(last&&drifting&&pos===goal&&!dirty&&now-last<32){wake();return}
-      const elapsed=last?clamp((now-last)/1000,0,1):1/60;
-      const dt=Math.min(elapsed,.12);
+      const dt=last?clamp((now-last)/1000,0,.15):1/60;
       last=now;
-      if(drifting&&(view||!initializing)){
-        idle+=elapsed;
-        if(idle>7.2)go(goal+1,false);
-      }
       if(!gesture&&pos!==goal){
         // Critical damping and travel distances from the five-plinth rotunda.
-        const w=9.25,offset=pos-goal,v=velocity+w*offset,decay=Math.exp(-w*dt);
+        const w=20,offset=pos-goal,v=velocity+w*offset,decay=Math.exp(-w*dt);
         pos=goal+(offset+v*dt)*decay;
         velocity=(velocity-w*v*dt)*decay;
-        if(Math.abs(pos-goal)<.0004&&Math.abs(velocity)<.003){pos=goal;velocity=0}
+        if(Math.abs(pos-goal)<.002&&Math.abs(velocity)<.035){pos=goal;velocity=0}
       }
       if(view){
         if(dirty){view.resize();dirty=false}
-        if(drifting&&!reduced.matches)clock+=dt;
-        view.draw(pos,clock,hover);
+        view.draw(pos,0,hover,!!gesture?.drag||pos!==goal);
         turn.classList.add('drawn');
       }
-      if(!gesture&&(pos!==goal||drifting))wake();
+      if(!gesture&&pos!==goal)wake();
       if(!request)last=0;
     }
     function fallback(){
-      view=null;initializing=false;
+      view=null;initializing=false;schedule();
       turn.replaceChildren();turn.classList.remove('drawn');
       caption();
       if(!near){
@@ -211,13 +247,13 @@
         const create=await engine();
         view=await create(turn,entries,media);
         view.canvas.addEventListener('webglcontextlost',fallback,{once:true});
-        dirty=true;initializing=false;
+        dirty=true;initializing=false;schedule();
         if(!near)loading.hidden=true;
         wake();
       }catch(err){console.warn('3D turntable unavailable',err);fallback()}
     }
     function sync(){
-      last=0;
+      last=0;schedule();
       if(near){if(ready)send(visible()?'resume':'pause');return}
       if(!visible())return;
       if(!view&&!initializing&&retry.hidden){
@@ -234,7 +270,8 @@
     function spin(value){
       spinning=value;
       if(ready)send(value?'spin':'stop');
-      label(op('spin'),value?'stop':'spin',value?'暂停旋转':'自动旋转');
+      label(op('spin'),value?'stop':'spin',value?'暂停模型旋转':'自动旋转模型');
+      op('spin').setAttribute('aria-pressed',String(value));
     }
     function clean(){
       clearTimeout(expiry);ready=false;
@@ -251,14 +288,16 @@
       clean();retry.hidden=true;loading.hidden=false;
       loading.textContent='正在打开 3D 场景';
       const x=entries[selected];
-      spin(!reduced.matches);
+      spin(false);
+      find('.sg-angle').hidden=true;
+      bearing(0);
       frame=document.createElement('iframe');
       frame.title=x.title+' · 三维预览';frame.tabIndex=-1;
       frame.onerror=failDetail;
       if(options.attach)options.attach(frame,x);
       else if(x.scene.endsWith('.glb')){
-        frame.src='./site/scenes/model.html?'+new URLSearchParams({id:x.id,src:x.scene,v:'worlds2'});
-      }else frame.src=x.scene;
+        frame.src='./site/scenes/model.html?'+new URLSearchParams({id:x.id,src:x.scene,v:'steady1'});
+      }else frame.src=x.scene.replace('model.html?orbit=1#','model.html?orbit=1&v=steady1#');
       viewport.append(frame);
       expiry=setTimeout(failDetail,45000);
     }
@@ -307,7 +346,7 @@
     };
     retry.onclick=()=>near?loadDetail():init();
     stage.addEventListener('keydown',e=>{
-      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input[type=range]'))return;
       if(rail.contains(e.target)&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
         e.preventDefault();
         const next=({Home:0,End:n-1,ArrowLeft:wrap(selected-1),ArrowRight:wrap(selected+1)})[e.key];
@@ -344,45 +383,49 @@
     }
     turn.addEventListener('pointerdown',e=>{
       if(e.button!==0||gesture||!e.isPrimary)return;
-      gesture={x:e.clientX,y:e.clientY,start:pos,id:e.pointerId,last:e.clientX,at:e.timeStamp,drag:false};
+      if(playing)play(false);
+      gesture={x:e.clientX,y:e.clientY,start:pos,id:e.pointerId,hit:pick(e),
+        threshold:e.pointerType==='mouse'?5:9,moving:pos!==goal};
       turn.setPointerCapture(e.pointerId);aim(-1);velocity=0;
     });
-    turn.addEventListener('pointermove',e=>{
+    function track(e){
       const g=gesture;
       if(!g){
         if(e.pointerType==='mouse'&&view)aim(pick(e),e);
         return;
       }
-      if(e.pointerId!==g.id)return;
+      if(e.pointerId!==g.id||g.vertical)return;
       const d=e.clientX-g.x;
       if(!g.drag){
-        if(Math.abs(d)<6||Math.abs(d)<Math.abs(e.clientY-g.y))return;
-        g.drag=true;play(false);
+        if(Math.hypot(d,e.clientY-g.y)<g.threshold)return;
+        if(Math.abs(d)<=Math.abs(e.clientY-g.y)){g.vertical=true;return}
+        g.drag=true;turn.classList.add('dragging');
       }
-      const length=clamp(turn.clientWidth*.31,174,455);
+      const length=clamp(turn.clientWidth*.28,132,345);
       pos=g.start-d/length;
-      const front=wrap(Math.round(pos));
-      if(selected!==front){selected=front;caption()}
-      const v=(g.last-e.clientX)*1000/length/Math.max(10,e.timeStamp-g.at);
-      velocity=.42*velocity+.58*clamp(v,-6,6);
-      g.at=e.timeStamp;g.last=e.clientX;
+      // Commit the card and start its video only once, on release.
+      scan.value=wrap(Math.round(pos))+1;
       wake();
-    });
+    }
+    turn.addEventListener('pointermove',track);
     turn.addEventListener('pointerleave',()=>{if(!gesture)aim(-1)});
     function end(e){
       const g=gesture;
       if(!g||g.id!==e.pointerId)return;
-      gesture=null;
+      if(e.type==='pointerup')track(e);
+      gesture=null;turn.classList.remove('dragging');
       if(g.drag){
-        if(e.timeStamp-g.at>95||e.type!=='pointerup')velocity=0;
-        const momentum=e.pointerType==='touch' ? .055 : .085;
-        let at=Math.round(pos+momentum*velocity);
-        if(Math.abs(pos-g.start)>.17&&at===Math.round(g.start))at+=Math.sign(pos-g.start);
+        let at=goal;
+        if(e.type==='pointerup'){
+          at=Math.round(pos);
+          const dx=g.x-e.clientX;
+          if(at===Math.round(g.start)&&Math.abs(dx)>=(e.pointerType==='mouse'?14:20))at+=Math.sign(dx);
+        }
         go(at,true);
-      }else if(e.type==='pointerup'&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<9){
-        const i=pick(e);
-        if(i===selected&&Math.abs(pos-goal)<.08)inspect(true);
-        else if(i>=0)choose(i,true);
+        scan.value=selected+1;
+      }else if(e.type==='pointerup'&&!g.vertical&&g.hit>=0&&pick(e)===g.hit){
+        if(!g.moving&&g.hit===selected)inspect(true);
+        else choose(g.hit,true);
       }
       wake();
     }
@@ -391,7 +434,7 @@
     turn.addEventListener('wheel',e=>{
       if(e.ctrlKey)return;
       const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.25;
-      if(!horizontal&&!e.shiftKey&&!expanded&&!turn.matches(':focus-visible'))return;
+      if(!horizontal&&!e.shiftKey&&!expanded)return;
       const delta=horizontal?e.deltaX:e.deltaY;
       if(!delta)return;
       e.preventDefault();
@@ -402,18 +445,25 @@
       distance+=delta*(e.deltaMode===1?16:1);
       if(Math.abs(distance)>32)go(goal+Math.sign(distance),true);
     },{passive:false});
-    for(const area of [find('.sg-dock'),feature]){
-      area.onpointerenter=e=>{interacting=e.pointerType==='mouse';idle=0};
-      area.onpointerleave=()=>{interacting=false;wake()};
+    root.addEventListener('pointermove',e=>{
+      if(!playing||e.pointerType!=='mouse')return;
+      const over=!op('auto').contains(e.target);
+      if(over!==interacting){interacting=over;schedule()}
+    });
+    root.addEventListener('pointerleave',()=>{interacting=false;schedule()});
+    function manual(e){
+      if(playing&&!op('auto').contains(e.target))play(false);
     }
-    feature.addEventListener('focusout',wake);
-    rail.addEventListener('focusout',wake);
-    feature.addEventListener('click',()=>play(false));
-    turn.addEventListener('blur',wake);
+    root.addEventListener('focusin',manual);
+    root.addEventListener('pointerdown',manual);
     window.addEventListener('message',e=>{
       if(!frame||e.source!==frame.contentWindow||e.origin!==(local?'null':location.origin))return;
       if(e.data==='orbit:failed')failDetail();
-      if(e.data==='orbit:manual')spin(false);
+      if(e.data==='orbit:manual'&&spinning)spin(false);
+      if(ready&&typeof e.data==='string'&&/^orbit:bearing:-?\d+$/.test(e.data)){
+        find('.sg-angle').hidden=false;
+        if(!angle.matches(':active'))bearing(Number(e.data.split(':')[2]));
+      }
       if(ready&&typeof e.data==='string'&&/^orbit:mesh:\d+$/.test(e.data)){
         const triangles=Number(e.data.split(':')[2]);
         find('.sg-count').textContent=triangles.toLocaleString('en-US')+' 三角面';
@@ -426,7 +476,7 @@
         spin(spinning);sync();
       }
     });
-    reduced.addEventListener('change',()=>{play(!reduced.matches&&!near);spin(!reduced.matches)});
+    reduced.addEventListener('change',()=>{play(false);spin(false);pos=goal;velocity=0;wake()});
     new IntersectionObserver(changes=>{
       inView=changes.at(-1).isIntersecting;
       if(!inView){hover=-1;interacting=false;tag.hidden=true}
@@ -437,7 +487,7 @@
     if(dialog)new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
     document.addEventListener('visibilitychange',sync);
     window.addEventListener('pageshow',sync);
-    window.addEventListener('pagehide',()=>send('pause'));
+    window.addEventListener('pagehide',()=>{clearTimeout(timer);send('pause')});
     caption();play(playing);
     if(start>=0 && new URLSearchParams(location.search).get('view')==='model')inspect(true);
     return {select(id){

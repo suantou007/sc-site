@@ -107,20 +107,15 @@
   }
   document.addEventListener('click',e=>{
     if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||reduced.matches)return;
+    // Opening or rearranging the ring should never wait for a particle animation.
+    if(e.target.closest('.project-showcase'))return;
     const link=e.target.closest('a');
-    const side=link?.classList.contains('screen')&&e.defaultPrevented;
-    const empty=e.target.closest('#foyer')&&!link;
-    if((!link&&!empty)||(e.defaultPrevented&&!side))return;
-    if(!empty&&!link.matches('.screen, #show-name, .personal, .card .go, .card h3 a, .card a.sleeve'))return;
+    if(!link||e.defaultPrevented||!link.matches('.personal, .card .go, .card h3 a, .card a.sleeve'))return;
     const rect=(link||e.target).getBoundingClientRect();
     const x=e.detail?e.clientX:rect.x+rect.width/2, y=e.detail?e.clientY:rect.y+rect.height/2;
     const id=link?.dataset.id||link?.closest('[data-card]')?.dataset.card||document.querySelector('#foyer').dataset.work;
     const palette=colors[id]||['#a8d4ff','#f5c68a','#e2fbef'];
     if(next){e.preventDefault();return}
-    if(empty||side){
-      if(!document.querySelector('#foyer').classList.contains('dragging'))paint(x,y,palette,'');
-      return;
-    }
     if(link.hasAttribute('download')||link.getAttribute('href').startsWith('#')||link.origin!==location.origin||location.protocol==='file:')return;
     if(link.target==='_blank'&&!link.matches('.screen, #show-name'))return;
     e.preventDefault();
