@@ -15,8 +15,18 @@ async function main(){
   const id=original?name:options.id,src=options.src;
   if(!original&&!window.localModel&&!/^\.\/(?:[\w-]+\/)*[\w.-]+\.glb$/.test(src))throw Error('Unknown model');
   document.body.dataset.set=id;
-  const model=original||(await new GLTFLoader().loadAsync(window.localModel?src:'../../'+src)).scene;
+  const gltf=original?null:await new GLTFLoader().loadAsync(window.localModel?src:'../../'+src);
+  const model=original||gltf.scene;
+  const insect=id==='blender'&&gltf?.animations.length===2;
+  model.updateMatrixWorld(true);
   const bounds=new T.Box3().setFromObject(model,true),center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
+  // Frame the path of both clips in world space, not just the resting rig.
+  if(insect){
+    center.set(0,1,.80);
+    size.set(2.16,2.02,2.96);
+    bounds.min.y=0;
+    bounds.max.y=2.02;
+  }
   const floor=model.userData.baseY??bounds.min.y;
   const scale=2/Math.max(size.x,size.y,size.z),height=(bounds.max.y-floor)*scale;
   const isHawk=id==='hawk';
@@ -33,6 +43,7 @@ async function main(){
   group.position.set(-center.x*scale,-floor*scale,-center.z*scale);
   group.traverse(o=>{
     if(!o.isMesh)return;
+    if(o.isSkinnedMesh)o.frustumCulled=false;
     const g=o.geometry;
     if(!o.isInstancedMesh && !o.material?.isShaderMaterial){
       solids.push({mesh:o,original:o.material});
@@ -52,14 +63,21 @@ async function main(){
     finish=value;
     for(const item of solids){
       if(finish==='wire'&&!item.lines){
-        item.lines=new T.Mesh(item.mesh.geometry,wire);
-        item.mesh.add(item.lines);
+        if(item.mesh.isSkinnedMesh){
+          item.lines=item.mesh.clone(false);
+          item.lines.material=wire;
+          item.lines.castShadow=item.lines.receiveShadow=false;
+          item.mesh.parent.add(item.lines);
+        }else{
+          item.lines=new T.Mesh(item.mesh.geometry,wire);
+          item.mesh.add(item.lines);
+        }
       }
       if(item.lines)item.lines.visible=finish==='wire';
     }
   }
   stage.add(group);
-  if(!original&&!house)makeBase(stage,id,radius);
+  if(!original&&!house&&!insect)makeBase(stage,id,radius);
   else{
     const plinth=new T.Mesh(new T.CylinderGeometry(1.08,1.05,.075,96),
       new T.MeshStandardMaterial({color:house||id==='fireworks'?0x0a1c2e:0x314658,roughness:.66}));
@@ -82,6 +100,11 @@ async function main(){
   const rim=new T.DirectionalLight(isHawk?0xc9e4ff:0xffe5ae,2.6);
   rim.position.set(-3,3,-4);
   stage.add(sun,rim,new T.HemisphereLight(0xf5ffff,0xd6c8bc,1.65));
+  if(insect){
+    const key=new T.DirectionalLight(0xfff9ee,2.6);
+    key.position.set(-4,3,4);
+    stage.add(key);
+  }
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio));
   renderer.shadowMap.enabled=true;
@@ -96,6 +119,43 @@ async function main(){
   let yaw,pitch,zoom,auto=false,paused=false,draw=0,last=0;
   let time=0,angle=0,windUntil=0,level=0,setting=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let running=false,animateClip;
+  if(insect){
+    const mixer=new T.AnimationMixer(model);
+    const controls=document.querySelector('#motion');
+    const play=controls.querySelector('#motion-play');
+    const choices=[...controls.querySelectorAll('[data-clip]')];
+    let action,seconds=105/60;
+    controls.hidden=false;
+    function playback(value){
+      running=value;
+      play.textContent=value?'暂停':'播放';
+      request();
+    }
+    const select=btn=>{
+      const clip=T.AnimationClip.findByName(gltf.animations,btn.dataset.clip);
+      action?.stop();
+      action=mixer.clipAction(clip).reset().setLoop(T.LoopOnce,1);
+      action.clampWhenFinished=true;
+      action.play();
+      for(const option of choices)option.setAttribute('aria-pressed',String(option===btn));
+      request();
+    };
+    animateClip=dt=>{
+      if(running)seconds=(seconds+dt*.72)%3.5;
+      action.time=Math.min(seconds,action.getClip().duration);
+      action.paused=true;
+      mixer.update(0);
+      renderer.shadowMap.needsUpdate=true;
+    };
+    choices.forEach(btn=>btn.onclick=()=>select(btn));
+    play.onclick=()=>{
+      playback(!running);
+      if(!running){auto=false;notify('manual')}
+    };
+    select(choices[0]);
+    playback(!reduced.matches);
+  }
   const labels={
     room:['关灯','开灯'], shanhai:['换成月夜','看落日'],
     farm:['吹一阵风','再吹一阵风'],stringlight:['展开花瓣','收拢花瓣'],
@@ -122,7 +182,7 @@ async function main(){
   const clamp=T.MathUtils.clamp;
   function reset(){
     target.copy(homeTarget);
-    yaw=house?-.34:original?0:isHawk?.91:.64;
+    yaw=insect?-1.05:house?-.34:original?0:isHawk?.91:.64;
     pitch=id==='fireworks' ? .20 : house ? .30 : original ? .32 : isHawk ? .36 : .27;
     zoom=1;angle=0;
   }
@@ -134,7 +194,7 @@ async function main(){
     last=now;
     if(auto){
       // The room is open at the front. Sweep across the furnishings, not the back walls.
-      if(id==='room'||id==='shanhai'||house){
+      if(id==='room'||id==='shanhai'||house||insect){
         const prev=angle;
         angle+=dt*.4;
         yaw+=(Math.sin(angle)-Math.sin(prev))*.58;
@@ -162,15 +222,16 @@ async function main(){
       model.userData.tick?.(time,level);
       if(model.userData.tick && id!=='fireworks')renderer.shadowMap.needsUpdate=true;
     }
-    const distance=original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.95,fireworks:4.65})[id]
+    if(insect)animateClip(dt);
+    const distance=insect?3.86:original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.95,fireworks:4.65})[id]
       :house?2.88+level*.18:isHawk?4.08:id==='tree'?5.05:5.95;
-    const d=Math.max(distance,(house?4.85:original?4.68:isHawk?5.5:5.7)/camera.aspect)/zoom;
+    const d=Math.max(distance,(insect?4.53:house?4.85:original?4.68:isHawk?5.5:5.7)/camera.aspect)/zoom;
     camera.position.setFromSphericalCoords(d,pi/2-pitch-(house?level*.77:0),yaw+(house?level*.31:0)).add(target);
     camera.lookAt(target);
     if(finish!=='color')for(const {mesh} of solids)mesh.material=finish==='clay'?clay:depth;
     renderer.render(stage,camera);
     if(finish!=='color')for(const item of solids)item.mesh.material=item.original;
-    if(auto||level!==setting||time<windUntil||(!reduced.matches&&model.userData.tick))request();
+    if(auto||running||level!==setting||time<windUntil||(!reduced.matches&&model.userData.tick))request();
   }
   function request(){if(!draw&&!paused)draw=requestAnimationFrame(paint)}
   function resize(){

@@ -67,21 +67,22 @@ async function miniature(entry,hall,media){
   if(builtIn)return builtIn;
   if(entry.id==='earth')return souvenirs(hall);
   const id=entry.id;
-  const source=['well','tree','hawk','mazu','linmo'].includes(id)
+  const source=['well','tree','hawk','mazu','linmo','blender'].includes(id)
     ? './assets/scenes/mini/'+id+'.glb' : entry.scene;
   if(!source.endsWith('.glb'))throw Error('No miniature');
   const {scene:model}=await loader.loadAsync(media(source));
   const bounds=new T.Box3().setFromObject(model,true);
   const size=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3());
-  const diameter=({well:3.22,hawk:4.02,tree:3.4,mazu:3.85,linmo:3.92})[id]||3.28;
+  const diameter=({blender:3.65,well:3.22,hawk:4.02,tree:3.4,mazu:3.85,linmo:3.92})[id]||3.28;
   const scale=Math.min(diameter/Math.max(size.x,size.z),2.94/size.y);
   const root=new Group();
   root.add(model);
   root.scale.setScalar(scale);
   model.position.sub(new T.Vector3(mid.x,bounds.min.y,mid.z));
-  root.rotation.y=({well:-.58,tree:-.46,hawk:-.94,mazu:0,linmo:.41})[id]||0;
+  root.rotation.y=({blender:1.04,well:-.58,tree:-.46,hawk:-.94,mazu:0,linmo:.41})[id]||0;
   const holder=new Group();
   holder.add(root);
+  if(id==='blender')root.position.y=.22;
   if(['tree','well','hawk'].includes(id)){
     const r=id==='tree'?1.26:1.63;
     makeBase(holder,id,r);
@@ -95,6 +96,7 @@ async function miniature(entry,hall,media){
     if(!o.isMesh)return;
     for(const m of [].concat(o.material)){
       if(m.map)m.map.anisotropy=4;
+      if(id==='blender')m.color.setScalar(1.78);
       if(id==='hawk')m.metalness=Math.min(m.metalness,.43);
     }
   });

@@ -197,6 +197,9 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       actions += link(recording,I('Play',16)+'30 秒实录','note-link');
       if(project)actions += link('#scenes/fireworks',I('Box',16)+'旋转蓝鲸','note-link');
     }
+    if(x.id==='blender'){
+      actions += link('./blender/index.html#source','原模型 · DM-913 / CC BY 4.0','note-link');
+    }
     if(x.id==='wenxiang'){
       const mode=(scene,text)=>link(u+(u.includes('?')?'&':'?')+'scene='+scene,e(text)+I('ArrowRight',15),'go');
       actions = (project ? primary : '') + mode('answer',project?'翻开答案之书':'翻书') + mode('coins','掷铜钱');
@@ -483,6 +486,8 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     input.focus();
     change();
   }
+  // Previous bookmarks for retired studies now point to the combined research exhibit.
+  const exhibitId = id=>['farm','well','tree','hawk'].includes(id)&&!byId(id)?'blender':id;
   function route() {
     const work=new URLSearchParams(location.search).get('work');
     const path=location.hash.slice(1)||(['manual','letter'].includes(work)?'self':'home');
@@ -490,7 +495,11 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
       location.replace('./wenxiang/index.html?scene='+(path==='answer-book'?'answer':'coins'));
       return;
     }
-    const sceneId=path.startsWith('scenes/') ? path.slice(7) : '';
+    const sceneRoute=path.startsWith('scenes/');
+    const requested=sceneRoute ? path.slice(7) : path;
+    const current=exhibitId(requested);
+    const sceneId=sceneRoute || requested!==current ? current : '';
+    if(requested!==current)history.replaceState(null,'','#scenes/'+current);
     const hash=sceneId?'scenes':path;
     const item=byId(hash);
     const id=item||Object.hasOwn(pages,hash)?hash:'home';
@@ -577,7 +586,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
   main.querySelectorAll('[data-watch] video').forEach(watchClip);
   if(scenes.length){
     gallery=window.sceneGallery($('#s-scenes'),scenes,{
-      start:location.hash.split('/')[1],
+      start:exhibitId(location.hash.split('/')[1]),
       showCard:showSceneCard,
       onSelect:(x,manual)=>{
         if(!manual)return;

@@ -43,10 +43,17 @@ docs/                   内容指南、设计决策和本说明
 
 [蓝鲸巡游](../scripts/scenes/fireworks.mjs) 使用《跨年灯舞广场》中的[蓝鲸曲面](../scripts/scenes/whale-data.mjs)生成 7,168 个灯位。两种视图共用摆尾、喷水和涟漪，近看时可调喷水强度。
 
+### 镰刀虫动作对照
+
+展台使用 `assets/scenes/mini/blender.glb` 的静态姿势。近看加载 `blender/insect.glb`，共用一个骨架，切换 `Native` 和 `Skills` 时保留播放时间。替换模型时同步核对片段名、运动范围、线框蒙皮和调研页的来源署名。
+
+[调研页](../blender/index.html) 的全身与局部视频各自合成左右两组画面。两段均为每秒 60 帧，按帧号从 1 到 181 对齐。`motion.json` 记录两组动作的测量结果。`transfer.csv` 只比对 A 组在 Blender 与 Three.js 中的骨盆位置和蒙皮后高度。同机位滑块使用 A 组第 106 帧。导出复查来自另一轮警戒动作实验。
+
 ## 子站和公开链接
 
 | 路径 | 身份与维护方式 |
 | --- | --- |
+| [blender/](../blender/) | Blender 技术调研。动作、渲染与导出分别验证。保留原模型作者、CC BY 4.0 链接及改动说明 |
 | [烟花地图试玩](../fireworks/play/) · [实录](../fireworks/) | 单人试玩依赖本地 Three.js 和 scripts/scenes 下的 fireworks.mjs、whale-data.mjs。分段实录展示原版多人地图。更新视频时同步调整章节起点与缩略图 |
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
 | [earth/](../earth/) | Earth Online 3D 展厅《沿途的光》。展环通过 `?preview=1` 调用同一渲染器。旧馆藏页保留为 [collection.html](../earth/collection.html) |
