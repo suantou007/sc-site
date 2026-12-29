@@ -108,7 +108,7 @@
       .map(x=>x.id==='mazu' && x.sceneTitle ? {...x,title:x.sceneTitle} : x);
     const projectURL = x=>{
       const original=x.url || x.source || videoFile(x);
-      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao|assets\/tool)\/index\.html(?:\?[^#]*)?$/.test(original);
+      const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao|fireworks|assets\/tool)\/index\.html(?:\?[^#]*)?$/.test(original);
       return local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
     };
     const screen = x=>{
@@ -204,7 +204,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       <video muted playsinline loop preload="none" aria-hidden="true" data-src="${safe(file)}"></video>
       ${art(layout==='compact' && x.poster ? {...x,cover:x.poster} : x)}
       <span class="clip-tag">${I('Play',14)}<i aria-hidden="true"></i>${e(x.duration || '预览')}</span></button>
-      <a class="expand-clip" href="${layout==='scene' && x.id==='stringlight' ? safe(u) : '#'+e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
+      <a class="expand-clip" href="${layout==='scene' && ['stringlight','fireworks'].includes(x.id) ? safe(u) : '#'+e(x.id)}" aria-label="打开${e(x.title)}播放器" title="放大观看">${I('ScanLine',17)}</a>`
       : link(sample?'#'+x.id:u,art(cover),'sleeve',`aria-label="${e(sample?'打开样例':label)} · ${e(x.title)}"`);
     const notes = x.id==='tool' ? link('./assets/tool/report.html',I('NotebookText',16)+'报告样例','note-link') :
       x.frames && !file && !study ? link('#'+x.id, I('Image',16)+'看图文样例','note-link') :
@@ -215,6 +215,9 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     if(x.id==='stringlight' && layout!=='scene'){
       const live=project?'./stringlight/live.html?from=foyer':'./stringlight/live.html';
       actions = primary + link(live,I('Music2',16)+'实时光效','note-link','aria-label="导入音乐体验实时光效"') + (project ? notes : '');
+    }
+    if(project && x.id==='fireworks'){
+      actions += link('#scenes/fireworks',I('Box',16)+'旋转蓝鲸','note-link');
     }
     if(x.id==='wenxiang'){
       const mode=(scene,text)=>link(u+(u.includes('?')?'&':'?')+'scene='+scene,e(text)+I('ArrowRight',15),'go');

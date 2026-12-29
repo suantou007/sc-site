@@ -71,7 +71,8 @@ async function main(){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const labels={
     room:['关灯','开灯'], shanhai:['换成月夜','看落日'],
-    farm:['吹一阵风','再吹一阵风'],stringlight:['展开花瓣','收拢花瓣']
+    farm:['吹一阵风','再吹一阵风'],stringlight:['展开花瓣','收拢花瓣'],
+    fireworks:['加强喷水','恢复喷水']
   };
   const button=document.querySelector('#effect');
   if(original){
@@ -90,7 +91,7 @@ async function main(){
   const clamp=T.MathUtils.clamp;
   function reset(){
     yaw=original?0:isHawk?.91:.64;
-    pitch=original ? .32 : isHawk ? .36 : .27;
+    pitch=id==='fireworks' ? .20 : original ? .32 : isHawk ? .36 : .27;
     zoom=1;angle=0;
   }
   reset();
@@ -118,9 +119,9 @@ async function main(){
         for(const child of model.children)if(child.material?.isMeshStandardMaterial)child.material.color.copy(moon);
       }
       model.userData.tick?.(time,level);
-      if(model.userData.tick)renderer.shadowMap.needsUpdate=true;
+      if(model.userData.tick && id!=='fireworks')renderer.shadowMap.needsUpdate=true;
     }
-    const distance=original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.95})[id]
+    const distance=original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.95,fireworks:4.65})[id]
       :isHawk?4.08:id==='tree'?5.05:5.95;
     const d=Math.max(distance,(original?4.68:isHawk?5.5:5.7)/camera.aspect)/zoom;
     camera.position.setFromSphericalCoords(d,pi/2-pitch,yaw).add(target);

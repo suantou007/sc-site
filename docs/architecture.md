@@ -41,10 +41,13 @@ docs/                   内容指南、设计决策和本说明
 
 展台上的小岛模型从公开试玩场景提取，井、树和直升机使用合并网格并压缩贴图的副本，见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
 
+[蓝鲸巡游](../scripts/scenes/fireworks.mjs) 使用《跨年灯舞广场》中的[蓝鲸曲面](../scripts/scenes/whale-data.mjs)生成 7,168 个灯位。两种视图共用摆尾、喷水和涟漪，近看时可调喷水强度。
+
 ## 子站和公开链接
 
 | 路径 | 身份与维护方式 |
 | --- | --- |
+| [fireworks/](../fireworks/) | 跨年灯舞广场的分段实录。更新视频时同步调整章节起点与缩略图 |
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
 | [earth/](../earth/) | Earth Online 3D 展厅《沿途的光》。展环通过 `?preview=1` 调用同一渲染器。旧馆藏页保留为 [collection.html](../earth/collection.html) |
 | [mazu/](../mazu/) | 《妈祖寄福》Three.js 单文件体验与预览实录。发布版只保留渲染需要的模型数据，使用原工程重新构建时须移除编辑器脚本与元数据，保留目录内许可 |

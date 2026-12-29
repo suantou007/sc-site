@@ -18,7 +18,7 @@
     return '<button type="button" data-op="'+op+'" title="'+title+'" aria-label="'+title+'">'+icon(name)+'</button>';
   };
   const local=location.protocol==='file:';
-  const bundle=new URL('carousel.js?v=exhibits9',document.currentScript.src||location.href).href;
+  const bundle=new URL('carousel.js?v=fireworks1',document.currentScript.src||location.href).href;
   async function engine(){
     if(!window.sceneTurntable)await new Promise((resolve,reject)=>{
       const script=document.createElement('script');

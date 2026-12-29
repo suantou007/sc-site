@@ -60,7 +60,7 @@
 
 带有 `scene` 的作品按清单顺序进入 `#scenes`。只展示模型时，选「3D 场景」栏目，填入站内路径，如 `./assets/scenes/well.glb`。已有游戏可以保留原栏目和 `url`，额外填写 `./mazu/index.html?orbit=1` 这样的场景入口。网页须实现旋转、缩放和复位等交互。直接分享某件作品用 `#scenes/well`，其中 `well` 是条目 ID。`scenes` 是栏目保留名。
 
-四件程序建模作品使用 `./site/scenes/model.html?orbit=1#room` 这类路径。末尾的模型名可选 `room`、`shanhai`、`farm`、`stringlight`。外部分享用首页地址加 `#scenes/room` 或 `#scenes/shanhai` 等作品锚点。它们各有一张近看实拍图，在 `assets/scenes/` 中按模型名存放。
+五件程序建模作品使用 `./site/scenes/model.html?orbit=1#room` 这类路径。末尾的模型名可选 `room`、`shanhai`、`farm`、`stringlight`、`fireworks`。外部分享用首页地址加 `#scenes/room` 或 `#scenes/shanhai` 等作品锚点。它们各有一张近看实拍图，在 `assets/scenes/` 中按模型名存放。
 
 预览时在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，访问 `http://127.0.0.1:8000/#scenes`。直接双击站点首页时，浏览器可能阻止 GLB 加载。发布后访客能够下载模型文件，提交前检查公开范围、贴图和附加数据。
 
@@ -68,7 +68,7 @@
 
 「项目经历」的标签与展环使用相同的 `ring` 顺序。修改 `title` 会同时更新标签和展环标题。妈祖小岛用 `sceneTitle` 作为展环标题，保留游戏原名《妈祖寄福》。下方的图文卡片和 3D 展台共用版式。优先用 `sceneCover` 展示模型细节，其次用 `cover`。点击封面或主按钮可以打开正中的项目。标签支持横向滑动、左右方向键、Home 和 End。手动选定后有约 11 秒停留时间，悬停或用键盘聚焦时继续停留，视频仍可播放。
 
-下表列出当前的 9 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
+下表列出当前的 10 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
 
 《山海图鉴》的钟山烛龙和 Earth Online 的 3D 展厅实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
 
@@ -85,6 +85,7 @@
 | 07 | [月薪猫 · AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
 | 08 | [视频调研 Skill](../assets/tool/index.html) · [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
 | 09 | [问象室](https://suantou007.github.io/sc-site/wenxiang/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=wenxiang) |
+| 10 | [跨年烟花地图](../fireworks/index.html) · [旋转蓝鲸](https://suantou007.github.io/sc-site/#scenes/fireworks) | [转到正面](https://suantou007.github.io/sc-site/?work=fireworks) |
 
 问象室共用一个展位，保留[答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer)和[八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins)两个入口。旧展位链接 `?work=answer-book` 和 `?work=bagua` 都会选中问象室，旧详情链接 `#answer-book` 和 `#bagua` 仍可直接进入相应玩法。
 
