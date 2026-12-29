@@ -10,7 +10,6 @@
   pointer-events:none;
   user-select:none;
 }
-.light :is(#s-games,#s-fun,#s-tools,#s-docs) .sh-art {--sh-gold:#b16b12}
 :is(#s-games,#s-fun,#s-tools,#s-docs) .sh-art svg {
   display:block;
   fill:currentColor;

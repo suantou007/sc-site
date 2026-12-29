@@ -130,7 +130,6 @@
 .how button {width:36px;height:36px}
 #show-spin[aria-pressed=true] svg {display:none}
 #show-spin[aria-pressed=true]:after {content:'';width:10px;height:12px;box-sizing:border-box;border-inline:3px solid currentColor}
-[data-audio][aria-pressed="true"] {color:var(--accent)}
 @media(max-width:960px){
 
  .signature .btn {font-size:15px}
@@ -247,7 +246,6 @@
 .contact>span{white-space:nowrap;position:relative}
 .contact a {gap:8px;color:var(--ink);font-size:14px;line-height:1.4;font-weight:500;padding-block:5px;user-select:text;letter-spacing:.013em}
 .contact a svg {color:#e8c48f}
-.light .contact a svg{color:#996725}
 .contact button {width:28px;height:30px;justify-content:center;border-radius:6px;color:var(--sub)}
 .contact a:hover,.contact button:hover {color:var(--accent)}
 .contact button:hover {background:var(--tint)}

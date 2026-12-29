@@ -52,7 +52,9 @@
 
 ## 3D 场景
 
-「3D 场景与游戏」在展台下方只显示当前作品的卡片。带场景的游戏直接在这里展示。其他游戏仍使用游戏列表。趣味实验等其他类别可以同时拥有展品和原栏目入口。
+「3D 建模与游戏」在展台下方只显示当前作品的卡片。带场景的游戏直接在这里展示。其他游戏仍使用游戏列表。趣味实验等其他类别可以同时拥有展品和原栏目入口。
+
+用 `?view=model#scenes/linmo` 直接近看林默故居。模型细节视图里的成品、白模和线框使用同一份网格。面数从静态网格中读取，灯光粒子、独立游戏和网页不显示这组控件。双击模型表面可放大局部，复位按钮回到全景。
 
 展品和成品可以有不同的名字。例如「钟山烛龙」是 `sceneTitle`，对应的「山海图鉴」是 `title`。调研条目可以用 `body` 写笔记、`frames` 放对照图、`source` 链接源码。没有原作地址时，点击主按钮直接打开笔记。
 
@@ -85,7 +87,7 @@
 | 07 | [月薪猫 · AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
 | 08 | [视频调研 Skill](../assets/tool/index.html) · [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
 | 09 | [问象室](https://suantou007.github.io/sc-site/wenxiang/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=wenxiang) |
-| 10 | [跨年烟花地图](../fireworks/index.html) · [旋转蓝鲸](https://suantou007.github.io/sc-site/#scenes/fireworks) | [转到正面](https://suantou007.github.io/sc-site/?work=fireworks) |
+| 10 | [跨年烟花地图](../fireworks/play/index.html) · [原版实录](../fireworks/index.html) · [旋转蓝鲸](https://suantou007.github.io/sc-site/#scenes/fireworks) | [转到正面](https://suantou007.github.io/sc-site/?work=fireworks) |
 
 问象室共用一个展位，保留[答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer)和[八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins)两个入口。旧展位链接 `?work=answer-book` 和 `?work=bagua` 都会选中问象室，旧详情链接 `#answer-book` 和 `#bagua` 仍可直接进入相应玩法。
 
@@ -118,6 +120,6 @@
 - GitHub Pages 兼容 #games、#fun、#self、#docs 和 #all 链接，直接跳到首页对应部分。letter/ 下为年度信原文网页和四页 PDF。
 - 房间便签留在访问者的浏览器里。Earth Online 允许访客在本次参观中编辑示例展墙。弦光网页版可手动微调四段画面的落点。另有四套实时光效支持导入本地音频，自动识别重拍和 MP4 导出属于桌面版。PocketStore 卡片使用产品示意插画。
 - profile.js 管理「关于我」的介绍和 GitHub 地址。resume.html 按原简历两页展示。更新时使用[两页简历生成工具](../scripts/resume/README.md)，一并生成预览、原件和文字链接。
-- 首页的海浪声在本机合成，按需开启。
+- 首页沿用展厅深色背景。视频声音只在有声作品自己的播放器中控制。
 - 站点文件公开可见，发布前请确认文字、链接及附件适合公开。
 - 使用 Lucide 界面图标及 Three.js 展示模型，许可见 assets/LUCIDE-LICENSE.txt 和 museum/THREE-LICENSE.txt。

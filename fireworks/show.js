@@ -2,6 +2,7 @@
   const back = document.querySelector('#back');
   if (new URLSearchParams(location.search).get('from') === 'foyer') {
     back.href = '../index.html?work=fireworks';
+    document.querySelector('.model').href = './play/index.html?from=foyer';
     back.querySelector('span').textContent = '返回项目经历';
   }
   const video = document.querySelector('video');

@@ -20,23 +20,49 @@ async function main(){
   const floor=model.userData.baseY??bounds.min.y;
   const scale=2/Math.max(size.x,size.y,size.z),height=(bounds.max.y-floor)*scale;
   const isHawk=id==='hawk';
+  const house=id==='linmo';
+  const roofs=house ? ['RoofFront','RoofBack'].map(name=>{
+    const part=model.getObjectByName(name);
+    return {part,base:part.position.y};
+  }) : [];
+  const solids=[];
+  let triangles=0,finish='color';
   const radius=isHawk?1.12:id==='tree'?.78:1.16;
   const group=new T.Group();
   group.add(model);group.scale.setScalar(scale);
   group.position.set(-center.x*scale,-floor*scale,-center.z*scale);
   group.traverse(o=>{
     if(!o.isMesh)return;
+    const g=o.geometry;
+    if(!o.isInstancedMesh && !o.material?.isShaderMaterial){
+      solids.push({mesh:o,original:o.material});
+      triangles+=(g.index?.count??g.attributes.position.count)/3;
+    }
     o.receiveShadow=o.castShadow=!o.material.transparent;
     for(const m of [].concat(o.material)){
       if(m.map)m.map.anisotropy=4;
       if(isHawk&&m.metalness>.3)m.metalness=Math.min(.45,m.metalness);
     }
   });
+  // Reuse the same geometry. A solid depth pass hides the far side of each wire mesh.
+  const clay=new T.MeshStandardMaterial({color:0xd6d2c9,roughness:.84,side:T.DoubleSide});
+  const depth=new T.MeshBasicMaterial({color:0x0a2438,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});
+  const wire=new T.MeshBasicMaterial({color:0x74dded,wireframe:true,transparent:true,opacity:.62,depthWrite:false});
+  function setFinish(value){
+    finish=value;
+    for(const item of solids){
+      if(finish==='wire'&&!item.lines){
+        item.lines=new T.Mesh(item.mesh.geometry,wire);
+        item.mesh.add(item.lines);
+      }
+      if(item.lines)item.lines.visible=finish==='wire';
+    }
+  }
   stage.add(group);
-  if(!original)makeBase(stage,id,radius);
+  if(!original&&!house)makeBase(stage,id,radius);
   else{
     const plinth=new T.Mesh(new T.CylinderGeometry(1.08,1.05,.075,96),
-      new T.MeshStandardMaterial({color:0x314658,roughness:.52}));
+      new T.MeshStandardMaterial({color:house||id==='fireworks'?0x0a1c2e:0x314658,roughness:.66}));
     const trim=new T.Mesh(new T.CylinderGeometry(1.065,1.065,.018,96),
       new T.MeshStandardMaterial({color:0xe5b769,metalness:.32,roughness:.46}));
     plinth.receiveShadow=true;
@@ -66,20 +92,25 @@ async function main(){
   renderer.toneMappingExposure=1.05;
   const camera=new T.PerspectiveCamera(30,1,.035,45);
   const target=new T.Vector3(0,height*(original ? .38 : isHawk ? .25 : .41),0);
+  const homeTarget=target.clone();
   let yaw,pitch,zoom,auto=false,paused=false,draw=0,last=0;
   let time=0,angle=0,windUntil=0,level=0,setting=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const labels={
     room:['关灯','开灯'], shanhai:['换成月夜','看落日'],
     farm:['吹一阵风','再吹一阵风'],stringlight:['展开花瓣','收拢花瓣'],
-    fireworks:['加强喷水','恢复喷水']
+    fireworks:['加强喷水','恢复喷水'],linmo:['掀开屋顶','合上屋顶']
   };
   const button=document.querySelector('#effect');
-  if(original){
+  if(original||house){
     button.hidden=false;
     button.textContent=labels[id][0];
     button.onclick=()=>{
-      if(id==='farm'){
+      if(house){
+        auto=false;notify('manual');
+        setting=1-setting;
+        reset();
+      }else if(id==='farm'){
         model.userData.blowWind(time);
         windUntil=time+2.9;
       }else setting=1-setting;
@@ -90,8 +121,9 @@ async function main(){
   const moon=new T.Color();
   const clamp=T.MathUtils.clamp;
   function reset(){
-    yaw=original?0:isHawk?.91:.64;
-    pitch=id==='fireworks' ? .20 : original ? .32 : isHawk ? .36 : .27;
+    target.copy(homeTarget);
+    yaw=house?-.34:original?0:isHawk?.91:.64;
+    pitch=id==='fireworks' ? .20 : house ? .30 : original ? .32 : isHawk ? .36 : .27;
     zoom=1;angle=0;
   }
   reset();
@@ -102,11 +134,20 @@ async function main(){
     last=now;
     if(auto){
       // The room is open at the front. Sweep across the furnishings, not the back walls.
-      if(id==='room'||id==='shanhai'){
+      if(id==='room'||id==='shanhai'||house){
         const prev=angle;
         angle+=dt*.4;
         yaw+=(Math.sin(angle)-Math.sin(prev))*.58;
       }else yaw+=dt*.19;
+    }
+    if(house&&level!==setting){
+      level+=(setting-level)*(reduced.matches?1:1-Math.exp(-dt*5));
+      if(Math.abs(setting-level)<.001)level=setting;
+      for(const {part,base} of roofs){
+        part.position.y=base+level*8;
+        part.visible=level<.65;
+      }
+      renderer.shadowMap.needsUpdate=true;
     }
     if(original){
       time+=dt;
@@ -122,11 +163,13 @@ async function main(){
       if(model.userData.tick && id!=='fireworks')renderer.shadowMap.needsUpdate=true;
     }
     const distance=original?({room:4.22,shanhai:4.9,farm:4.63,stringlight:4.95,fireworks:4.65})[id]
-      :isHawk?4.08:id==='tree'?5.05:5.95;
-    const d=Math.max(distance,(original?4.68:isHawk?5.5:5.7)/camera.aspect)/zoom;
-    camera.position.setFromSphericalCoords(d,pi/2-pitch,yaw).add(target);
+      :house?2.88+level*.18:isHawk?4.08:id==='tree'?5.05:5.95;
+    const d=Math.max(distance,(house?4.85:original?4.68:isHawk?5.5:5.7)/camera.aspect)/zoom;
+    camera.position.setFromSphericalCoords(d,pi/2-pitch-(house?level*.77:0),yaw+(house?level*.31:0)).add(target);
     camera.lookAt(target);
+    if(finish!=='color')for(const {mesh} of solids)mesh.material=finish==='clay'?clay:depth;
     renderer.render(stage,camera);
+    if(finish!=='color')for(const item of solids)item.mesh.material=item.original;
     if(auto||level!==setting||time<windUntil||(!reduced.matches&&model.userData.tick))request();
   }
   function request(){if(!draw&&!paused)draw=requestAnimationFrame(paint)}
@@ -136,7 +179,19 @@ async function main(){
     renderer.setSize(innerWidth,innerHeight,false);
     request();
   }
-  function zoomBy(f){zoom=clamp(zoom*f,.65,2.3)}
+  function zoomBy(f){zoom=clamp(zoom*f,.65,house?2.5:3)}
+  // Recenter the orbit on real surface geometry to examine small details.
+  const ray=new T.Raycaster();
+  canvas.ondblclick=e=>{
+    const ndc=new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight);
+    ray.setFromCamera(ndc,camera);
+    const hit=ray.intersectObjects(solids.map(o=>o.mesh),false).find(({object})=>{
+      for(let node=object;node;node=node.parent)if(!node.visible)return false;
+      return true;
+    });
+    if(!hit)return;
+    target.copy(hit.point);zoom=house?1.9:2.25;auto=false;notify('manual');request();
+  };
   const held=new Map();
   function distance(){const [a,b]=[...held.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
   canvas.onpointerdown=e=>{
@@ -152,7 +207,8 @@ async function main(){
     if(before>0)zoomBy(distance()/before);
     if(held.size===1){
       yaw-=(e.x-old.x)*5/Math.max(310,innerWidth);
-      pitch=clamp(pitch+(e.y-old.y)*2.1/innerHeight,.04,1.44);
+      const lift=house?.77*level:0;
+      pitch=clamp(pitch+(e.y-old.y)*2.1/innerHeight,.04-lift,1.44-lift);
     }
     request();
   };
@@ -175,6 +231,8 @@ async function main(){
       case 'orbit:reset': reset();break;
       case 'orbit:in': zoomBy(1.18);break;
       case 'orbit:out': zoomBy(1/1.18);break;
+      case 'orbit:color':case 'orbit:clay':case 'orbit:wire':
+        setFinish(e.data.slice(6));break;
       default:return;
     }
     request();
@@ -182,6 +240,9 @@ async function main(){
   canvas.addEventListener('webglcontextlost',()=>notify('failed'));
   addEventListener('resize',resize);
   resize();
-  requestAnimationFrame(()=>notify('ready'));
+  requestAnimationFrame(()=>{
+    notify('ready');
+    if(triangles && id!=='stringlight')notify('mesh:'+Math.round(triangles));
+  });
 }
 main().catch(error=>{console.error(error);notify('failed')});

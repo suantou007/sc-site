@@ -18,7 +18,7 @@
     return '<button type="button" data-op="'+op+'" title="'+title+'" aria-label="'+title+'">'+icon(name)+'</button>';
   };
   const local=location.protocol==='file:';
-  const bundle=new URL('carousel.js?v=fireworks1',document.currentScript.src||location.href).href;
+  const bundle=new URL('carousel.js?v=studio1',document.currentScript.src||location.href).href;
   async function engine(){
     if(!window.sceneTurntable)await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
@@ -44,8 +44,11 @@
     let frame,expiry,ready=false,spinning=false;
     root.innerHTML=`
       <div class="sg-header">
-        <h2 id="h-scenes">3D 场景与游戏</h2>
-        <span>${icon('hand')}左右拖动切换 · 点正中近看</span>
+        <h2 id="h-scenes">3D 建模与游戏</h2>
+        <div class="sg-switch" role="group" aria-label="展示方式">
+          <button type="button" aria-pressed="true">旋转展台</button>
+          <button type="button" aria-pressed="false">模型细节</button>
+        </div>
       </div>
       <div class="sg-stage">
         <div class="sg-window">
@@ -63,6 +66,15 @@
           <div class="sg-loading" role="status">正在打开 3D 展台</div>
           <button type="button" class="sg-reload" hidden></button>
           <div class="sg-top">${control('expand','放大展台')}</div>
+        </div>
+        <div class="sg-materials" hidden>
+          <div role="group" aria-label="模型着色">
+            <button type="button" data-view="color">成品</button>
+            <button type="button" data-view="clay">白模</button>
+            <button type="button" data-view="wire">线框</button>
+          </div>
+          <span class="sg-zoom-hint">双击模型放大局部</span>
+          <span class="sg-count"></span>
         </div>
         <div class="sg-dock">
           <div class="sg-index"><b></b><i></i>${serial(n)}</div>
@@ -85,6 +97,15 @@
     const feature=find('.sg-feature');
     const loading=find('.sg-loading'),retry=find('.sg-reload'),viewport=find('.sg-viewport');
     const op=name=>find('[data-op='+name+']');
+    const modes=[...root.querySelectorAll('.sg-switch button')];
+    modes.forEach((btn,i)=>btn.onclick=()=>inspect(i===1));
+    const finishes=[...root.querySelectorAll('[data-view]')];
+    const materialBar=find('.sg-materials');
+    function material(value){
+      finishes.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view===value)));
+      send(value);
+    }
+    finishes.forEach(btn=>btn.onclick=()=>material(btn.dataset.view));
     const dots=entries.map((entry,i)=>{
       const button=document.createElement('button');
       button.type='button';button.setAttribute('aria-label',exhibit(entry));button.title=exhibit(entry);
@@ -216,6 +237,7 @@
       frame?.remove();frame=null;
       stage.classList.remove('sg-ready');
       find('.sg-toolbar').hidden=true;
+      materialBar.hidden=true;
     }
     function failDetail(){
       clean();loading.hidden=true;
@@ -239,6 +261,7 @@
     function inspect(value){
       if(value===near)return;
       near=value;tag.hidden=true;hover=-1;gesture=null;
+      modes.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(value===(i===1))));
       stage.classList.toggle('sg-inspect',value);
       turn.inert=value;
       find('.sg-detail').hidden=!value;
@@ -381,6 +404,12 @@
       if(!frame||e.source!==frame.contentWindow||e.origin!==(local?'null':location.origin))return;
       if(e.data==='orbit:failed')failDetail();
       if(e.data==='orbit:manual')spin(false);
+      if(ready&&typeof e.data==='string'&&/^orbit:mesh:\d+$/.test(e.data)){
+        const triangles=Number(e.data.split(':')[2]);
+        find('.sg-count').textContent=triangles.toLocaleString('en-US')+' 三角面';
+        material('color');
+        materialBar.hidden=false;
+      }
       if(e.data==='orbit:ready'&&!ready){
         clearTimeout(expiry);ready=true;loading.hidden=true;
         stage.classList.add('sg-ready');find('.sg-toolbar').hidden=false;
@@ -400,6 +429,7 @@
     window.addEventListener('pageshow',sync);
     window.addEventListener('pagehide',()=>send('pause'));
     caption();play(playing);
+    if(start>=0 && new URLSearchParams(location.search).get('view')==='model')inspect(true);
     return {select(id){
       const i=entries.findIndex(x=>x.id===id);
       if(i<0)return;
