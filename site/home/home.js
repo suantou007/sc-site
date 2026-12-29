@@ -63,7 +63,6 @@
   }
   function masthead() {
     $('#mast').innerHTML = `<div class="wrap">${brand}${contacts()}<div class="head-links">
-      ${scenes.length ? '<a class="scene-jump" href="#scenes" aria-label="3D 建模与游戏" title="3D 建模与游戏">'+I('Box',17)+'<span>3D 建模</span></a>' : ''}
       <button class="search" data-search aria-label="站内搜索">${I('Search',17)}<span>搜索作品和文档</span><kbd>⌘ K</kbd></button>
       <a class="square" aria-label="苏畅的 GitHub" title="GitHub" href="${safe(user.github)}" ${out}>${I('Github',21)}</a>
       </div></div>`;
@@ -79,11 +78,11 @@
     return `<a class="btn ${style}" href="${safe(u)}" ${external(u) ? out : ''}>${start ? I(start, 17) : ''}${e(text)}${icon ? I(icon, 17) : ''}</a>`;
   }
   function hero() {
-    const items = list.filter(x => x.ring && linkOK(x.url || x.source || videoFile(x)))
+    const items = list.filter(x => x.ring && (linkOK(x.url || x.source || videoFile(x)) || x.scene || x.body))
       .sort((a,b) => a.ring - b.ring)
       .map(x=>x.id==='mazu' && x.sceneTitle ? {...x,title:x.sceneTitle} : x);
     const projectURL = x=>{
-      const original=x.url || x.source || videoFile(x);
+      const original=x.url || x.source || videoFile(x) || (x.scene ? '#scenes/'+x.id : '#'+x.id);
       const local = /^\.\/(?:room|my-favorite-room|farm|earth|letter|stringlight|game-show|cloudtest|wenxiang|mazu|yuexinmao|fireworks\/play|assets\/tool)\/index\.html(?:\?[^#]*)?$/.test(original);
       return local ? original + (original.includes('?') ? '&' : '?') + 'from=foyer' : original;
     };
@@ -173,7 +172,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const u = study ? '#'+x.id : linkOK(x.url) && x.url !== file ? x.url : linkOK(x.source) ? x.source : '#'+x.id;
     const actionable = !u.startsWith('#');
     const label = x.url && x.url !== file ? x.action || '打开作品' : actionable ? 'GitHub' : x.action || '查看详情';
-    const cover = project ? {...x,cover:x.id==='stringlight'?x.cover:x.sceneCover||x.cover,featured:false} : x;
+    const cover = project ? {...x,cover:x.sceneCover||x.cover,featured:false} : x;
     const recording='./fireworks/index.html'+(project?'?from=foyer':'');
     const sample = x.frames && !project && !study;
     const head = file
@@ -189,20 +188,17 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const source = linkOK(x.source) && x.source!==u ? link(x.source,I('Github',16)+'源码','note-link') : '';
     const primary = link(u,e(label)+I(external(u)?'ArrowUpRight':'ArrowRight',16),project?'go project-open':'go');
     let actions = primary+notes+source;
-    if(x.id==='stringlight' && layout!=='scene'){
+    if(x.id==='stringlight'){
       const live=project?'./stringlight/live.html?from=foyer':'./stringlight/live.html';
       actions = primary + link(live,I('Music2',16)+'实时光效','note-link','aria-label="导入音乐体验实时光效"') + (project ? notes : '');
     }
     if(x.id==='fireworks'){
       actions += link(recording,I('Play',16)+'30 秒实录','note-link');
-      if(project)actions += link('#scenes/fireworks',I('Box',16)+'旋转蓝鲸','note-link');
-    }
-    if(x.id==='blender'){
-      actions += link('./blender/index.html#source','原模型 · DM-913 / CC BY 4.0','note-link');
+      if(project)actions += link('#scenes/fireworks',I('Box',16)+'看微缩广场','note-link');
     }
     if(x.id==='wenxiang'){
       const mode=(scene,text)=>link(u+(u.includes('?')?'&':'?')+'scene='+scene,e(text)+I('ArrowRight',15),'go');
-      actions = (project ? primary : '') + mode('answer',project?'翻开答案之书':'翻书') + mode('coins','掷铜钱');
+      actions = primary + (project ? mode('answer','翻书') + mode('coins','掷铜钱') : '');
     }
     const showDetail=project || layout==='full' || (layout==='scene'&&!x.body);
     const note=layout==='scene'&&x.sceneNote ? `<p class="scene-hint">${e(x.sceneNote)}</p>` : '';
@@ -238,6 +234,18 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
       <span>${e(x.action || '打开')}${I(external(x.url)?'ArrowUpRight':'ArrowRight',16)}</span></div>
       ${cover}`, 'personal '+style,`data-card="${e(x.id)}"`);
   }
+  function journal(docs) {
+    if(!docs.length)return '';
+    const about=byId('aboutme');
+    const recent=docs.slice(0,3), archive=docs.slice(3);
+    const entry=x=>/^\d{1,2}\.\d{1,2}$/.test(x.label||'') ?
+      link(target(x),'<span class="date">'+e(x.label)+'</span><div><strong>'+e(x.title)+'</strong><p>'+e(x.summary)+'</p></div>'+I('ArrowUpRight',17),'row journal-row') : row(x);
+    return `<section id="s-docs" aria-labelledby="h-docs">
+      <div class="heading"><h2 id="h-docs">文档与随笔</h2>${about ? link(about.url,'About Me 全文'+I('ArrowUpRight',16),'more') : ''}</div>
+      <div class="rows">${recent.map(entry).join('')}</div>
+      ${archive.length?'<details class="earlier"><summary>更多文章'+I('ChevronDown',16)+'</summary>'+archive.map(entry).join('')+'</details>':''}
+    </section>`;
+  }
   // Sections are shared with the local editor via site/catalog.js.
   function home() {
     const shelves = {games:[],scenes:[],fun:[],self:[],tools:[],docs:[]};
@@ -250,9 +258,9 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     const cards = shelves.self.sort((a,b)=>personalOrder.indexOf(a.id)-personalOrder.indexOf(b.id));
     return hero()+`<div class="wrap home-wrap">
       ${cards.length ? `<section id="s-self" aria-labelledby="h-self"><div class="heading"><h2 id="h-self">关于我</h2></div><div class="portraits">${cards.map(personal).join('')}</div></section>` : ''}
+      ${journal(shelves.docs)}
       ${scenes.length?'<section id="s-scenes" aria-labelledby="h-scenes"></section>':''}
       ${collection('games',cardSections.games,shelves.games)}
-      ${shelves.docs.length?`<section id="s-docs"><div class="heading"><h2>文档与随笔</h2></div><div class="rows">${shelves.docs.map(row).join('')}</div></section>`:''}
       ${collection('tools',cardSections.tools,shelves.tools)}
       ${collection('fun',cardSections.fun,shelves.fun)}
     </div>
@@ -334,11 +342,7 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
   }
   function showSceneCard(slot,x) {
     releaseClip(slot);
-    // The model is the playable mirror-flower shader, separate from the newer flight.
-    const work=x.id==='stringlight' ? {...x,title:x.sceneTitle,label:'音乐可视化',summary:x.sceneNote,
-      url:'./stringlight/live.html?from=scenes',action:'调试镜像花阵',video:'./assets/stringlight.mp4',
-      cover:'./assets/stringlight.webp',duration:'00:06'} : x;
-    slot.innerHTML=card(work,'scene');
+    slot.innerHTML=card(x,'scene');
     const video=slot.querySelector('video');
     if(video)watchClip(video);
   }
@@ -486,8 +490,8 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     input.focus();
     change();
   }
-  // Previous bookmarks for retired studies now point to the combined research exhibit.
-  const exhibitId = id=>['farm','well','tree','hawk'].includes(id)&&!byId(id)?'blender':id;
+  // Retired exhibit bookmarks open the museum.
+  const exhibitId = id=>['farm','well','tree','hawk','blender'].includes(id)&&!byId(id)?'earth':id;
   function route() {
     const work=new URLSearchParams(location.search).get('work');
     const path=location.hash.slice(1)||(['manual','letter'].includes(work)?'self':'home');

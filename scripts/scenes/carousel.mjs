@@ -1,6 +1,7 @@
-// Reuse the original glass rotunda, plinths and Earth Online souvenirs (44de4a7).
+// Reuse the original glass rotunda, plinths and artwork lighting (44de4a7).
 import '../../museum/hall.js';
 import '../../museum/objects.js';
+import {buildGallery} from './earth-hall.mjs';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
@@ -23,24 +24,6 @@ const kit={ACESFilmicToneMapping,AdditiveBlending,BoxGeometry,BufferGeometry,Can
   Reflector,RoomEnvironment,RoundedBoxGeometry,mergeGeometries};
 const tau=Math.PI*2, zCenter=-.6;
 const loader=new GLTFLoader();
-
-function souvenirs(hall){
-  const model=new Group(), objects=window.makeObjects(kit);
-  for(const [id,x,z,scale,yaw] of [['beads',-1.17,-.49,1.1,.29],['cocktail',1.17,-.49,1.1,-.22],['camera',0,.55,1.44,.21]]){
-    const item=objects[id](), h=id==='camera'?0:.64;
-    if(h){
-      const slate=new MeshStandardMaterial({color:0x26617a,metalness:.48,roughness:.35});
-      hall.mesh(model,new CylinderGeometry(.61,.7,h,56),slate,x,h/2,z);
-      const trim=hall.emit(0xdaba85);
-      for(const y of [.055,.11,.55])hall.mesh(model,new CylinderGeometry(.696-y*.135,.698-y*.135,.028,56),trim,x,y,z);
-    }
-    item.position.set(x,h,z);
-    item.scale.setScalar(scale);
-    item.rotation.y+=yaw;
-    model.add(item);
-  }
-  return model;
-}
 
 function rail(hall,radius){
   const track=hall.group(hall.scene,0,0,zCenter);
@@ -65,7 +48,7 @@ function rail(hall,radius){
 async function miniature(entry,hall,media){
   const builtIn=createExhibit(entry.scene.split('#')[1]);
   if(builtIn)return builtIn;
-  if(entry.id==='earth')return souvenirs(hall);
+  if(entry.id==='earth')return buildGallery();
   const id=entry.id;
   const source=['well','tree','hawk','mazu','linmo','blender'].includes(id)
     ? './assets/scenes/mini/'+id+'.glb' : entry.scene;
@@ -177,7 +160,7 @@ window.sceneTurntable=async function(mount,entries,media){
       const focus=Math.pow(near,Math.max(1,count/5));
       w.pivot.position.set(radius*x,0,zCenter+radius*z);
       w.pivot.scale.setScalar(.49+.51*Math.pow(focus,1.06));
-      const light=.075+.995*Math.pow(focus,2.14)+(i===hover ? .18 : 0);
+      const light=.23+.84*Math.pow(focus,2.14)+(i===hover ? .18 : 0);
       for (const [mat,base] of w.finishes)mat.color.copy(base).multiplyScalar(light);
       w.band.visible=focus>.948||i===hover;
       w.body.rotation.y=-x*.42+.15*Math.sin(t*.8)*near;

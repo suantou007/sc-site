@@ -2,7 +2,7 @@
 
 [打开网站](https://suantou007.github.io/sc-site/) · [作品列表](https://suantou007.github.io/sc-site/#games) · [简历](https://suantou007.github.io/sc-site/resume.html) · [接手与协作](CONTRIBUTING.md) · [改动记录与原因](docs/decisions.md)
 
-这是一个部署在 GitHub Pages 上的静态个人站。首页用可旋转的展环展示精选作品，往下是完整列表、文档和个人档案。所有作品都可以从页面直接进入。站点本身没有后端，普通内容更新无需安装前端依赖。
+这是一个部署在 GitHub Pages 上的静态个人站。首页用可旋转的展环展示全部项目，往下是个人档案、随笔、3D 建模与游戏、工具和趣味实验。所有作品都可以从页面直接进入。站点本身没有后端，普通内容更新无需安装前端依赖。
 
 ## 第一次运行
 

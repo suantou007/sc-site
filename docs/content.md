@@ -10,6 +10,8 @@
 
 [`#self`](https://suantou007.github.io/sc-site/#self) 定位到三张个人卡片。About Me 直接打开飞书随笔，首屏的「关于我」按钮（`#about`）打开站内简介。
 
+「文档与随笔」紧跟三张卡片。默认展示前三篇，其他文章收在「更多文章」。目前前三篇来自 About Me 的「阅记与 AI 体验」。飞书更新后，按原文顺序手动维护文章标题、摘要及带段落锚点的链接，日期写在 `label`。
+
 首页和本地编辑室共用 [site/catalog.js](../site/catalog.js)。普通作品可以在「作品栏目」选择展示位置，留空时由以下规则自动决定。
 
 | 先后顺序 | 内容 | 显示位置 |
@@ -31,7 +33,7 @@
 | `url`、`source`、`video`、`body`、`scene` | 原作网址、源码地址、预览视频、详情正文或 3D 场景。至少填一项，展环还需要可打开的入口 |
 | `sceneTitle`、`sceneCover`、`sceneNote` | 展品名、预览图和近看时的操作提示。留空分别沿用 `title`、`cover` 和 `summary`。场景必须有预览图或封面 |
 | `cover`、`poster` | 列表封面和可选的展环专用封面。站内路径以仓库根目录为基准 |
-| `featured`、`ring` | 前者为布尔值，只影响栏目排序。后者是唯一正整数，控制展环顺序，编辑室可选 1 到 12 |
+| `featured`、`ring` | 前者为布尔值，只影响栏目排序。后者是唯一正整数，控制展环顺序，编辑室会在已有位置之外提供空位 |
 | `related`、`keywords` | 关联另一项的 ID、额外检索词。删除作品时检查指向它的关联和手写链接 |
 | `frames` | 图文样例数组，每项填写 `src`、`title`、`caption`。在清单中维护，编辑室导出时保留。图题和图注参与搜索 |
 
@@ -64,7 +66,7 @@
 
 程序建模作品使用 `./site/scenes/model.html?orbit=1#room` 这类路径。当前展品可选 `room`、`shanhai`、`stringlight`、`fireworks`。外部分享用首页地址加 `#scenes/room` 或 `#scenes/shanhai` 等作品锚点。
 
-镰刀虫用 `#scenes/blender` 分享展台，用 `?view=model#scenes/blender` 直接切换两段骨骼动画。[调研页](../blender/index.html) 的三个标签可分别分享 `#motion`、`#web`、`#export`。旧展品 `farm`、`well`、`tree`、`hawk` 缺席时，其首页锚点转到该调研。
+旧展品 `farm`、`well`、`tree`、`hawk`、`blender` 缺席时，原首页锚点转到人生博物馆。
 
 预览时在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1`，访问 `http://127.0.0.1:8000/#scenes`。直接双击站点首页时，浏览器可能阻止 GLB 加载。发布后访客能够下载模型文件，提交前检查公开范围、贴图和附加数据。
 
@@ -72,24 +74,27 @@
 
 「项目经历」的标签与展环使用相同的 `ring` 顺序。修改 `title` 会同时更新标签和展环标题。妈祖小岛用 `sceneTitle` 作为展环标题，保留游戏原名《妈祖寄福》。下方的图文卡片和 3D 展台共用版式。优先用 `sceneCover` 展示模型细节，其次用 `cover`。点击封面或主按钮可以打开正中的项目。标签支持横向滑动、左右方向键、Home 和 End。手动选定后有约 11 秒停留时间，悬停或用键盘聚焦时继续停留，视频仍可播放。
 
-下表列出当前的 10 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
+下表列出当前的 13 件展品，实际顺序以 [content.js](../content.js) 为准。展环按作品数量自动排布，约 11 秒转过一件作品。鼠标移到作品上，圆环停下，屏幕内的预览继续播放。移开后自动续转。触屏和触控板每次横滑都只切换一件。点击侧面作品把它转到正面，点击正面屏幕或标题进入原作。也可以用方向键切换，回车打开。
 
-《山海图鉴》的钟山烛龙和 Earth Online 的 3D 展厅实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
+《山海图鉴》的钟山烛龙和 Earth Online 的 3D 展厅实时渲染。加载期间先播静音实录，不支持 WebGL 的设备沿用实录。问象室在正面直接载入当前案台，切出即卸载。其余作品使用录屏、截图或封面。离开首屏、切换标签页或打开搜索时暂停。右下角可手动暂停。启用系统的「减少动态效果」后，默认静止，直接打开链接。
 
 点击站内作品，粒子会从点击处向外散开，再进入作品。按 Esc 可在跳转前取消。简历、电话、邮箱和站外原文直接打开。顶部的邮箱和电话可点击或复制，联系方式在 profile.js 更新。简历原件和联系方式分别维护。
 
 | 顺序 | 直接打开作品 | 分享转台位置 |
 |---|---|---|
-| 01 | [My Favorite Room](https://suantou007.github.io/sc-site/my-favorite-room/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=room) |
-| 02 | [山海图鉴](https://suantou007.github.io/shanhai-tujian/) | [转到正面](https://suantou007.github.io/sc-site/?work=shanhai) |
-| 03 | [Earth Online](https://suantou007.github.io/sc-site/earth/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=earth) |
-| 04 | [妈祖小岛](https://suantou007.github.io/sc-site/mazu/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=mazu) |
-| 05 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
+| 01 | [Earth Online · 人生博物馆](https://suantou007.github.io/sc-site/earth/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=earth) |
+| 02 | [妈祖小岛](https://suantou007.github.io/sc-site/mazu/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=mazu) |
+| 03 | [My Favorite Room](https://suantou007.github.io/sc-site/my-favorite-room/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=room) |
+| 04 | [山海图鉴](https://suantou007.github.io/shanhai-tujian/) | [转到正面](https://suantou007.github.io/sc-site/?work=shanhai) |
+| 05 | [跨年烟花地图](../fireworks/play/index.html) · [原版实录](../fireworks/index.html) · [微缩广场](https://suantou007.github.io/sc-site/#scenes/fireworks) | [转到正面](https://suantou007.github.io/sc-site/?work=fireworks) |
 | 06 | [弦光工作室 · 飞越长卷 3D](https://suantou007.github.io/sc-site/stringlight/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=stringlight) |
-| 07 | [月薪猫 · AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
-| 08 | [视频调研 Skill](../assets/tool/index.html) · [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
-| 09 | [问象室](https://suantou007.github.io/sc-site/wenxiang/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=wenxiang) |
-| 10 | [跨年烟花地图](../fireworks/play/index.html) · [原版实录](../fireworks/index.html) · [旋转蓝鲸](https://suantou007.github.io/sc-site/#scenes/fireworks) | [转到正面](https://suantou007.github.io/sc-site/?work=fireworks) |
+| 07 | [林默故居](https://suantou007.github.io/sc-site/#scenes/linmo) | [转到正面](https://suantou007.github.io/sc-site/?work=linmo) |
+| 08 | [月薪猫 · AI 口播实验](https://suantou007.github.io/sc-site/yuexinmao/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=yuexinmao) |
+| 09 | [胖人许愿指北](https://www.bilibili.com/video/BV12tf2BdEne/) | [转到正面](https://suantou007.github.io/sc-site/?work=wish) |
+| 10 | [问象室](https://suantou007.github.io/sc-site/wenxiang/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=wenxiang) |
+| 11 | [本命星盘报告](https://suantou007.github.io/sc-site/assets/chart/index.html) | [转到正面](https://suantou007.github.io/sc-site/?work=natal-chart) |
+| 12 | [视频调研 Skill](../assets/tool/index.html) · [调研报告节选](../assets/tool/report.html) · [Skill 源码](https://github.com/suantou007/diaoyan-skill) | [转到正面](https://suantou007.github.io/sc-site/?work=tool) |
+| 13 | [PocketStore](https://suantou007.github.io/sc-site/#pocket) | [转到正面](https://suantou007.github.io/sc-site/?work=pocket) |
 
 问象室共用一个展位，保留[答案之书](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=answer)和[八卦 · 铜钱六爻](https://suantou007.github.io/sc-site/wenxiang/index.html?scene=coins)两个入口。旧展位链接 `?work=answer-book` 和 `?work=bagua` 都会选中问象室，旧详情链接 `#answer-book` 和 `#bagua` 仍可直接进入相应玩法。
 
@@ -111,7 +116,7 @@
 
 在本地编辑室选中一条内容，填写作品原始链接，选择横向封面或添加 MP4 预览，然后设置「首页展环位置」。从环外换入新作品时，原作品仍在下方栏目。环上的两件作品会互换位置。只想更新文档时，选「仅在下方栏目展示」即可。
 
-位置由 content.js 每条内容的 ring 数字控制。分享链接使用 id，移动作品后原链接依然有效。未提供专门的作品网址时，屏幕会打开公开代码仓库或视频原片。
+位置由 content.js 每条内容的 ring 数字控制。分享链接使用 id，移动作品后原链接依然有效。未提供专门的作品网址时，依次使用公开代码仓库、视频原片、展台上的场景或站内正文作为入口。
 
 ## 播放、链接与素材
 

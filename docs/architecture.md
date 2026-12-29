@@ -35,17 +35,19 @@ docs/                   内容指南、设计决策和本说明
 
 ## 场景预览
 
-[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。展品共用一个 Three.js 场景。展厅、地板和纪念物沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
+[gallery.js](../site/scenes/gallery.js) 在栏目进入视口时加载 [旋转展台](../scripts/scenes/carousel.mjs)。展品共用一个 Three.js 场景。展厅、地板和照明沿用 `museum/hall.js` 和 `museum/objects.js`。点正中作品暂停展台，打开单件近看预览。返回时卸载预览，保留原位。离开视口后暂停渲染。若 WebGL 不可用，保留对应实拍图和重试按钮。
 
-[exhibits.mjs](../scripts/scenes/exhibits.mjs) 统一创建小房间、青玉盘龙、风车农场和弦光花阵，展台与近看都使用同一份几何和材质。它们分别来自 `44de4a7` 的 `museum/mini-room.js`、`shanhai.js`、`farm.js`、`exhibits.js`。近看的开关灯、日月、阵风和花瓣开合由 [model.mjs](../scripts/scenes/model.mjs) 调用。首屏的钟山烛龙实时预览仍使用 `museum/zhulong/`。
+[exhibits.mjs](../scripts/scenes/exhibits.mjs) 统一创建我的小屋、钟山烛龙、烟花地图和弦光工作室。弦光用 [avenue.mjs](../scripts/scenes/avenue.mjs) 将《飞越长卷 3D》里的伞街、海湾和摩天轮合成微缩景观。首屏的烛龙实时预览仍使用 `museum/zhulong/`。
 
-林默故居从建模工程导出，近看保留 RoofFront 和 RoofBack 两组屋顶，缩略版合并为四个绘制批次。展台上的小岛模型从公开试玩场景提取，井、树和直升机使用合并网格并压缩贴图的副本，见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
+人生博物馆用 [earth-hall.mjs](../scripts/scenes/earth-hall.mjs) 制作微缩展品，三面展墙呈现相机、花和站台。穹顶是展台专用造型。近看和首屏从 [Earth Online](../earth/index.html) 载入真实展厅。
 
-[蓝鲸巡游](../scripts/scenes/fireworks.mjs) 使用《跨年灯舞广场》中的[蓝鲸曲面](../scripts/scenes/whale-data.mjs)生成 7,168 个灯位。两种视图共用摆尾、喷水和涟漪，近看时可调喷水强度。
+林默故居从建模工程导出，近看保留 RoofFront 和 RoofBack 两组屋顶，缩略版合并为四个绘制批次。展台上的小岛模型从公开试玩场景提取，微缩模型见 `assets/scenes/mini/`。近看时妈祖小岛和 Earth Online 用各自网页的 `?orbit=1` 模式。GLB 原件由 [model.mjs](../scripts/scenes/model.mjs) 加载。使用已安装 Three.js 0.183.2 和 esbuild 的项目，执行 `node scripts/scenes/build.cjs <该项目目录>`，提交生成的 `site/scenes/carousel.js` 和 `site/scenes/model.js`。Three.js 许可见 [THREE-LICENSE.txt](../mazu/THREE-LICENSE.txt)。
 
-### 镰刀虫动作对照
+[烟花地图](../scripts/scenes/plaza-mini.mjs) 沿用试玩里的广场坐标、舞台地面和[蓝鲸](../scripts/scenes/fireworks.mjs)，将湖面与远岸收进圆形展盘。近看可点亮夜空。试玩仍从独立子站加载完整地图。
 
-展台使用 `assets/scenes/mini/blender.glb` 的静态姿势。近看加载 `blender/insect.glb`，共用一个骨架，切换 `Native` 和 `Skills` 时保留播放时间。替换模型时同步核对片段名、运动范围、线框蒙皮和调研页的来源署名。
+### 已撤展的镰刀虫动作对照
+
+原展台使用 `assets/scenes/mini/blender.glb` 的静态姿势。近看加载 `blender/insect.glb`，共用一个骨架，切换 `Native` 和 `Skills` 时保留播放时间。替换模型时同步核对片段名、运动范围、线框蒙皮和调研页的来源署名。
 
 [调研页](../blender/index.html) 的全身与局部视频各自合成左右两组画面。两段均为每秒 60 帧，按帧号从 1 到 181 对齐。`motion.json` 记录两组动作的测量结果。`transfer.csv` 只比对 A 组在 Blender 与 Three.js 中的骨盆位置和蒙皮后高度。同机位滑块使用 A 组第 106 帧。导出复查来自另一轮警戒动作实验。
 
@@ -61,7 +63,7 @@ docs/                   内容指南、设计决策和本说明
 | [yuexinmao/](../yuexinmao/) | 月薪猫 AI 口播实验。两个有声节选、字幕和各版本的试听时间点放在同一目录。首页预览同步展示两版波形、句尾停顿和原始人声片段 |
 | [assets/chart/](../assets/chart/) | 本命星盘报告公开节选。页面只用节选文字、示意图与末页建议截图，原始报告与排盘信息保留在站外 |
 | [stringlight/](../stringlight/) | [飞越长卷](../stringlight/index.html) 展示无声成片和卡点微调。[实时光效](../stringlight/live.html) 沿用四套着色器，兼容原来的 `?preview=1` 入口 |
-| [wenxiang/](../wenxiang/) | 《问象室》原作。[site-entry.js](../wenxiang/site-entry.js) 用 `?scene=answer` 进入答案之书，`?scene=coins` 进入铜钱六爻。无参数打开案台。统一封面与合剪预览在 [wenxiang](../assets/wenxiang/)，两种玩法的原始素材在 [answer-book](../assets/answer-book/) 与 [bagua](../assets/bagua/) |
+| [wenxiang/](../wenxiang/) | 《问象室》原作。[site-entry.js](../wenxiang/site-entry.js) 用 `?scene=answer` 进入答案之书，`?scene=coins` 进入铜钱六爻。无参数打开案台。展环直接加载当前子站首页，离开即卸载。更新子站无须重录视频。省流量或加载失败时使用 [封面](../assets/wenxiang/cover.webp)，两种玩法的原始素材在 [answer-book](../assets/answer-book/) 与 [bagua](../assets/bagua/) |
 | [letter/](../letter/) | 年度信原文页面和 `2026.pdf` |
 | [museum/](../museum/) | 早期 3D 展厅，`earth-preview.html` 是旧版展台，`zhulong/index.html` 继续为首页提供实时预览 |
 | [room/](../room/) | 旧版独立房间。日夜与灯光素材由代码动态拼接文件名 |

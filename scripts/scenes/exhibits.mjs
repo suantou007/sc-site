@@ -1,9 +1,9 @@
 // The original sculptures share their geometry between the hall and the close-up.
-import {buildFireworks} from './fireworks.mjs';
+import {buildPlazaMini} from './plaza-mini.mjs';
 import {buildRoom} from './room.mjs';
 import {buildDragon} from './dragon.mjs';
 import {buildFarm} from './farm.mjs';
-import {buildStringlight} from './stringlight.mjs';
+import {buildAvenue} from './avenue.mjs';
 
 export function createExhibit(id){
   switch(id){
@@ -17,9 +17,9 @@ export function createExhibit(id){
       dragon.rotation.y=.21;
       return dragon;
     }
-    case 'fireworks': return buildFireworks();
+    case 'fireworks': return buildPlazaMini();
     case 'farm': return buildFarm();
-    case 'stringlight': return buildStringlight();
+    case 'stringlight': return buildAvenue();
     default: return null;
   }
 }

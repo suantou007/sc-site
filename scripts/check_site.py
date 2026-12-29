@@ -139,8 +139,6 @@ def check_rows(rows, errors):
                 errors.append(at + f" ring 与第 {slots[slot]} 条重复")
             else:
                 slots[slot] = n
-            if not entrance:
-                errors.append(at + " 展环作品需要 url、source 或 video 作为入口")
             if not (text("cover") or text("poster") or frames or text("video")
                     or (row.get("type") == "video" and VIDEO.search(text("url")))):
                 errors.append(at + " 展环缺少 cover、poster、frames 或预览视频")
