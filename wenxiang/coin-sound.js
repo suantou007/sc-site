@@ -25,7 +25,7 @@ const CoinSound = (() => {
     return buffer;
   }
 
-  function play(ctx, coinIndex, strength = 1, position = null) {
+  function play(ctx, coinIndex, strength = 1, position = null, output = null) {
     if (!ctx || ctx.state !== "running") return;
     if (!buffers.has(ctx)) buffers.set(ctx, [0, 1, 2].map(index => createImpactBuffer(ctx, index)));
     const source = ctx.createBufferSource();
@@ -37,8 +37,8 @@ const CoinSound = (() => {
     if (pan) {
       pan.pan.value = position == null ? [-0.5, 0, 0.5][coinIndex] : Math.max(-0.85, Math.min(0.85, position / 5));
       gain.connect(pan);
-      pan.connect(ctx.destination);
-    } else gain.connect(ctx.destination);
+      pan.connect(output || ctx.destination);
+    } else gain.connect(output || ctx.destination);
     active.add(source);
     source.onended = () => {
       active.delete(source);

@@ -20,13 +20,21 @@ const sceneCaptions = {
 
 function setScene(name) {
   ritualWorld.dataset.scene = name;
+  document.getElementById(sceneIds[name]).scrollTop = 0;
   ritualWorld.scrollLeft = ritualWorld.scrollTop = 0;
   ritualScenes.forEach((scene) => scene.classList.toggle("is-active", scene.id === sceneIds[name]));
   worldCaption.textContent = sceneCaptions[name];
   if (name === "threshold") hide(returnTable);
   else reveal(returnTable);
+  if (name === "threshold" && lastChoice) lastChoice.focus({preventScroll:true});
+  if (name !== "threshold") {
+    const title = document.getElementById(sceneIds[name]).querySelector("h2");
+    title.setAttribute("tabindex", "-1");
+    title.focus({preventScroll:true});
+  }
   if (name === "coins") {
     if (!coinRenderer && !threeCoinsReady && !(window.WenxiangMini && window.WenxiangMini.flat)) initThreeCoins();
+    fitTray();
     if (threeCoinsReady) resizeThreeCoins();
     else if (window.WenxiangMini) window.WenxiangMini.useFlatCoins();
     else SpaceUI.graphicsFailure();
@@ -35,8 +43,10 @@ function setScene(name) {
   }
 }
 
+let lastChoice;
 ritualChoices.forEach((choice) => {
   choice.addEventListener("click", () => {
+    lastChoice = choice;
     const target = choice.dataset.enterScene;
     if (target === "answer") resetAnswer.click();
     if (target === "coins") resetCasting();
@@ -90,6 +100,14 @@ const answerText = document.querySelector("#answer-text");
 
 let answerTimer = null;
 let audioContext = null;
+let masterVolume = null;
+const soundSwitch = document.querySelector(".sound-switch");
+soundSwitch.addEventListener("click", () => {
+  const on = soundSwitch.getAttribute("aria-pressed") !== "true";
+  soundSwitch.setAttribute("aria-pressed", String(on));
+  soundSwitch.title = on ? "关闭音效" : "开启音效";
+  if (masterVolume) masterVolume.gain.setTargetAtTime(on ? 1 : 0, audioContext.currentTime, .012);
+});
 let whiteNoiseSource = null;
 let whiteNoiseGain = null;
 let whiteNoiseHighpass = null;
@@ -114,7 +132,12 @@ function escapeHtml(value) {
 function getAudioContext() {
   if (!audioContext) {
     const Context = window.AudioContext || window.webkitAudioContext;
-    if (Context) audioContext = new Context();
+    if (Context) {
+      audioContext = new Context();
+      masterVolume = audioContext.createGain();
+      masterVolume.gain.value = soundSwitch.getAttribute("aria-pressed") === "true" ? 1 : 0;
+      masterVolume.connect(audioContext.destination);
+    }
   }
   return audioContext;
 }
@@ -139,31 +162,31 @@ function setBreathNoisePhase(phase) {
   breathOrb.dataset.soundPhase = phase;
   if (!audioContext || !whiteNoiseGain || !whiteNoiseHighpass || !whiteNoiseLowpass) return;
 
-  const profiles = {
-    inhale: { highpass: 720, lowpass: 7600, gain: 0.034, duration: 3.8 },
-    hold: { highpass: 55, lowpass: 760, gain: 0.009, duration: 0.35 },
-    exhale: { highpass: 140, lowpass: 2100, gain: 0.005, duration: 5.8 }
-  };
-  const profile = profiles[phase];
-  if (!profile) return;
-
+  // Shape filtered air into a soft intake, a quiet pause and a longer outward sigh.
   const now = audioContext.currentTime;
-  whiteNoiseHighpass.frequency.cancelScheduledValues(now);
-  whiteNoiseLowpass.frequency.cancelScheduledValues(now);
-  whiteNoiseGain.gain.cancelScheduledValues(now);
-  whiteNoiseHighpass.frequency.setValueAtTime(Math.max(whiteNoiseHighpass.frequency.value, 20), now);
-  whiteNoiseLowpass.frequency.setValueAtTime(Math.max(whiteNoiseLowpass.frequency.value, 80), now);
-  whiteNoiseGain.gain.setValueAtTime(Math.max(whiteNoiseGain.gain.value, 0.001), now);
-  whiteNoiseHighpass.frequency.exponentialRampToValueAtTime(profile.highpass, now + Math.min(profile.duration, 0.8));
-  whiteNoiseLowpass.frequency.exponentialRampToValueAtTime(profile.lowpass, now + Math.min(profile.duration, 0.8));
-  whiteNoiseGain.gain.exponentialRampToValueAtTime(profile.gain, now + profile.duration);
+  function sweep(param, points) {
+    const value = Math.max(.0001, param.value);
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(value, now);
+    for (const [delay, target] of points) param.exponentialRampToValueAtTime(target, now + delay);
+  }
+  const [low, high, volume] = {
+    inhale: [[[.12, 280], [1.35, 680], [1.95, 360]], [[.14, 1850], [1.25, 3900], [1.95, 1650]],
+      [[.14, .034], [.56, .056], [1.22, .062], [1.68, .038], [1.98, .002]]],
+    hold: [[[.16, 90]], [[.16, 550]], [[.15, .003]]],
+    exhale: [[[.15, 200], [2.95, 80]], [[.16, 2200], [1.9, 1550], [2.98, 640]],
+      [[.18, .064], [.55, .072], [1.8, .045], [2.5, .019], [2.98, .001]]]
+  }[phase];
+  sweep(whiteNoiseHighpass.frequency, low);
+  sweep(whiteNoiseLowpass.frequency, high);
+  sweep(whiteNoiseGain.gain, volume);
 }
 
 function startWhiteNoise() {
   const ctx = getAudioContext();
   if (!ctx) return;
   stopWhiteNoise(0.05);
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate);
   const samples = buffer.getChannelData(0);
   for (let index = 0; index < samples.length; index += 1) {
     samples[index] = Math.random() * 2 - 1;
@@ -175,21 +198,20 @@ function startWhiteNoise() {
   source.buffer = buffer;
   source.loop = true;
   highpass.type = "highpass";
-  highpass.frequency.setValueAtTime(720, ctx.currentTime);
+  highpass.frequency.setValueAtTime(220, ctx.currentTime);
   highpass.Q.setValueAtTime(0.52, ctx.currentTime);
   lowpass.type = "lowpass";
-  lowpass.frequency.setValueAtTime(7600, ctx.currentTime);
+  lowpass.frequency.setValueAtTime(1250, ctx.currentTime);
   lowpass.Q.setValueAtTime(0.48, ctx.currentTime);
   gain.gain.setValueAtTime(0.001, ctx.currentTime);
   source.connect(highpass);
   highpass.connect(lowpass);
   lowpass.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(masterVolume);
   whiteNoiseSource = source;
   whiteNoiseGain = gain;
   whiteNoiseHighpass = highpass;
   whiteNoiseLowpass = lowpass;
-  setBreathNoisePhase("inhale");
   source.start();
 }
 
@@ -224,7 +246,7 @@ async function playPageTurnSound() {
 
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.82, ctx.currentTime);
-  master.connect(ctx.destination);
+  master.connect(masterVolume);
   const startAt = ctx.currentTime + 0.025;
 
   const scheduleRustle = ({ delay, duration, from, to, gainValue, panFrom, panTo, type = "bandpass", q = 0.62 }) => {
@@ -293,6 +315,7 @@ function readyToOpen() {
   stopAnswerTimers();
   stopWhiteNoise(.08);
   breathOrb.classList.remove("is-breathing");
+  book.parentElement.classList.remove("during-breath");
   breathNumber.textContent = "3";
   breathLabel.textContent = "遍";
   answerTitle.textContent = "默念三遍你的问题";
@@ -321,34 +344,39 @@ startAnswer.addEventListener("click", () => {
   breathOrb.classList.remove("is-breathing");
   void breathOrb.offsetWidth;
   breathOrb.classList.add("is-breathing");
+  book.parentElement.classList.add("during-breath");
   breathOrb.style.setProperty("--progress", "360deg");
   try { startWhiteNoise(); } catch (_) { /* Audio is optional. */ }
 
-  let remaining = 12;
-  breathNumber.textContent = String(remaining);
-  breathLabel.textContent = "吸气";
-  answerTitle.textContent = "跟着呼吸走";
-  answerCopy.textContent = "吸气四秒，停两秒，再用六秒慢慢呼出。";
-  worldCaption.textContent = "白噪音只会停留十二秒。跟着圆环呼吸。";
-
-  const cues = {
-    8: ["停住", "保持两秒，让念头慢下来。", "hold"],
-    6: ["呼气", "缓缓呼气，把多余的念头放下。", "exhale"],
-    1: ["放松", "让最后一口气自然离开。", null]
-  };
-
-  answerTimer = window.setInterval(() => {
-    remaining -= 1;
-    breathNumber.textContent = String(Math.max(remaining, 0));
-    breathOrb.style.setProperty("--progress", `${Math.max(remaining, 0) * 30}deg`);
-    if (cues[remaining]) {
-      const [label, line, soundPhase] = cues[remaining];
-      breathLabel.textContent = label;
-      answerCopy.textContent = line;
-      if (soundPhase) setBreathNoisePhase(soundPhase);
+  const cues = [
+    ["inhale", "吸气", 2, "轻轻吸一口气，跟着光环向外。"],
+    ["hold", "停一停", 1, "放松肩膀，稍停一拍。"],
+    ["exhale", "呼气", 3, "慢慢呼出来，让肩膀落下。"]
+  ];
+  const start = performance.now();
+  let lastPhase = "";
+  function tick() {
+    const elapsed = (performance.now() - start) / 1000;
+    if (elapsed >= 12) return readyToOpen();
+    let t = elapsed % 6;
+    for (const [phase, label, duration, copy] of cues) {
+      if (t >= duration) { t -= duration; continue; }
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        answerTitle.textContent = elapsed < 6 ? "第一轮呼吸" : "第二轮呼吸";
+        breathLabel.textContent = label;
+        answerCopy.textContent = copy;
+        worldCaption.textContent = label + "，" + duration + " 秒";
+        setBreathNoisePhase(phase);
+      }
+      const remaining = String(Math.ceil(duration - t));
+      if (breathNumber.textContent !== remaining) breathNumber.textContent = remaining;
+      breathOrb.style.setProperty("--progress", 360 * (1 - t / duration) + "deg");
+      break;
     }
-    if (remaining <= 0) readyToOpen();
-  }, 1000);
+  }
+  tick();
+  answerTimer = window.setInterval(tick, 50);
 });
 
 function finishBook(instant) {
@@ -366,16 +394,19 @@ function openBook(instant) {
   if (book.classList.contains("is-open")) return;
   hide(startAnswer);
   breathOrb.classList.add("is-hidden");
-  answerText.textContent = answers[Math.floor(Math.random() * answers.length)];
+  const page = Math.floor(Math.random() * answers.length);
+  answerText.textContent = answers[page];
+  book.querySelector(".page-number").textContent = String(page + 1).padStart(2, "0");
   if (!instant) playPageTurnSound().catch(() => {});
   book.classList.toggle("instant", instant);
   skipAnswer.textContent = "跳过翻页";
   book.classList.remove("is-open");
   void book.offsetWidth;
   book.dataset.motion = "opening";
+  book.querySelector(".book-spread").setAttribute("aria-hidden","false");
   book.classList.add("is-open");
   answerTitle.textContent = "今天，读到这一句";
-  answerCopy.textContent = "把喜欢的句子留在书页卡里。";
+  answerCopy.textContent = "翻开书签，看看今天可以做什么。";
   worldCaption.textContent = "把一句启发，变成今天可以完成的一件事。";
   hide(openAnswer);
   hide(resetAnswer);
@@ -394,7 +425,9 @@ resetAnswer.addEventListener("click", () => {
   reveal(skipAnswer);
   skipAnswer.textContent = "直接看答案";
   breathOrb.classList.remove("is-hidden", "is-breathing");
+  book.parentElement.classList.remove("during-breath");
   book.classList.remove("instant");
+  book.querySelector(".book-spread").setAttribute("aria-hidden","true");
   stopAnswerTimers();
   stopWhiteNoise(0.15);
   stopPageTurnSound();
@@ -407,7 +440,7 @@ resetAnswer.addEventListener("click", () => {
   breathLabel.textContent = "准备";
   breathOrb.style.setProperty("--progress", "360deg");
   answerTitle.textContent = "先让呼吸慢下来";
-  answerCopy.textContent = "跟着圆环呼吸 12 秒，或直接翻开。";
+  answerCopy.textContent = "两轮呼吸，每轮吸 2 秒、停 1 秒、呼 3 秒。";
   worldCaption.textContent = "别急着问。先把心里的杂音放下。";
   reveal(startAnswer);
   startAnswer.disabled = false;
@@ -630,10 +663,32 @@ document.addEventListener("visibilitychange", () => {
 });
 
 const coinRestPositions = [
-  [-2.08, -0.028, 0.25],
-  [0, -0.028, -0.18],
-  [2.08, -0.028, 0.22]
+  [-2.28, -0.028, 0.45],
+  [0, -0.028, -0.72],
+  [2.28, -0.028, 0.45]
 ];
+
+// The same brush lettering is used for the cards and the raised inscription.
+function brushText(ctx, text, cx, baseline, size, tracking = 0, stroke = false) {
+  const advance = size + tracking;
+  let x = cx - (text.length * advance - tracking) / 2;
+  for (const ch of text) {
+    ctx.save();
+    ctx.translate(x, baseline);
+    if (window.Path2D && inkLettering[ch]) {
+      ctx.scale(size / 300, size / 300);
+      const glyph = new Path2D(inkLettering[ch]);
+      if (stroke) ctx.stroke(glyph);
+      ctx.fill(glyph);
+    } else {
+      ctx.font = size + 'px "Kaiti SC", serif';
+      ctx.textAlign = "left";
+      ctx.fillText(ch, 0, 0);
+    }
+    ctx.restore();
+    x += advance;
+  }
+}
 
 function makeCoinFaceTexture(Three, face, anisotropy) {
   const textureCanvas = document.createElement("canvas");
@@ -655,42 +710,83 @@ function makeCoinFaceTexture(Three, face, anisotropy) {
   }
   for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) {
     const worn = noise(x, y, 55) * 0.6 + noise(x, y, 19) * 0.4;
-    const grain = hash(x, y) * 18 - 9;
-    const patina = Math.min(1, Math.max(0, (0.52 - worn) * 4));
+    const grain = hash(x, y) * 28 - 14;
+    const patina = Math.min(1, Math.max(0, (0.49 - worn) * 2.8));
     const offset = (y * 512 + x) * 4;
-    surface.data[offset] = 158 - patina * 87 + grain;
-    surface.data[offset + 1] = 140 - patina * 63 + grain;
-    surface.data[offset + 2] = 97 - patina * 36 + grain;
+    surface.data[offset] = 163 - patina * 102 + grain;
+    surface.data[offset + 1] = 118 - patina * 51 + grain;
+    surface.data[offset + 2] = 72 - patina * 14 + grain;
     surface.data[offset + 3] = 255;
   }
   context.putImageData(surface, 0, 0);
+  const raised = context.createLinearGradient(95, 35, 386, 470);
+  ["#ffdea0","#cd8845","#ffe1a0","#e3a354","#f9c980"].forEach((c, i) => raised.addColorStop(i / 4, c));
+  context.save();
+  context.translate(256, 256);
+  context.strokeStyle = "#57341c";
+  context.lineWidth = 18;
+  context.beginPath();
+  context.arc(0, 0, 226, 0, Math.PI * 2);
+  context.stroke();
+  context.fillStyle = "#eebb73";
+  for (let i = 0; i < 72; i++) {
+    context.fillRect(-5, -231, 10, 10);
+    context.rotate(Math.PI / 36);
+  }
+  context.restore();
 
-  context.strokeStyle = "#675f46";
-  context.lineWidth = 8;
+  // Recess the field on both faces so the raised details survive mobile minification.
+  context.save();
+  context.fillStyle = "rgba(37, 32, 19, .42)";
+  context.strokeStyle = raised;
+  context.lineWidth = 5;
   context.beginPath();
   context.arc(256, 256, 214, 0, Math.PI * 2);
+  context.fill();
   context.stroke();
-  context.fillStyle = "#d1bc85";
-  context.shadowColor = "#302f25";
-  context.shadowBlur = 2;
-  context.shadowOffsetY = 2;
-  context.font = '700 78px "STKaiti", "Kaiti SC", serif';
-  context.textAlign = "center";
-  context.textBaseline = "middle";
+  context.fillStyle = raised;
+  context.strokeStyle = "#3d301d";
+  context.lineJoin = "round";
+  context.shadowColor = "#251e12";
+  context.shadowBlur = 3;
+  context.shadowOffsetY = 4;
   if (face === "yang") {
-    [["乾", 256, 120], ["隆", 256, 390], ["通", 390, 256], ["宝", 120, 256]].forEach(([text, x, y]) => context.fillText(text, x, y));
+    context.lineWidth = 15;
+    for (const [text, x, y] of [["乾", 256, 115], ["隆", 256, 397], ["通", 397, 256], ["宝", 115, 256]]) {
+      brushText(context, text, x, y + 38, 116, 0, true);
+    }
   } else {
-    context.fillText("乾", 120, 256);
-    context.fillText("隆", 390, 256);
-    context.lineWidth = 4;
-    [120, 390].forEach(y => {
-      context.beginPath(); context.arc(256, y, 22, 0, Math.PI * 2); context.stroke();
-    });
+    // The reverse is a continuous lotus motif, legible at any landing angle.
+    context.translate(256, 256);
+    const petal = context.createLinearGradient(-35, 0, 35, 0);
+    ["#a86c35", "#f8ce85", "#ffdfa1", "#dba35d", "#b5702c"].forEach((c, i) => petal.addColorStop(i / 4, c));
+    for (let i = 0; i < 8; i++) {
+      context.fillStyle = petal;
+      context.beginPath();
+      context.moveTo(0, -207);
+      context.bezierCurveTo(43, -177, 56, -141, 0, -113);
+      context.bezierCurveTo(-56, -141, -43, -177, 0, -207);
+      context.closePath();
+      context.stroke();
+      context.fill();
+      context.fillStyle = "#7c4826";
+      context.beginPath();
+      context.moveTo(0, -188);
+      context.quadraticCurveTo(15, -145, 0, -128);
+      context.quadraticCurveTo(-15, -145, 0, -188);
+      context.fill();
+      context.rotate(Math.PI / 4);
+    }
+    context.strokeStyle = "#d9a85c";
+    context.lineWidth = 6;
+    context.beginPath();
+    context.arc(0, 0, 108, 0, Math.PI * 2);
+    context.stroke();
   }
+  context.restore();
+  context.strokeStyle = "#9a602d";
   context.lineWidth = 8;
   context.strokeRect(183, 183, 146, 146);
-  context.shadowBlur = 0;
-  context.shadowOffsetY = 0;
   for (let index = 0; index < 4200; index += 1) {
     const angle = index * 2.399963;
     const radius = Math.sqrt((index * 47) % 65536);
@@ -727,7 +823,18 @@ function createThreeCoin(Three, materials, index) {
   const bodyGeometry = new Three.ExtrudeGeometry(outline, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 2, curveSegments: 64, steps: 1 });
   bodyGeometry.translate(0, 0, -0.07);
   bodyGeometry.rotateX(-Math.PI / 2);
-  const body = new Three.Mesh(bodyGeometry, materials[0]);
+  // A darker recessed edge with two polished lips, including inside the square hole.
+  const colors = [];
+  const points = bodyGeometry.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const y = points.getY(i), angle = Math.atan2(points.getZ(i), points.getX(i));
+    const light = Math.abs(y) > .072 ? 1.1 : .48 + .12 * Math.cos(47 * angle) + y * 2.4;
+    colors.push(light, light * .88, light * .78);
+  }
+  bodyGeometry.setAttribute("color", new Three.Float32BufferAttribute(colors, 3));
+  const edge = materials[0].clone();
+  edge.vertexColors = true;
+  const body = new Three.Mesh(bodyGeometry, edge);
   body.name = "pierced-bronze-body";
   body.castShadow = true;
   body.receiveShadow = true;
@@ -779,7 +886,22 @@ function createThreeCoin(Three, materials, index) {
   return group;
 }
 
+// Scale the illustrated bronze plate and the physical world to the same viewport.
+const castField = document.querySelector("#casting-stage");
+function trayDiameter(width, height) { return Math.min(width * .94, height * 1.23); }
+function fitTray() {
+  if (ritualWorld.dataset.scene !== "coins") return;
+  castField.style.setProperty("--tray", trayDiameter(castField.clientWidth,castField.clientHeight) + "px");
+}
+if (window.ResizeObserver) new ResizeObserver(fitTray).observe(castField);
+else window.addEventListener("resize",fitTray);
+function cameraDistance() {
+  const width = coinCanvas.clientWidth, height = coinCanvas.clientHeight;
+  const tangent = Math.tan(coinCamera.fov * Math.PI / 360);
+  return Math.max(10.8, 4.75 * height / (tangent * trayDiameter(width,height)));
+}
 function resizeThreeCoins() {
+  fitTray();
   if (!threeCoinsReady || document.hidden || ritualWorld.dataset.scene !== "coins") return;
   const width = coinCanvas.clientWidth, height = coinCanvas.clientHeight;
   if (!width || !height) return;
@@ -790,7 +912,7 @@ function resizeThreeCoins() {
   coinSize = size;
   coinRenderer.setDrawingBufferSize(width, height, ratio);
   coinCamera.aspect = width / height;
-  const distance = Math.max(10.8, 5.5 / (Math.tan(coinCamera.fov * Math.PI / 360) * coinCamera.aspect));
+  const distance = cameraDistance();
   coinCamera.position.set(0, distance * 0.65, distance * 0.76);
   coinCamera.lookAt(0, 0.45, 0);
   coinCamera.updateProjectionMatrix();
@@ -802,10 +924,11 @@ function renderThreeCoins(now = performance.now()) {
   const delta = Math.min(0.05, Math.max(0, (now - coinLastRenderAt) / 1000));
   coinLastRenderAt = now;
   if (!document.hidden && ritualWorld.dataset.scene === "coins") {
-    const tangent = Math.tan(coinCamera.fov * Math.PI / 360);
-    let distance = Math.max(10.8, 5.5 / (tangent * coinCamera.aspect));
+    const baseDistance = cameraDistance();
+    let distance = baseDistance;
     coinMeshes.forEach(coin => {
-      distance = Math.max(distance, (Math.abs(coin.position.x) + 1.15) / (tangent * coinCamera.aspect) + Math.max(0, coin.position.z) * 0.8);
+      const radius = Math.hypot(coin.position.x,coin.position.z) + 1.12;
+      distance = Math.max(distance, radius * baseDistance / 4.65 + Math.max(0, coin.position.z) * 0.8);
     });
     const currentDistance = coinCamera.position.length();
     const eased = currentDistance + (distance - currentDistance) * Math.min(1, delta * (distance > currentDistance ? 10 : 2));
@@ -859,7 +982,7 @@ function initThreeCoins() {
     coinRenderer.setClearColor(0x000000, 0);
     coinRenderer.outputColorSpace = Three.SRGBColorSpace;
     coinRenderer.toneMapping = Three.ACESFilmicToneMapping;
-    coinRenderer.toneMappingExposure = 0.94;
+    coinRenderer.toneMappingExposure = 1.16;
     coinRenderer.shadowMap.enabled = true;
     coinRenderer.shadowMap.type = Three.PCFSoftShadowMap;
 
@@ -870,7 +993,7 @@ function initThreeCoins() {
 
     const hemiLight = new Three.HemisphereLight(0xf5f7f1, 0x39473b, 0.8);
     coinThreeScene.add(hemiLight);
-    const keyLight = new Three.DirectionalLight(0xfff4da, 2.6);
+    const keyLight = new Three.DirectionalLight(0xfff4da, 3.15);
     keyLight.position.set(-3.5, 7.5, 4.5);
     keyLight.castShadow = true;
     const shadowSize = window.innerWidth < 700 ? 1024 : 2048;
@@ -889,25 +1012,25 @@ function initThreeCoins() {
 
     const anisotropy = Math.min(8, coinRenderer.capabilities.getMaxAnisotropy());
     const edgeMaterial = new Three.MeshStandardMaterial({
-      color: 0x9a8861,
-      metalness: 0.82,
-      roughness: 0.48
+      color: 0xd49850,
+      metalness: 0.76,
+      roughness: 0.38
     });
     const yangMaterial = new Three.MeshStandardMaterial({
       map: makeCoinFaceTexture(Three, "yang", anisotropy),
-      metalness: 0.86,
+      metalness: 0.68,
       roughness: 0.42
     });
     const yinMaterial = new Three.MeshStandardMaterial({
       map: makeCoinFaceTexture(Three, "yin", anisotropy),
-      metalness: 0.86,
+      metalness: 0.68,
       roughness: 0.42
     });
     const materials = [edgeMaterial, yangMaterial, yinMaterial];
     materials.forEach(material => { material.envMapIntensity = 0.8; });
     [yangMaterial, yinMaterial].forEach(material => {
       material.bumpMap = material.map;
-      material.bumpScale = 0.012;
+      material.bumpScale = 0.026;
     });
 
     coinMeshes = coinRestPositions.map((position, index) => {
@@ -988,7 +1111,7 @@ function tossThreeCoins() {
   const physics = new CoinPhysics.Toss({ poses, onImpact(hit) {
     if (reducedMotion || fast) return;
     const strength = Math.min(1, Math.pow(hit.speed / 6, 0.8)) * (hit.ground ? 1 : 0.65);
-    CoinSound.play(audioContext, hit.index, strength, hit.point.x);
+    CoinSound.play(audioContext, hit.index, strength, hit.point.x, masterVolume);
     coinAtmosphere?.impact(hit);
   } });
   coinPhysics = physics;
@@ -1020,9 +1143,17 @@ function tossThreeCoins() {
       resumeToss = null;
       coinSettleUntil = performance.now() + 650;
       coinTossFrame = null;
-      coinCanvas.dataset.motion = "false";
-      const results = physics.results();
+      // Commit the last physics pose even if the render loop ran earlier this frame.
+      coinRenderer.render(coinThreeScene, coinCamera);
+      const physicalFaces = physics.results();
+      // A collision can exchange two coins. Keep body/mesh indices paired and
+      // order only the reading by the centres the camera actually sees.
+      const results = physicalFaces && coinMeshes
+        .map((coin, i) => ({ x: coin.position.clone().project(coinCamera).x, face: physicalFaces[i] }))
+        .sort((a, b) => a.x - b.x)
+        .map(entry => entry.face);
       if (results) coinCanvas.dataset.faces = results.map(value => value ? "yang" : "yin").join(",");
+      coinCanvas.dataset.motion = "false";
       coinTossResolve = null;
       resolve(results);
     }
@@ -1055,7 +1186,7 @@ function tossThreeCoins() {
         });
       }
       if ((physics.done || physics.failed) && (fast || !reducedMotion || now - started >= 420)) {
-        if (!fast && reducedMotion && physics.done) CoinSound.play(audioContext, 1, 0.35);
+        if (!fast && reducedMotion && physics.done) CoinSound.play(audioContext, 1, 0.35, null, masterVolume);
         finish();
         return;
       }
@@ -1129,14 +1260,14 @@ function putUI(node, children) {
 function hexNode(hex, color = "#31594d", className = "") {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 82 130");
+  svg.setAttribute("viewBox", "0 0 82 95");
   svg.setAttribute("aria-hidden", "true");
   if (className) svg.setAttribute("class", className);
   for (let row = 0; row < 6; row += 1) {
     const yang = hex.lines[5 - row];
     (yang ? [0] : [0, 48]).forEach(x => {
       const rect = document.createElementNS(ns, "rect");
-      Object.entries({ x, y: row * 22, width: yang ? 82 : 34, height: 10, rx: 2, fill: color }).forEach(([key, value]) => rect.setAttribute(key, value));
+      Object.entries({ x, y: row * 17, width: yang ? 82 : 34, height: 10, rx: 2, fill: color }).forEach(([key, value]) => rect.setAttribute(key, value));
       svg.appendChild(rect);
     });
   }
@@ -1178,13 +1309,19 @@ function renderLineLog() {
   putUI(lineLog, castLines
     .map((line, index) => {
       const coins = line.coins.map((coin) => (coin ? "阳" : "阴")).join(" ");
-      return ui("div", { class: "log-item" }, [ui("strong", {}, `${index + 1}/6`), ui("span", {}, `${coins} · ${line.total} · ${line.label}`)]);
+      return ui("div", { class: "log-item", "aria-label": "第" + (index+1) + "投 " + coins + " " + line.label }, [
+        ui("span", {}, coins), ui("strong", {}, line.total), ui("span", {}, line.label.slice(0,2) + (line.moving ? " · 动" : ""))
+      ]);
     }));
   historyCount.textContent = `${castLines.length} / 6`;
 }
 
+function coinPoints(isYang) {
+  return isYang ? 3 : 2;
+}
+
 function classifyCoins(coins) {
-  const total = coins.reduce((sum, coin) => sum + (coin ? 3 : 2), 0);
+  const total = coins.reduce((sum, coin) => sum + coinPoints(coin), 0);
   const map = {
     6: { yang: false, moving: true, label: "老阴（动，阴变阳）", symbol: "×" },
     7: { yang: true, moving: false, label: "少阳（静）", symbol: "" },
@@ -1211,13 +1348,14 @@ function beginCasting() {
   throwCoins.disabled = false;
   resetCast.disabled = false;
   coinScene.classList.add("is-casting");
+  resizeThreeCoins();
   renderBuildStack();
   renderLineLog();
   const question = questionInput.value.trim();
-  questionEcho.textContent = question || "问题留在心里，不必说出来。";
-  castProgress.textContent = "第一投 · 初爻";
+  questionEcho.textContent = question || "每次记一爻，自下而上。";
+  castProgress.textContent = "第 1 投 · 初爻";
   throwCoins.textContent = "掷下第一爻";
-  castStatus.textContent = "握住三枚铜钱，再松手。";
+  castStatus.textContent = "字面计 3（阳），莲纹背面计 2（阴）。";
   worldCaption.textContent = "第一次落币会成为最下面的初爻。";
 }
 
@@ -1301,8 +1439,9 @@ throwCoins.addEventListener("click", async () => {
     const nextName = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"][castLines.length];
     throwCoins.disabled = false;
     castProgress.textContent = `第 ${castLines.length + 1} 投 · ${nextName}`;
-    throwCoins.textContent = `掷下第${castLines.length + 1}爻`;
-    castStatus.textContent = `刚才是${line.label}。再掷${nextName}。`;
+    throwCoins.textContent = "掷下第" + "一二三四五六"[castLines.length] + "爻";
+    const scores = coins.map(coin => (coin ? "字面 " : "莲纹 ") + coinPoints(coin)).join(" ＋ ");
+    castStatus.textContent = `从左到右　${scores} ＝ ${line.total}`;
     worldCaption.textContent = `已落下 ${castLines.length} 爻，还剩 ${6 - castLines.length} 爻。`;
     return;
   }
@@ -1320,6 +1459,8 @@ function resetCasting() {
   completedSmallActions.clear();
   openedActionSlips.clear();
   clearUI(readingGrid);
+  clearUI(document.querySelector("#hex-analysis-list"));
+  clearUI(document.querySelector("#report-summary"));
   isCasting = false;
   resetThreeCoins();
   reveal(beginCast);
@@ -1332,7 +1473,7 @@ function resetCasting() {
   renderBuildStack();
   renderLineLog();
   castProgress.textContent = "铜钱六爻";
-  questionEcho.textContent = "逐次投币，或一次生成完整的六爻。";
+  questionEcho.textContent = "每次落币记一爻，自下而上，六爻成卦。";
   castStatus.textContent = "六次落币，自下而上。";
   worldCaption.textContent = "每一次落币，都会成为一爻。";
 }
@@ -1390,9 +1531,44 @@ function makeChart(items) {
   `;
 }
 
-function changeAdvice(count) {
-  if (count === 0) return "本次没有动爻，本卦与变卦相同。观察错卦的阴阳互换、综卦的上下倒置，以及互卦的中间取爻。";
-  return `本次有 ${count} 个动爻，将这些位置的阴阳翻转，就得到变卦。五种组合分别展示原形、局部变化、阴阳互换、上下倒置和中间取爻；下方结合卦意提供日常行动灵感。`;
+const lineNames = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+function movingLabel(moving) {
+  const moved = lineNames.filter((_, i) => moving[i]);
+  if (!moved.length) return "六爻皆静";
+  if (moved.length === 6) return "六爻皆动";
+  return moved.join("、") + "动";
+}
+
+// Concrete visual readings of the upper and lower trigrams, in hexagram order.
+const imagesByNumber = [null,
+  "天行不息，六条阳爻都是向前的力量", "重重厚土承载万物，也需要休养", "雷声响在雨云之下，万物刚刚萌动", "泉水从山下涌出，还在寻找去路",
+  "云聚在天上，雨还没有落下", "天向上，水向下，两边的方向不同", "水藏在地下，分散的力量可以聚拢", "水在地上汇流，彼此靠近便有了助力",
+  "风吹过天际，云还在慢慢积聚", "上天下泽，行走时要留神脚下", "地气上升，天气下降，彼此相通", "天在上、地在下，双方渐行渐远",
+  "火光直上天空，远近的人都看得见", "太阳高照，眼前的东西都能派上用场", "高山藏在地中，有分量却不张扬", "雷声从地下传出，万物将动",
+  "雷声藏在泽中，动静要合着时节", "风吹到山脚受阻，积久的事需要清理", "大地贴近湖泽，岸边的情形看得更清楚", "风行地上，远近万物尽收眼底",
+  "雷与电相伴，既要照清阻碍，也要动手清除", "火照山脚，照出了山石的纹理", "山立在地上，根基受损便会剥落", "雷藏在地下，一点生机重新萌动",
+  "天下雷动，万物各循本性", "天藏在山中，力量正在积蓄", "山下有雷，像上下颌一静一动，关乎日常滋养", "泽水淹过树木，负荷已重",
+  "上下皆水，像刚过一道险滩，又见一段急流", "两重火光相接，照亮彼此依靠的地方", "山上有泽，山托住水，水也润泽山", "雷风相随，靠的是长久的节奏",
+  "天下有山，越往高处，越能留出距离", "雷响在天上，力量正盛", "太阳升到地面之上，进展逐渐显现", "太阳没入地下，光芒暂时收敛",
+  "风从火中生起，近处的事也能影响远方", "火向上，泽水向下，同处却不同向", "山上有水，前路湿滑难行", "雷雨一过，积压的闷气慢慢散开",
+  "山下有泽，一边减少，一边得到补充", "风雷相助，彼此增添力量", "泽水升到天上，积累到了决断的关口", "风行天下，带来意料外的相遇",
+  "水聚在地面，点滴汇成湖泽", "树木从地下生长，一寸寸向上", "泽中的水沉到下方，可用的水变少", "木器从水中汲取井水，旧井也能供给日常",
+  "泽中有火，水与火相遇，旧形态随之改变", "木在火下燃烧，食材在鼎中变成一餐", "雷声接连响起，先稳住脚下", "两山相对，各有停步之处",
+  "山上的树扎稳根，才能慢慢长高", "泽上雷动，两边的节奏难免有差别", "电闪雷鸣，光与声一齐到来", "山上有火，火光随燃料转移，难以久留",
+  "风接着风，细微的影响渐渐深入", "两泽相连，水可以彼此补充", "风过水面，原本聚在一起的水纹散开", "湖泽上有水，岸线决定了能容多少",
+  "风吹过湖面，水纹随之回应", "山上雷声越过山顶，细小的动静也值得留意", "水在火上，各在其位，仍要照看火候", "火在上、水在下，两者还没有接上"
+];
+
+function describeCast({origin, changed, moving, movingCount}) {
+  const first = "「" + origin.name + "」" + imagesByNumber[origin.number] + "。";
+  if (!movingCount) return first + "这次六爻皆静，本卦与变卦相同，重点在如何维持眼下的平衡。";
+  const shifts = ["lower","upper"].map((part,i) => {
+    if (origin[part] === changed[part]) return "";
+    return (i ? "上卦" : "下卦") + "从" + origin[part] + "变为" + changed[part];
+  }).filter(Boolean);
+  const pos = moving.indexOf(true);
+  const move = movingCount === 1 ? lineNames[pos] + (origin.lines[pos] ? "由阳转阴" : "由阴转阳") : movingLabel(moving);
+  return first + move + "，" + shifts.join("、") + "。再看「" + changed.name + "」，" + imagesByNumber[changed.number] + "。";
 }
 
 let smallActionReading = null;
@@ -1402,15 +1578,17 @@ const openedActionSlips = new Set();
 function smallActionsMarkup(context) {
   return ui("section", { class: "small-actions", "aria-labelledby": "small-actions-title" }, [
     ui("header", { class: "small-actions-heading" }, [
-      ui("div", {}, [ui("span", { class: "small-actions-kicker" }, "02 / 卦象与行动"), ui("h3", { id: "small-actions-title" }, "五个角度，获得日常启发")]),
+      ui("div", {}, [ui("h3", { id: "small-actions-title" }, "可以怎么做")]),
       ui("span", { class: "small-actions-progress", id: "small-actions-progress", role: "status" })
     ]),
     ui("div", { class: "small-actions-context" }, [
-      ui("label", { for: "small-actions-context" }, "我此刻更像"),
+      ui("label", { for: "small-actions-context" }, "放到生活里"),
       ui("select", { id: "small-actions-context" }, Object.entries(SmallActions.contexts).map(([key, value]) => ui("option", { value: key, selected: key === context }, value.label)))
     ]),
-    ui("div", { class: "hex-analysis" }, [ui("p", { class: "small-actions-reading", id: "small-actions-reading" }), ui("ul", { class: "small-actions-list", id: "hex-analysis-list" })]),
-    ui("p", { class: "small-actions-note" }, "行动建议是借传统卦意作的现代联想。结合你选择的处境，挑选适合自己的事情去做。")
+    ui("p", { class: "small-actions-reading", id: "small-actions-reading" }),
+    ui("button", {type:"button",class:"reveal-slips","aria-expanded":"false"}, "展开三条行动建议"),
+    ui("div", { id: "action-options" }),
+    ui("p", { class: "small-actions-note" }, "挑一件合适的试试，做法和时间都可以自己定。")
   ]);
 }
 
@@ -1426,48 +1604,85 @@ function renderSmallActions(context) {
   if (!smallActionReading) return;
   const result = SmallActions.build({ ...smallActionReading, context });
   if (window.WenxiangMini) window.WenxiangMini.reading = result;
-  document.querySelector("#small-actions-reading").textContent = `${result.lead} ${result.situation}`;
+  const { origin, changed, recommendedIndices } = smallActionReading;
+  const example = SmallActions.portrait(origin, changed, context).example;
+  const paragraph = document.querySelector("#small-actions-reading");
+  paragraph.textContent = example;
+  paragraph.hidden = !example;
+  putUI(document.querySelector("#action-options"), recommendedIndices.map((index, i) => {
+    const action = result.items[index];
+    return ui("details", { class: "action-surprise action-slip-content", "data-action-slip": action.id, open: openedActionSlips.has(action.id) }, [
+      ui("summary", {}, [
+        ui("span", { class: "action-seal", "aria-hidden": "true" }, "一二三"[i]),
+        ui("span", { class: "action-envelope-copy" }, [
+          ui("h5", {}, action.title),
+          ui("span", {}, action.source.role + " · " + action.source.hex.name + "　" + action.category)
+        ]),
+        ui("span", { class: "action-slip-number", "aria-hidden": "true" })
+      ]),
+      ui("div", { class: "action-body" }, [
+        ui("p", {class:"action-link"}, "取「" + action.source.hex.name + "」的" + action.source.hex.keywords.split("、")[0] + "之意。" + action.bridge),
+        ui("ol", { class: "action-steps" }, action.steps.map(step => ui("li", {}, step))),
+        ui("div", { class:"action-controls" }, [
+          ui("label", { class: "small-action-check action-done" }, [
+            ui("input", { type: "checkbox", "data-small-action": action.id, checked: completedSmallActions.has(action.id), "aria-label": "完成：" + action.title }),
+            ui("span", { class: "small-action-title" }, "做完了")
+          ]),
+          ui("button", {type:"button", "data-swap":index, disabled:completedSmallActions.has(action.id)}, "换个做法")
+        ])
+      ])
+    ]);
+  }));
   putUI(document.querySelector("#hex-analysis-list"), result.analysis.map((item, index) => {
-    const action = smallActionReading.recommendedIndices.includes(index) ? result.items[index] : null;
     const body = ui("div", { class: "reading-body" }, [
       ui("dl", { class: "small-action-mapping" }, [
         ui("div", {}, [ui("dt", {}, "卦意"), ui("dd", {}, item.meaning)]),
         ui("div", {}, [ui("dt", {}, "日常联想"), ui("dd", {}, item.angle)])
       ])
     ]);
-    if (action) body.appendChild(ui("details", { class: "action-surprise", "data-action-slip": action.id, open: openedActionSlips.has(action.id) }, [
-      ui("summary", {}, [
-        ui("span", { class: "action-seal", "aria-hidden": "true" }, "启"),
-        ui("span", { class: "action-envelope-copy" }, [ui("strong", {}, "翻开行动彩蛋"), ui("span", {}, `${action.category} · ${action.duration}`)]),
-        ui("span", { class: "action-slip-number", "aria-hidden": "true" }, `0${index + 1}`)
-      ]),
-      ui("div", { class: "action-slip-content" }, [
-        ui("h5", {}, action.title), ui("ol", { class: "action-steps" }, action.steps.map(step => ui("li", {}, step))),
-        ui("p", { class: "action-outcome" }, [ui("span", {}, "完成之后"), action.outcome]),
-        ui("p", { class: "action-link" }, action.evidence[0].reason),
-        ui("label", { class: "small-action-check action-done" }, [
-          ui("input", { type: "checkbox", "data-small-action": action.id, checked: completedSmallActions.has(action.id), "aria-label": `完成：${action.title}` }),
-          ui("span", { class: "small-action-title" }, "这件事，做完了")
-        ])
-      ])
-    ]));
     body.appendChild(ui("details", { class: "small-action-reason" }, [ui("summary", {}, "这一卦从哪里来"), ui("p", {}, item.source.formation)]));
     return ui("li", { class: "hex-analysis-item", id: `reading-${index}` }, [
       ui("header", { class: "small-action-source" }, [
-        ui("span", { class: "reading-index", "aria-hidden": "true" }, `0${index + 1}`),
+        ui("span", { class: "reading-index" }, "第" + item.source.hex.number + "卦"),
         ui("span", { class: "small-action-role" }, `${item.source.role} · ${item.source.lens}`),
-        ui("h4", {}, item.source.hex.fullName), hexNode(item.source.hex, index === 0 ? "#a34d42" : "#31594d", "reading-mini-hex")
+        ui("h4", {}, item.source.hex.name), hexNode(item.source.hex, index === 0 ? "#a34d42" : "#31594d", "reading-mini-hex")
       ]), body
     ]);
   }));
   updateSmallActionProgress();
+  syncSlipToggle();
 }
+function syncSlipToggle() {
+  const button = readingGrid.querySelector(".reveal-slips");
+  if (!button) return;
+  const expanded = !readingGrid.querySelector(".action-surprise:not([open])");
+  button.setAttribute("aria-expanded",String(expanded));
+  button.textContent = expanded ? "收起全部做法" : "展开全部做法";
+}
+readingGrid.addEventListener("click",event => {
+  if (event.target.matches("[data-swap]")) {
+    const index = Number(event.target.dataset.swap);
+    const context = document.querySelector("#small-actions-context").value;
+    const {items} = SmallActions.build({...smallActionReading, context});
+    const keys = SmallActions.nextChoice(items, index);
+    smallActionReading.choices[context] = keys;
+    openedActionSlips.add(index + "-" + keys[index]);
+    renderSmallActions(context);
+    readingGrid.querySelector('[data-swap="' + index + '"]').focus({preventScroll:true});
+    return;
+  }
+  if (!event.target.matches(".reveal-slips")) return;
+  const open = event.target.getAttribute("aria-expanded") === "false";
+  readingGrid.querySelectorAll(".action-surprise").forEach(node => {node.open = open;});
+  syncSlipToggle();
+});
 
 readingGrid.addEventListener("toggle", (event) => {
   if (!event.target.matches("[data-action-slip]") || !event.target.isConnected) return;
   const id = event.target.dataset.actionSlip;
   if (event.target.open) openedActionSlips.add(id);
   else openedActionSlips.delete(id);
+  syncSlipToggle();
 }, true);
 
 readingGrid.addEventListener("change", (event) => {
@@ -1476,6 +1691,7 @@ readingGrid.addEventListener("change", (event) => {
     const id = event.target.dataset.smallAction;
     if (event.target.checked) completedSmallActions.add(id);
     else completedSmallActions.delete(id);
+    event.target.closest("details").querySelector("[data-swap]").disabled = event.target.checked;
     updateSmallActionProgress();
   }
 });
@@ -1498,22 +1714,24 @@ function renderDivination() {
   ];
 
   latestChart = makeChart(items);
-  const lenses = ["当前的位置", "变化的方向", "相反的条件", "另一方视角", "内部的过程"];
+  const lenses = ["看当下", movingCount ? "看变化" : "看守稳", "看反面", "换视角", "看过程"];
   putUI(chartWrap, items.map((item, index) => ui("a", { class: "overview-hex", href: `#reading-${index}`, "aria-label": `查看${item.role}${item.hex.fullName}的解读` }, [
     ui("span", { class: "overview-role" }, item.role), hexNode(item.hex, index === 0 ? "#a34d42" : "#31594d"),
     ui("strong", {}, item.hex.name), ui("span", { class: "overview-lens" }, lenses[index])
   ])));
   const question = questionInput.value.trim();
-  smallActionReading = { origin, changed, inverted, reversed, mutual, movingCount, question: questionInput.value.trim(), recommendedIndices: SmallActions.chooseSlots() };
+  smallActionReading = { origin, changed, inverted, reversed, mutual, movingCount, moving, question, choices:{}, recommendedIndices: SmallActions.chooseSlots() };
   completedSmallActions.clear();
   openedActionSlips.clear();
-  const context = SmallActions.inferContext(questionInput.value.trim());
-  document.querySelector("#report-cast-meta").textContent = `动爻 ${movingCount} / 六爻`;
+  const context = SmallActions.inferContext(question);
+  document.querySelector("#report-cast-meta").textContent = "轻点卦象，查看它和本卦的关系。";
+  const portrait = ReadingCards.portrait(smallActionReading);
   putUI(document.querySelector("#report-summary"), ui("section", { class: "oracle-summary" }, [
-    ui("span", { class: "summary-eyebrow" }, "这次关注的事情"), ui("h3", {}, question || "给日常留一点新的启发"),
-    ui("div", { class: "summary-verdict" }, [ui("strong", {}, origin.fullName), ui("span", {}, movingCount ? `之 ${changed.fullName}` : "无动爻 · 本卦与变卦相同")]),
-    ui("p", {}, changeAdvice(movingCount)),
-    ui("div", { class: "summary-counts" }, [ui("span", {}, `动爻 ${movingCount}`), ui("span", {}, `阳爻 ${originLines.filter(Boolean).length}`), ui("span", {}, `阴爻 ${originLines.filter(line => !line).length}`)])
+    portrait,
+    ui("div", { class:"cast-story" }, [
+      ui("h3", {hidden: !question}, question),
+      ui("p", {}, describeCast(smallActionReading))
+    ])
   ]));
   putUI(readingGrid, smallActionsMarkup(context));
   renderSmallActions(context);
@@ -1528,7 +1746,7 @@ chartWrap.addEventListener("click", (event) => {
   event.preventDefault();
   const target = document.querySelector(link.getAttribute("href"));
   if (!target) return;
-  const top = resultScene.scrollTop + target.getBoundingClientRect().top - resultScene.getBoundingClientRect().top - 100;
+  const top = resultScene.scrollTop + target.getBoundingClientRect().top - resultScene.getBoundingClientRect().top - document.querySelector(".world-mark").offsetHeight;
   resultScene.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
@@ -1546,3 +1764,61 @@ downloadChart.addEventListener("click", () => {
 renderBuildStack();
 renderLineLog();
 setScene("threshold");
+
+// Header date follows the device calendar, even when offline.
+function showToday() {
+  const now = new Date();
+  const node = document.querySelector("#today-copy");
+  node.textContent = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日";
+  try {
+    const lunar = new Intl.DateTimeFormat("zh-CN-u-ca-chinese",{year:"numeric",month:"long",day:"numeric"});
+    if (lunar.resolvedOptions().calendar !== "chinese") return;
+    const values = {};
+    lunar.formatToParts(now).forEach(p => {values[p.type] = p.value;});
+    const day = Number(values.day);
+    const digits = "十一二三四五六七八九";
+    const label = day === 20 ? "二十" : day === 30 ? "三十" : (day <= 10 ? "初" : day < 20 ? "十" : "廿") + digits[day % 10];
+    if (day && values.month && values.yearName) node.textContent = values.yearName + "年 · " + values.month + label;
+  } catch (_) { /* Some older WebViews offer Gregorian dates only. */ }
+}
+showToday();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) showToday(); });
+document.querySelector(".guide-open").addEventListener("click", () => {
+  const guide = ui("div", {class:"guide-text"}, [
+    ui("h3", {}, "答案之书"),
+    ui("p", {}, "选一个想问的问题，随光环呼吸两轮，每轮吸 2 秒、停 1 秒、呼 3 秒。在心里默念三遍，再翻开一页。也可以直接看答案。"),
+    ui("h3", {}, "铜钱六爻"),
+    ui("p", {}, "每投一次，三枚铜钱合成一爻。落定后从左往右看，刻有「乾隆通宝」的字面记阳，计 3，八瓣莲纹的背面记阴，计 2。总数为奇数记阳爻，偶数记阴爻。6 和 9 是动爻。"),
+    ui("p", {}, "六爻从下往上排成一卦。随时可以一键补齐，已经落定的爻会保留。"),
+    ui("h3", {}, "读卦图"),
+    ui("p", {}, "先看图里的本卦，朱色标记对应动爻。选一个生活场景，展开感兴趣的做法。下方有五卦对照和逐卦解读。")
+  ]);
+  SpaceUI.show({title:"体验指南",message:"",content:[guide],actions:[{label:"知道了",run:SpaceUI.hide}]});
+});
+document.querySelector("#cast-again").addEventListener("click", () => { resetCasting(); setScene("coins"); });
+document.querySelector("#back-top").addEventListener("click", () => {
+  resultScene.scrollTop = 0;
+  document.querySelector("#result-title").focus({preventScroll:true});
+});
+
+const skyMotes = document.querySelector(".motes");
+for (let i=0; i<38; i++) {
+  const point = ui("i");
+  point.style.left = ((i * 47.6) % 100) + "%";
+  point.style.top = ((i * 13.9) % 98) + "%";
+  point.style.animationDelay = -(i*1.324) + "s";
+  point.style.animationDuration = 6+i%8 + "s";
+  skyMotes.appendChild(point);
+}
+// Eight trigrams on the rim of the bronze tray. Keep the middle clear for the live meshes.
+const dialBits = ["111","011","010","001","000","100","101","110"];
+dialBits.forEach((bits,k) => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+  g.setAttribute("transform","rotate("+k*45+")");
+  [...bits].forEach((bit,j) => {
+    const d = document.createElementNS(g.namespaceURI,"path");
+    d.setAttribute("d","M-13 "+(-174+j*6)+(bit==="1" ? "h26" : "h10m6 0h10"));
+    g.appendChild(d);
+  });
+  document.getElementById("trigram-dial").appendChild(g);
+});

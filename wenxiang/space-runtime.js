@@ -32,6 +32,7 @@ const SpaceUI = (() => {
     closeAction = dismiss ? hide : null;
     screen.classList.add('active');
     screen.setAttribute('aria-hidden', 'false');
+    card.scrollTop = 0;
     card.focus({ preventScroll: true });
     world.setAttribute('aria-hidden', 'true');
   }

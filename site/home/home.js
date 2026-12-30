@@ -173,9 +173,10 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     return link(u,`<span class="row-i ${e(x.group)}">${I(type(x)[1],20)}</span><div><strong>${e(x.title)}</strong><p>${e(x.summary)}</p></div><span class="cat">${e(external(u)? '打开原文' : group(x))}</span>${I(external(u)?'ArrowUpRight':'ChevronRight',17)}`,'row');
   }
   function card(x,layout='full') {
-    // The project ring already plays the film above this card.
+    // Live exhibits show the interactive preview above and a separate film in the card.
     const project = layout==='project';
-    const file = project ? '' : videoFile(x);
+    const liveWithFilm = x.id==='shanhai' || x.id==='wenxiang';
+    const file = project && !liveWithFilm ? '' : videoFile(x);
     const study = layout==='scene' && x.body && !x.url;
     const u = study ? '#'+x.id : linkOK(x.url) && x.url !== file ? x.url : linkOK(x.source) ? x.source : '#'+x.id;
     const actionable = !u.startsWith('#');
@@ -203,6 +204,9 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
     if(x.id==='fireworks'){
       actions += link(recording,I('Play',16)+'30 秒实录','note-link');
       if(project)actions += link('#scenes/fireworks',I('Box',16)+'看微缩广场','note-link');
+    }
+    if(x.id==='shanhai'){
+      actions = primary + link('#shanhai',I('Film',16)+'动作对照','note-link') + source;
     }
     if(x.id==='wenxiang'){
       const mode=(scene,text)=>link(u+(u.includes('?')?'&':'?')+'scene='+scene,e(text)+I('ArrowRight',15),'go');
@@ -367,13 +371,79 @@ ${x.type === 'video' && !videoFile(x) ? '<span class="play">' + I('Play', 19) + 
   }
   const topbar = () =>
     `<div class="tools"><button class="square" data-close aria-label="关闭">${I('X', 20)}</button></div>`;
+  function motionPlayer(x) {
+    const options = [['field','实机片段'],['pair','新旧并排'],['old','旧版'],['new','新版']];
+    return `<div class="motion-player" data-mode="field">
+      <video controls playsinline loop muted preload="metadata" poster="${safe(x.poster || x.cover)}"
+        src="${safe(videoFile(x))}" aria-label="落爪扬尘与观水双鳐"></video>
+      <div class="motion-transport" hidden>
+        <button type="button" disabled>播放</button>
+        <input type="range" aria-label="扑击慢放进度（秒）" min="0" max="7" step="0.01" value="0" disabled>
+        <output>0.00 秒</output>
+      </div>
+      <div class="motion-choices" role="group" aria-label="选择实录或对照角度">
+      ${options.map(([key,label])=>`<button type="button" data-take="${key}" aria-pressed="${key==='field'}">${label}</button>`).join('')}
+      </div>
+      <p aria-live="polite">开发实录 · 章莪山落爪扬尘 / 观水双鳐</p>
+    </div>`;
+  }
+
+  function wireMotionPlayer(player) {
+    const field = player.querySelector('video');
+    const hints = {field:'开发实录 · 章莪山落爪扬尘 / 观水双鳐', pair:'扑击慢放 · 左旧右新。暂停后切换版本，比较同一帧。', old:'扑击慢放 · 旧版。切到新版看同一时刻的姿态。', new:'扑击慢放 · 新版。留意肩背起伏和前爪伸出的方向。'};
+    const pair = field.cloneNode(false);
+    // Each half of this single recording shares exactly the same frame clock.
+    pair.removeAttribute('src');
+    pair.preload='metadata';
+    pair.controls=false;
+    const transport=player.querySelector('.motion-transport');
+    const toggle=transport.querySelector('button');
+    const scrub=transport.querySelector('input');
+    const time=transport.querySelector('output');
+    const reflect=()=>{
+      toggle.textContent=pair.paused?'播放':'暂停';
+      scrub.value=pair.currentTime;
+      time.textContent=pair.currentTime.toFixed(2)+' 秒';
+    };
+    pair.addEventListener('loadedmetadata',()=>{
+      scrub.max=pair.duration;
+      toggle.disabled=scrub.disabled=false;
+      reflect();
+    });
+    for(const event of ['pause','play','timeupdate','seeked'])pair.addEventListener(event,reflect);
+    toggle.onclick=()=>pair.paused ? pair.play().catch(()=>{pair.controls=true}) : pair.pause();
+    scrub.oninput=()=>{
+      pair.pause();
+      pair.currentTime=Number(scrub.value);
+      reflect();
+    };
+    pair.addEventListener('error',()=>{player.querySelector('p').textContent='慢放加载失败，请重试或查看实机片段。'});
+    pair.poster='./assets/shanhai/pounce.webp';
+    pair.setAttribute('aria-label','狰的扑击慢放，左旧右新');
+    player.querySelector('.motion-choices').onclick = ev=>{
+      const key = ev.target.closest('[data-take]')?.dataset.take;
+      if (!key || player.dataset.mode===key) return;
+      const next = key==='field' ? field : pair;
+      const active = player.querySelector('video');
+      if (active!==next) {
+        releaseClip(player);
+        if (!next.hasAttribute('src')) next.src='./assets/shanhai/pounce.mp4';
+        active.replaceWith(next);
+        watchClip(next);
+      }
+      transport.hidden=next===field;
+      player.dataset.mode=key;
+      for (const b of player.querySelectorAll('[data-take]')) b.setAttribute('aria-pressed',String(b.dataset.take===key));
+      player.querySelector('p').textContent=hints[key];
+    };
+  }
   function article(x) {
     const related = byId(x.related),
       src = linkOK(x.source),
       url = linkOK(x.url);
     return (
       topbar() +
-      (videoFile(x)
+      (x.id==='shanhai' && videoFile(x) ? motionPlayer(x) : videoFile(x)
         ? `<video controls playsinline muted preload="metadata" poster="${safe(x.poster || x.cover || x.screenshot)}" src="${safe(videoFile(x))}" aria-label="${e(x.title)}演示"></video>`
         : x.cover && x.type === 'video' && url
           ? `<a class="film-link" href="${safe(x.url)}" ${external(x.url) ? out : ''} aria-label="${e(x.action || '播放影片')}">${art(x)}</a>`
@@ -423,6 +493,7 @@ ${['manual', 'room'].map(byId).filter(Boolean).map(row).join('')}</article>`
     dlg.scrollTop = 0;
     const video = inside.querySelector('video');
     if (video) watchClip(video);
+    if (id==='shanhai' && video) wireMotionPlayer(inside.querySelector('.motion-player'));
     refreshClips();
     inside.querySelector('input,button')?.focus({ preventScroll: true });
   }
