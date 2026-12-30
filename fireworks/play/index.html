@@ -51,6 +51,7 @@
   if(new URLSearchParams(location.search).get('from')==='foyer'){
     document.querySelector('#home').href='../../index.html?work=fireworks'
     document.querySelector('#movie').href='../index.html?from=foyer'
+    loading.querySelector('a').href='../index.html?from=foyer'
   }
   document.querySelector('#stage').addEventListener('webglcontextlost',fallback)
   import('./game.js?v=clock1').then(async ({start})=>{await start();loading.hidden=true}).catch(err=>{console.error(err);fallback()})

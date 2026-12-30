@@ -58,7 +58,7 @@ docs/                   内容指南、设计决策和本说明
 | 路径 | 身份与维护方式 |
 | --- | --- |
 | [blender/](../blender/) | Blender 技术调研。动作、渲染与导出分别验证。保留原模型作者、CC BY 4.0 链接及改动说明 |
-| [烟花地图试玩](../fireworks/play/) · [实录](../fireworks/) | 单人试玩依赖本地 Three.js 和 scripts/scenes 下的 fireworks.mjs、whale-data.mjs。分段实录展示原版多人地图。更新视频时同步调整章节起点与缩略图 |
+| [烟花地图试玩](../fireworks/play/) · [实录](../fireworks/) | 按[主工程同步说明](../CONTRIBUTING.md#跨年烟花地图)更新。单人试玩依赖本地 Three.js 和 scripts/scenes 下的 fireworks.mjs、whale-data.mjs。分段实录展示原版多人地图。更新视频时同步调整章节起点与缩略图 |
 | [my-favorite-room/](../my-favorite-room/) | 当前房间原作的静态构建。作品 ID 沿用 `room` |
 | [earth/](../earth/) | Earth Online 3D 展厅《沿途的光》。展环通过 `?preview=1` 调用同一渲染器。旧馆藏页保留为 [collection.html](../earth/collection.html) |
 | [mazu/](../mazu/) | 《妈祖寄福》Three.js 单文件体验与预览实录。发布版只保留渲染需要的模型数据，使用原工程重新构建时须移除编辑器脚本与元数据，保留目录内许可 |
