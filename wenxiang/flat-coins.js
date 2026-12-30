@@ -59,7 +59,7 @@
         });
       }
       resolve(values);
-      if (!skipped && !document.hidden) CoinSound.play(audioContext, 1, .4);
+      if (!skipped && !document.hidden) CoinSound.play(audioContext, 1, .4, null, masterVolume);
     }
     mini.settleFlat = () => settle(true);
     timer = setTimeout(() => settle(false), reduced ? 220 : 1020);

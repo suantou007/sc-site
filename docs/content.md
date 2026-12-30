@@ -132,3 +132,9 @@
 - 首页沿用展厅深色背景。视频声音只在有声作品自己的播放器中控制。
 - 站点文件公开可见，发布前请确认文字、链接及附件适合公开。
 - 使用 Lucide 界面图标及 Three.js 展示模型，许可见 assets/LUCIDE-LICENSE.txt 和 museum/THREE-LICENSE.txt。
+
+
+## 问象室和山海图鉴的展示素材
+
+- `assets/wenxiang/moonlight.webp` 和 `moonlight.mp4` 是案台封面和实际录屏。展环用实时子页面，项目卡片用录像。检查 `?work=wenxiang`、`?scene=answer` 和 `?scene=coins`，并从两种入口返回。
+- `assets/shanhai/field.mp4` 收录章莪山落爪扬尘与观水双鳐。`pounce.mp4` 是 16∶5 的单条双画面慢放，左旧右新，每侧 8∶5。影片旁的同名 WebP 用于首帧。切换版本时复用同一个播放器，播放按钮与进度条在 [home.js](../site/home/home.js) 的 `wireMotionPlayer`。替换时可用同名路径，若改路径要同步更新播放器。保留 `#scenes/shanhai` 的烛龙模型和正式版试玩链接。

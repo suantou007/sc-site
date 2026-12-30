@@ -3,97 +3,117 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#293632" />
+    <meta name="theme-color" content="#06292a" />
     <title>问象室</title>
     <link rel="icon" href="../logo.svg" />
-    <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./ui-v3.css" />
-    <link rel="stylesheet" href="./interactive-space.css" />
-    <link rel="stylesheet" href="./flat-coins.css" />
+    <link rel="stylesheet" href="./styles.css?v=moon1" />
+    <link rel="stylesheet" href="./ui-v3.css?v=moon1" />
+    <link rel="stylesheet" href="./interactive-space.css?v=moon1" />
+    <link rel="stylesheet" href="./flat-coins.css?v=moon1" />
     <style>
-      .world-mark a {
-        pointer-events:auto; color:#f3e9d1; font-size:14px;
-        text-decoration:none; padding:12px 4px; margin:-12px -4px;
+      #back-to-site {
+        display:flex; align-items:center; pointer-events:auto; color:var(--ivory);
+        font:600 14px var(--font-display); letter-spacing:.08em; text-decoration:none;
+        min-height:44px; margin-left:auto; margin-right:clamp(12px, 2vw, 26px);
+        text-shadow:0 2px 6px #052024;
       }
-      [data-scene="result"] .world-mark a {color:#264838}
-      .world-mark a:hover {text-decoration:underline; text-underline-offset:4px}
-      .ritual-world .return-table span {font-size:13px; letter-spacing:0; line-height:1}
+      #back-to-site:hover {color:var(--gold)}
+      #back-to-site[hidden] {display:none}
+      @media (max-width:400px) {
+        #today {font-size:12px; letter-spacing:.03em}
+        #today svg {display:none}
+        #back-to-site {font-size:13px; letter-spacing:0}
+      }
     </style>
-    <script src="./space-runtime.js" defer></script>
+    <script src="./space-runtime.js?v=moon1" defer></script>
     <script src="./three.min.js" defer></script>
     <script src="./vendor/cannon-es.js" defer></script>
-    <script src="./coin-physics.js" defer></script>
-    <script src="./coin-atmosphere.js" defer></script>
-    <script src="./small-actions.js" defer></script>
-    <script src="./coin-sound.js" defer></script>
-    <script src="./script.js" defer></script>
-    <script src="./flat-coins.js" defer></script>
-    <script src="./site-entry.js?v=islands9" defer></script>
+    <script src="./coin-physics.js?v=moon1" defer></script>
+    <script src="./coin-atmosphere.js?v=moon1" defer></script>
+    <script src="./small-actions.js?v=moon1" defer></script>
+    <script src="./coin-sound.js?v=moon1" defer></script>
+    <script src="./ink-art.js?v=moon1" defer></script>
+    <script src="./script.js?v=moon1" defer></script>
+    <script src="./cards.js?v=moon1" defer></script>
+    <script src="./flat-coins.js?v=moon1" defer></script>
+    <script src="./site-entry.js?v=moon1" defer></script>
   </head>
   <body>
     <div class="ritual-world" id="ritual-world" data-scene="threshold">
-      <div class="world-backdrop" aria-hidden="true"></div>
-      <div class="world-shadow" aria-hidden="true"></div>
-      <div class="incense-thread" aria-hidden="true"><i></i><i></i><i></i></div>
-
+      <div class="world-backdrop" aria-hidden="true">
+        <img class="threshold-image" src="./wx-sky.webp" alt="" fetchpriority="high" />
+        <img class="portrait-image" src="./wx-mobile.webp" alt="" />
+        <div class="motes"></div>
+      </div>
       <header class="world-mark">
+        <div id="today">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14.5"/><circle cx="17" cy="10.5" r="4.2" fill="currentColor" stroke="none"/>
+            <path d="M2 18q4-1 7-5l9 9m-7 4 13-11 6 5M4 22l5-4 3 3m5 5 6-5 4 3"/>
+          </svg>
+          <span id="today-copy"></span>
+        </div>
+        <button class="return-table is-hidden" id="return-table" type="button" aria-label="返回案台">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M4 12h17"/></svg><span>问象室</span>
+        </button>
         <a id="back-to-site" href="../index.html#fun">← 作品列表</a>
+        <button class="sound-switch" type="button" aria-label="音效" aria-pressed="true" title="关闭音效">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="waves" d="M15.8 8.5a5 5 0 0 1 0 7M18.8 5.5a9.25 9.25 0 0 1 0 13"/>
+            <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
       </header>
-
-      <button class="return-table is-hidden" id="return-table" type="button" aria-label="返回案台" title="返回案台">
-        <span aria-hidden="true">案台</span>
-      </button>
-
       <main class="scene-layer">
         <section class="ritual-scene threshold-scene is-active" id="threshold-scene" aria-labelledby="threshold-title">
           <div class="threshold-copy">
-            <p>观其象，启其思</p>
-            <h1 id="threshold-title">问象室</h1>
-            <span>翻一页启发，认识六爻的变化</span>
+            <h1 id="threshold-title" aria-label="问象室">
+              <!-- Outlined lettering from Ma Shan Zheng, Google Fonts (OFL 1.1). -->
+              <svg viewBox="12 -3 293 102" aria-hidden="true"><path d="M48.8 31.3L48.8 31.3Q54.4 31.4 54.7 30.8Q55 30.3 55.9 30.6Q56.8 30.9 58.4 31.3L58.4 31.3Q61.1 31.9 62.3 32.6Q63.5 33.4 64.1 34.7L64.1 34.7Q64.6 36 64.4 36.8Q64.2 37.7 62.8 39.2L62.8 39.2Q61.8 40.3 61.8 40.7Q61.8 41.1 59.9 43.6Q57.9 46.1 57.9 46.5Q57.9 47 58.8 47.9Q59.6 48.7 59.8 49.8L59.8 49.8Q60.2 50.9 59.5 52.4Q58.7 53.9 57.5 54.5L57.5 54.5Q56.2 55.2 53.7 54.5L53.7 54.5Q50 53.6 47.6 54.2Q45.1 54.8 44.6 56.8L44.6 56.8Q44.4 57.8 43.8 58.6Q43.1 59.4 42.6 59.4L42.6 59.4Q41.9 59.4 40.5 57.5Q39 55.6 38.5 54L38.5 54Q37.7 51.5 37 49.7L37 49.7Q35 44.4 34.7 42.8L34.7 42.8Q34.5 41.3 33.9 38.7L33.9 38.7Q33.4 36.3 33.9 35.4Q34.3 34.5 36.8 33.1L36.8 33.1Q39.2 31.8 41.4 31.4Q43.6 31.1 48.8 31.3ZM52.6 36.9L52.6 36.9Q52.1 36.4 48.5 36.3L48.5 36.3Q41.9 36 39.6 38.4L39.6 38.4Q38.9 39 38.9 39.3Q38.9 39.7 39.3 40.8L39.3 40.8Q40 42.4 40 43.3Q40 44.3 40.7 46.1L40.7 46.1Q41.3 47.5 41.6 47.6Q41.9 47.8 43 47.7L43 47.7Q44.5 47.5 46.4 47.5L46.4 47.5Q48 47.5 49.2 46.5Q50.3 45.5 50.3 44.1L50.3 44.1Q50.3 43 50.8 42.1L50.8 42.1Q51.5 41 52.2 39.0Q52.8 37.1 52.6 36.9ZM24 25.4L24 25.4Q25 24.9 25.4 25.0Q25.7 25.2 26.7 26.1L26.7 26.1Q28.1 27.2 28.3 29.3Q28.5 31.5 28.8 32.2Q29 32.9 28.1 33.8L28.1 33.8Q27.5 34.4 27.4 35.6Q27.2 36.8 27 40.9L27 40.9Q26.8 47.2 26.6 49.2L26.6 49.2Q26.3 51.6 26.3 60.4L26.3 60.4Q26.3 67.8 25.9 69.0Q25.5 70.1 25.5 72.3L25.5 72.3Q25.5 76 23.1 77.4L23.1 77.4Q22.1 77.9 21.8 77.9Q21.4 77.9 20.5 77.3L20.5 77.3Q19.1 76.3 18.5 74L18.5 74Q18 72.2 17.9 70.3Q17.8 68.4 18.3 68.2L18.3 68.2Q19.1 67.6 19.9 59.9Q20.7 52.2 21.1 41.3L21.1 41.3Q21.3 32.4 21.5 30.7L21.5 30.7Q22.1 26.3 24 25.4ZM53.6 10.9L53.6 10.9Q57.5 10.4 57.7 10.3Q57.9 10.2 62.2 10.1L62.2 10.1Q68 10 73.9 11.3Q79.7 12.7 81.2 14.6L81.2 14.6Q83.2 17 81.1 20.4L81.1 20.4Q80.4 21.6 80.3 23.0Q80.1 24.5 79.8 29.4L79.8 29.4Q79.1 47.5 80.3 57.5L80.3 57.5Q82.2 74.4 79.4 80.7L79.4 80.7Q77.1 85.8 76.1 86.3L76.1 86.3Q75.3 86.9 75.3 87.4L75.3 87.4Q75.3 87.7 73.5 89.5Q71.7 91.3 71.2 91.3L71.2 91.3Q70.7 91.3 69.9 90.5Q69 89.8 69 89.4L69 89.4Q69 88.9 68.4 88.3Q67.7 87.8 67.7 86.9L67.7 86.9Q67.7 86.1 65.4 83.7Q63 81.2 62.2 81.2L62.2 81.2Q61.9 81.2 60.7 80.0Q59.5 78.9 57.6 77.5Q55.6 76.2 55.4 75.6L55.4 75.6Q55.3 75.4 55.8 75.3L55.8 75.3Q57.4 74.8 60.3 75.9L60.3 75.9Q62 76.5 63.6 76.5L63.6 76.5Q65.1 76.5 67.3 76.0Q69.4 75.4 69.8 75L69.8 75Q70.2 74.6 70.7 65.3Q71.1 55.9 70.9 53.7L70.9 53.7Q70.7 52 70.5 38.6Q70.2 25.2 69.9 20.7L69.9 20.7Q69.7 17.3 69.5 16.6Q69.2 16 68.3 15.5L68.3 15.5Q67.1 14.9 59.5 15.0Q51.8 15 49.3 16.0Q46.8 16.9 46.8 17.2L46.8 17.2Q46.8 17.7 45.7 18.3Q44.5 18.8 44.1 18.7L44.1 18.7Q43.4 18.4 42.8 17.2L42.8 17.2Q41.8 15 44.8 13.3Q47.7 11.5 53.6 10.9ZM27.7 5L27.7 5Q28.4 4.3 29.0 4.1Q29.5 4 31.2 4.1L31.2 4.1Q33.1 4.3 36.0 5.4Q38.8 6.6 39.7 7.7L39.7 7.7Q40.8 9.1 41 11.8Q41.2 14.5 40.3 16.4L40.3 16.4Q39.7 17.5 39.2 18.6L39.2 18.6Q38.5 20.2 37.5 20.2L37.5 20.2Q37.3 20.2 37.2 19.9L37.2 19.9Q36.9 19.4 36.4 19.4Q35.8 19.4 35.8 19.0Q35.8 18.5 35.2 18.5Q34.6 18.5 31.2 14.8Q27.8 11 27.8 9.8Q27.8 8.7 27.3 7.5L27.3 7.5Q26.9 6.6 27.0 6.2Q27 5.8 27.7 5ZM144.7 0.9L144.7 0.9Q146.2 0.4 148.4 2.2L148.4 2.2Q149.7 3.4 150.1 3.4Q150.4 3.4 150.4 4.1L150.4 4.1Q150.4 4.9 151.4 4.9Q152.4 5 153.6 4.4L153.6 4.4Q155 3.6 156.2 3.8Q157.4 4 159.4 5.4L159.4 5.4Q165 8.9 164.4 10.5L164.4 10.5Q164.1 11.3 164.2 11.7L164.2 11.7Q164.5 12.5 162.7 13.6Q160.8 14.7 158.8 15.1L158.8 15.1Q157.3 15.3 156.3 16.3Q155.2 17.2 152.3 18.8Q149.3 20.4 149.3 20.6L149.3 20.6Q150 20.7 154.6 20.6Q159.1 20.6 164.5 20.4Q169.9 20.3 170 20.1L170 20.1Q170.4 20 171.8 19.8Q173.1 19.5 175.9 20.9Q178.7 22.3 179.4 22.3L179.4 22.3Q180.3 22.3 181.2 23.5Q182.1 24.7 182.1 25.8L182.1 25.8Q182.1 27.2 181.7 27.4Q181.3 27.7 181.3 28.3Q181.3 28.9 180 30.4Q178.7 32 178.4 32L178.4 32Q177.9 32 177.9 32.7Q177.9 33.4 177.5 33.7L177.5 33.7Q177 33.9 176.3 35.5Q175.6 37.2 175.6 38L175.6 38Q175.6 38.7 174.4 39.8Q173.2 41 173.2 41.5Q173.2 42 172.9 42Q172.5 42 171.9 43.1Q171.2 44.3 170.4 44.3Q169.7 44.3 169.7 45.0Q169.7 45.8 169.2 45.8Q168.6 45.8 168.6 47.5Q168.6 49.2 167.4 50.4Q166.2 51.5 165.2 51.7Q164.2 51.9 162.7 53.0Q161.2 54.2 159.1 55.5Q157 56.8 157 57L157 57Q157 57.5 160.8 60.3Q164.5 63.2 168 65.4L168 65.4Q170.8 67.2 175.6 69.3Q180.3 71.3 181.7 71.3L181.7 71.3Q182.4 71.3 182.9 71.8Q183.3 72.4 184.8 72.8L184.8 72.8Q186.6 73.4 189.6 74.9Q192.6 76.4 192.7 77L192.7 77Q193 77.5 192.3 78.3Q191.6 79.1 191 78.9L191 78.9Q190.4 78.7 186.9 80.1Q183.5 81.5 182.9 82L182.9 82Q181.4 83.7 178.6 83.5Q175.7 83.2 172.3 81.2L172.3 81.2Q169.6 79.4 169.1 79.4L169.1 79.4Q168.6 79.4 166.6 77.8Q164.6 76.2 163.8 75.3L163.8 75.3Q162.8 74 160.6 72.3Q158.4 70.5 156.4 68.3Q154.4 66.1 153.9 66.5Q153.5 66.8 153.7 71.0Q153.9 75.1 153.5 77.5L153.5 77.5L152.8 81.8Q152.4 83.3 151.3 86.3Q150.2 89.3 149.6 90.3L149.6 90.3Q148.9 91.3 146.6 92.9Q144.3 94.5 143.5 94.5Q142.7 94.5 142.3 93.7Q141.8 92.8 141.6 92.5Q141.3 92.3 140.5 91.1L140.5 91.1Q139.9 90.2 138.3 89.3Q136.6 88.3 135.8 88.3L135.8 88.3Q135.4 88.3 135.4 88.0Q135.4 87.6 133.6 86.8Q131.8 85.9 130.8 84.2Q129.9 82.4 130.3 82.2Q130.8 81.9 130.7 81.5L130.7 81.5Q130.5 80.5 131 80.6L131 80.6Q131.3 80.7 132.2 81.3L132.2 81.3Q133.8 82.5 134.9 82.8Q136 83.2 138.1 83.2L138.1 83.2Q140.8 83.2 142.4 82.1Q144.1 81 145.7 77.9L145.7 77.9Q146.4 76.3 147.1 73.6Q147.7 70.9 147.8 69.2Q147.8 67.4 147.2 67.1L147.2 67.1Q146.4 67.1 141.7 71.4L141.7 71.4Q140.3 72.9 135.6 76L135.6 76L130 79.8Q123.8 84.1 123.8 82.5L123.8 82.5Q123.8 82.2 125.8 80.4L125.8 80.4Q128.5 77.7 132.6 73.3Q136.6 68.9 137.6 67.5L137.6 67.5Q138.9 65.7 139.3 65.3L139.3 65.3Q142.6 62.4 143.3 60.8L143.3 60.8Q143.4 60.6 143.2 60.6L143.2 60.6Q143.2 60.6 143 60.7L143 60.7Q139.1 63 133.3 67.6L133.3 67.6Q129.9 70.4 126 73.0Q122.1 75.7 121.1 75.8L121.1 75.8Q119.8 75.9 119.5 76.1Q119.2 76.3 119.2 75.9L119.2 75.9Q119.2 75.5 121.5 73.3Q123.7 71 126.6 69L126.6 69Q129.8 66.6 132.1 64.1L132.1 64.1L137.6 58.4Q142.2 53.7 142.6 55.1L142.6 55.1Q142.8 55.5 143.3 55.5Q143.8 55.5 144.4 56.7Q145 57.9 144.8 58.4L144.8 58.4Q144.6 58.9 145.3 58.9Q145.9 58.9 145.7 57.9L145.7 57.9Q145.3 56.7 144.2 55.5Q143.1 54.3 141.9 53.8Q140.7 53.2 140.2 53.3Q139.6 53.5 138.1 55L138.1 55Q137.1 56 135.1 57.3Q133 58.6 132.2 59.5L132.2 59.5Q129.8 61.7 125 64.9L125 64.9Q121.7 67 121.5 66L121.5 66Q121.5 64.8 128.7 57.8L128.7 57.8Q137.3 49.5 139.9 45.4L139.9 45.4Q140.9 43.9 141.6 43L141.6 43Q142.3 42.5 142.3 42.3Q142.3 42.2 141.8 42.1L141.8 42.1Q141.1 41.9 138.5 43.8L138.5 43.8L135.7 45.6L134.3 44.9L132.7 44.4L132.7 46.1Q132.7 47.4 132.6 47.6Q132.4 47.8 131.6 47.6L131.6 47.6Q130.7 47.4 129.9 46.8Q129.1 46.1 129.1 45.6L129.1 45.6Q129.1 45.2 128.7 44.9Q128.3 44.7 127.8 43.1Q127.2 41.5 126.7 40.1Q126.2 38.8 126.2 38.3Q126.2 37.8 124.8 34.2L124.8 34.2Q123.6 31.4 123.7 30.1Q123.7 28.9 125.1 28.6L125.1 28.6Q126 28.4 126.5 27.9L126.5 27.9Q127.3 26.9 139.5 23L139.5 23Q141.7 22.3 142.8 20.8L142.8 20.8Q144.7 18.1 147.7 15L147.7 15Q149.2 13.5 150.6 11.3Q152 9.2 151.9 8.7L151.9 8.7Q151.8 7.7 150.7 7.4Q149.6 7.1 148.9 7.8Q148.2 8.4 147.7 8.4Q147.2 8.4 145.3 10.4L145.3 10.4Q139.6 16.2 137.2 17.2L137.2 17.2Q136 17.8 134.7 18.8Q133.3 19.9 132.9 19.9Q132.6 19.9 130.6 21.3Q128.5 22.7 128.3 22.7L128.3 22.7Q127.6 22.7 130.1 19.4L130.1 19.4Q130.4 19.1 130.6 18.9L130.6 18.9Q132 17.1 135.7 13.3Q139.3 9.5 139.3 9.1Q139.3 8.8 140.3 7.1Q141.4 5.5 141.8 4.1L141.8 4.1Q142.6 1.8 144.7 0.9ZM167.2 25.3L167.2 25.3Q166 25 159 24.8Q152 24.7 151.9 24.9L151.9 24.9Q151.8 25.1 151.8 27.7Q151.9 30.3 152 31.4L152 31.4Q152 31.8 152.9 31.9L152.9 31.9Q159.3 32.2 159.3 34.1L159.3 34.1Q159.3 34.6 159.8 34.8Q160.4 35 160.4 36.7L160.4 36.7Q160.4 37.8 160.2 38.1Q160 38.5 159 39L159 39Q157.4 39.8 154.8 39.8L154.8 39.8Q151.2 39.6 146.9 40.8L146.9 40.8Q145.9 41.1 145.8 41.3Q145.6 41.5 146 42L146 42Q146.6 42.6 146.6 42.9Q146.6 43.3 147.1 43.9Q147.6 44.5 147.8 45.7Q148.1 46.9 147.2 47.8Q146.2 48.6 145.9 48.6L145.9 48.6Q144.8 48.6 145.8 49.2L145.8 49.2Q146.2 49.5 146.9 49.7L146.9 49.7Q147.9 50 149.6 51.3Q151.3 52.6 151.3 53.1L151.3 53.1Q151.3 54.7 154.1 52.1L154.1 52.1Q156.7 49.9 157.8 47.7L157.8 47.7Q159.2 45.1 159.6 44.4Q160 43.8 160.6 43.4L160.6 43.4Q161.6 42.7 162.5 43L162.5 43Q163.3 43.1 163.4 42.8Q163.5 42.6 163.5 40.6L163.5 40.6Q163.4 38 164.3 36Q165.3 34 165.8 33.5Q166.2 33.1 166.2 32.4Q166.2 31.7 166.8 31.2Q167.4 30.7 167.4 29.8Q167.4 28.8 168 27.7L168 27.7Q168.6 26.5 168.4 26.0Q168.2 25.6 167.2 25.3ZM142.5 27.8L142.5 27.8Q142.7 26.6 142.1 26.6L142.1 26.6Q141.3 26.6 136.5 28.3L136.5 28.3Q133 29.6 130.8 30.9Q128.5 32.3 128.5 33.3L128.5 33.3Q128.5 34.2 130 37.5L130 37.5Q130.4 38.2 130.4 38.5Q130.4 38.8 130.7 39.9L130.7 39.9Q131 40.6 131.2 40.6Q131.3 40.7 132 40.1L132 40.1Q132.7 39.4 135.7 38Q138.6 36.6 140.3 36L140.3 36L141.7 35.5L141.9 32.2Q142.3 29 142.5 27.8ZM251.1 2.8L251.1 2.8Q251.3 2.3 252.3 2.3Q253.2 2.2 254.1 2.6L254.1 2.6Q254.8 3 256 3.3L256 3.3Q257.3 3.6 258.8 5.3Q260.3 7 260.7 8.8L260.7 8.8Q261.1 10.6 261.4 11Q261.8 11.4 262.1 12.7Q262.3 14 262.7 14.3L262.7 14.3Q263.1 14.5 272.4 15.1Q281.8 15.7 282.7 15.6L282.7 15.6L285.4 14.9Q286.7 14.7 287.1 14.8Q287.6 14.9 288.3 15.6L288.3 15.6Q289.4 16.6 292.8 18.6L292.8 18.6Q296.6 20.8 297.4 21.8Q298.3 22.7 298.3 24.6L298.3 24.6Q298.3 30.2 293 31L293 31Q291.9 31.2 291.3 30.9Q290.7 30.7 289.3 29.4L289.3 29.4Q287 27.5 285.3 27.3Q283.5 27 280.6 28.1L280.6 28.1Q278 29.2 277.4 29.8Q276.9 30.3 277.3 31.6L277.3 31.6Q278.2 34.2 275.5 35.9L275.5 35.9Q274.9 36.4 274.4 36.4Q273.8 36.4 272 35.7L272 35.7Q268.6 34.6 264.5 34.8L264.5 34.8L262.9 34.8L263 36.8Q263.1 38.2 262.9 38.6Q262.6 39.1 261.1 40.3L261.1 40.3Q257 43.5 255.7 46.1L255.7 46.1Q254.9 47.7 253.4 49Q252 50.3 252.2 50.5Q252.4 50.8 256.1 50L256.1 50L262.1 48.6Q264.2 48.1 264.6 47.4Q265 46.8 264 45.4L264 45.4Q263.3 44.5 263.3 44.2Q263.2 43.9 263.8 42.8L263.8 42.8Q264.4 41.3 265.1 41.1Q265.8 40.9 267.2 41.5L267.2 41.5Q268.8 42.2 270.3 42.2L270.3 42.2Q271.5 42.2 272.4 42.6Q273.3 43 273.3 43.4L273.3 43.4Q273.3 43.9 275.3 46.5L275.3 46.5Q276.6 48.3 276.9 49Q277.2 49.7 277.1 51.2L277.1 51.2Q277 53.3 277.4 53.8Q277.9 54.4 277.1 55.6Q276.2 56.8 275.2 57.1L275.2 57.1Q272.2 57.6 271.4 57.2Q270.5 56.8 268.6 54.2L268.6 54.2L266.7 51.6L264.7 53.2Q262.7 54.9 261.1 55.3Q259.6 55.6 258.9 56.1Q258.1 56.7 258.6 57.3Q259.2 58 259.7 58L259.7 58Q260.6 58 261.9 59.3Q263.3 60.5 263.6 61.5Q264 62.4 264.4 62.6Q264.9 62.8 266.7 62.9L266.7 62.9Q271.3 63 272.4 65.1L272.4 65.1Q273 66.5 272.9 67.3Q272.7 68.1 271.6 69.3L271.6 69.3Q270.6 70.3 270 70.5Q269.4 70.7 267.5 70.7L267.5 70.7Q264.8 70.7 264.5 71.1L264.5 71.1Q264.1 71.8 263.8 78.3L263.8 78.3L263.8 79.5L270.5 79.7Q277.2 80 278.4 79.4L278.4 79.4Q279.7 78.7 281.6 78.8Q283.5 78.8 284.6 79.6L284.6 79.6Q285.8 80.5 287.9 80.9L287.9 80.9Q289.3 81.3 289.8 81.7Q290.3 82 290.8 83.1L290.8 83.1Q291.9 85.3 291.9 86.4Q292 87.5 291.1 88.7L291.1 88.7Q289.5 90.6 288.1 91.0Q286.8 91.3 284.5 90.3L284.5 90.3Q279 87.9 267.5 88.6L267.5 88.6Q261 89.1 258.1 89.4Q255.2 89.7 250.9 90.3L250.9 90.3Q243.1 91.2 240.2 92.6L240.2 92.6Q237.6 93.9 232.9 90.9L232.9 90.9Q231.7 90.2 231.3 89.8Q231 89.3 231 88.4L231 88.4Q231 87.1 231.7 86.3Q232.3 85.5 234.3 84.9L234.3 84.9Q239.2 83.2 248.9 81.5L248.9 81.5Q252.3 80.9 252.6 80.6L252.6 80.6Q252.8 80.4 252.9 78.5Q253.1 76.5 253.1 75.0Q253.1 73.4 253 73.1L253 73.1Q252.8 73.1 251 74L251 74Q249.7 74.7 249.3 74.8Q248.9 74.8 247.9 74.2L247.9 74.2Q245.3 72.8 243.6 70.4L243.6 70.4Q243.1 69.5 243.5 69.5L243.5 69.5Q244 69.5 244 68.9L244 68.9Q244 68.5 246.9 67.3Q249.9 66 252.1 65.4L252.1 65.4Q253.9 65.1 254 65.0Q254.1 64.8 254.3 62.1L254.3 62.1Q254.6 59.8 254.3 59.3Q253.9 58.7 252.7 59.6L252.7 59.6Q250.5 61 246.3 61.1L246.3 61.1Q244.7 61.1 244.3 60.9Q244 60.7 243.3 59.4L243.3 59.4Q242.4 57.7 241.6 56.3Q240.7 54.9 241.2 53.8Q241.6 52.8 241.2 51.8Q240.7 50.8 241.5 49.4Q242.3 48.1 242.5 47.4L242.5 47.4Q243.1 45.9 245.3 46.5L245.3 46.5Q246 46.7 246.7 46.1Q247.3 45.6 248.9 43.4L248.9 43.4Q253.3 37.8 253 37.5L253 37.5Q253 37.4 252.8 37.4L252.8 37.4Q252.1 37.3 250.6 38.1L250.6 38.1Q248 39.6 244.3 37.7L244.3 37.7Q243 37 242.9 36.8Q242.8 36.5 243.2 35.5L243.2 35.5Q243.6 34.5 244.8 33.9Q246 33.3 248.8 32.5L248.8 32.5Q255.6 30.7 263.7 29.6L263.7 29.6Q266.5 29.1 266.9 28.8Q267.4 28.6 270.7 28.7L270.7 28.7Q273 28.8 273.6 28.6Q274.3 28.5 275.3 27.6L275.3 27.6Q276.8 26.3 278 25.6L278 25.6Q278.8 25 279.8 23.4Q280.7 21.9 280.3 21.6L280.3 21.6Q278.8 20.8 271.9 19.9Q264.9 19.1 262.2 19.5L262.2 19.5Q260.4 19.9 259 21.4L259 21.4Q257.9 22.8 257.1 22.9Q256.3 23.1 255.2 21.9L255.2 21.9Q254.4 20.9 253.9 20.8Q253.5 20.6 251.8 20.9L251.8 20.9Q246.4 21.4 240.9 24.4L240.9 24.4Q238.6 25.6 238.1 26.1Q237.6 26.6 237.4 27.8L237.4 27.8Q237.2 29.3 236.8 31Q236.3 32.7 236.2 36L236.2 36L236.1 39.3L234.3 41Q232.5 42.5 230.7 43L230.7 43Q229 43.4 228.4 42.9Q227.8 42.5 226.6 39.9L226.6 39.9Q225.6 37.9 225.6 34.5Q225.6 31.2 226.1 31.2Q226.5 31.2 226.5 30.1Q226.5 29.1 227.5 28.2L227.5 28.2Q228.7 27.2 232.3 21.1L232.3 21.1Q232.8 20.3 233.6 19.2L233.6 19.2L234.5 18L235.5 19.2L236.6 20.4L238.5 19.7Q244.6 17.3 248.3 16.6L248.3 16.6L251.6 15.9L251.8 14Q252.1 12.1 252.1 10.0Q252.1 8 251.8 7.8Q251.5 7.6 251.2 5.5Q250.9 3.5 251.1 2.8Z"/></svg>
+              <span class="signature" aria-hidden="true">静观</span>
+            </h1>
+            <p class="filigree">一页问心 · 一卦观象</p>
           </div>
-
-          <div class="threshold-table">
-          <img class="threshold-image" src="./ritual-table-v3.webp" alt="石桌上的墨绿布面答案之书与三枚方孔铜钱" fetchpriority="high" />
-          <div class="threshold-objects" aria-label="选择文化体验">
+          <div class="threshold-objects" aria-label="选择体验">
             <button class="ritual-choice book-choice" type="button" data-enter-scene="answer">
+              <img class="choice-art" src="./wx-book.webp" alt="" />
               <span class="object-name">
                 <strong>答案之书</strong>
-                <small>呼吸片刻，翻一页日常启发</small>
+                <small>静心片刻，翻一页</small>
+                <span class="choice-action">翻书 <svg viewBox="0 0 42 12" aria-hidden="true"><path d="M1 7h38l-8-5m8 5-5 3" /></svg></span>
               </span>
             </button>
-
             <button class="ritual-choice coin-choice" type="button" data-enter-scene="coins">
+              <img class="choice-art" src="./wx-coin.webp" alt="" />
               <span class="object-name">
                 <strong>铜钱六爻</strong>
-                <small>亲手投币，认识五卦关系</small>
+                <small>掷钱六次，观五卦</small>
+                <span class="choice-action">投币 <svg viewBox="0 0 42 12" aria-hidden="true"><path d="M1 7h38l-8-5m8 5-5 3" /></svg></span>
               </span>
             </button>
           </div>
-          </div>
-
-          <p class="threshold-footnote">以传统卦象为线索，给日常添一点启发。</p>
+          <button class="guide-open" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1M5 12l4 1m6-4 4-1m-4 5 4-1"/></svg>
+            体验指南
+          </button>
         </section>
 
         <section class="ritual-scene answer-scene" id="answer-scene" aria-labelledby="answer-title">
           <div class="scene-incantation answer-incantation">
             <span>答案之书</span>
             <h2 id="answer-title">先让呼吸慢下来</h2>
-            <p id="answer-stage-copy">手放在书上，开始一轮十二秒的安静。</p>
+            <p id="answer-stage-copy">两轮呼吸，每轮吸 2 秒、停 1 秒、呼 3 秒。</p>
           </div>
 
-          <div class="breath-ritual" id="breath-orb" aria-live="polite">
-            <div class="breath-ripple"></div>
-            <span id="breath-number">12</span>
-            <small id="breath-label">准备</small>
-          </div>
-
+          <div class="book-stage">
           <div class="answer-book" id="book" aria-label="答案之书">
             <div class="book-page-block" aria-hidden="true"></div>
-            <div class="book-spread">
+            <div class="book-spread" aria-hidden="true">
               <div class="book-page book-page-left">
                 <span class="page-kicker">问象室</span>
                 <div class="page-mark">静</div>
-                <small>随机翻一页，把书里的句子变成自己的启发。</small>
+                <small>一念起，万象生</small>
               </div>
               <div class="book-page book-page-right">
                 <span class="page-kicker">这一页的启发</span>
@@ -106,13 +126,15 @@
             <div class="turning-page page-turn-three" aria-hidden="true"></div>
             <div class="book-spine" aria-hidden="true"></div>
             <div class="book-cover">
-              <div class="cover-frame" aria-hidden="true"></div>
-              <span class="cover-seal">问</span>
-              <div class="cover-title">
-                <small>日常启发</small>
-                <strong>答案之书</strong>
-              </div>
+              <img class="binding" src="./wx-cover.webp" alt="" loading="eager" />
+              <i class="ribbon"></i>
             </div>
+          </div>
+          <div class="breath-ritual" id="breath-orb" aria-live="polite">
+            <div class="breath-ripple"></div>
+            <span id="breath-number">12</span>
+            <small id="breath-label">准备</small>
+          </div>
           </div>
 
           <div class="ritual-actions answer-actions">
@@ -120,41 +142,49 @@
             <button class="seal-action is-hidden" id="open-answer" type="button">翻开答案之书</button>
             <button class="quiet-action" id="skip-answer" type="button">直接看答案</button>
             <button class="quiet-action is-hidden" id="reset-answer" type="button">合上，再问</button>
+            <button class="seal-action" id="answer-card" type="button">查看今日书签</button>
           </div>
         </section>
 
         <section class="ritual-scene coin-scene" id="coin-scene" aria-labelledby="hex-title">
           <div class="coin-scene-heading">
             <span id="cast-progress">铜钱六爻</span>
-            <h2 id="hex-title">从六次落币，认识一卦</h2>
-            <p id="question-echo">阴阳成爻，从下到上，体验传统卦象的组合。</p>
+            <h2 id="hex-title">心里想着一件事</h2>
+            <p id="question-echo">每次落币记一爻，自下而上，六爻成卦。</p>
           </div>
 
           <div class="question-slip" id="question-slip">
-            <label for="question-input">此刻关注的事情（可不填）</label>
-            <textarea id="question-input" rows="2" maxlength="200" placeholder="比如工作、休息或一段关系，用来选择日常启发。"></textarea>
+            <label for="question-input">写下想问的事 <small>选填</small></label>
+            <textarea id="question-input" rows="2" maxlength="200" placeholder="最近事情很多，先从哪一件开始？"></textarea>
             <div class="cast-choices">
-              <button class="slip-seal" id="begin-cast" type="button">逐次投币</button>
+              <button class="slip-seal" id="begin-cast" type="button">亲手投币</button>
               <button class="quiet-action" id="quick-cast" type="button">一键成卦</button>
             </div>
           </div>
 
           <aside class="hex-trace" aria-label="当前六爻">
-            <span class="trace-title">爻象</span>
+            <span class="trace-title">六爻</span>
             <small>上爻</small>
             <div class="hex-stack" id="hex-stack"></div>
             <small>初爻 · 从下而生</small>
           </aside>
 
           <div class="coin-field" id="casting-stage" aria-label="铜钱投掷场">
-            <div class="table-ring" aria-hidden="true"></div>
+            <div class="tray-face" aria-hidden="true">
+            <img src="./wx-tray.webp" alt="" />
+            <svg class="table-ring" viewBox="-200 -200 400 400" aria-hidden="true">
+              <circle r="179"/><circle r="152"/><circle r="147" stroke-dasharray="1 7"/>
+              <path d="M-103-103H103V103H-103Z M-146 0 0-146 146 0 0 146Z" opacity=".32"/>
+              <g id="trigram-dial"></g>
+            </svg>
+            </div>
             <canvas class="coin-canvas" id="coin-canvas" aria-label="三枚双面铜钱"></canvas>
             <div class="coin-webgl-fallback is-hidden" id="coin-webgl-fallback">立体画面暂未就绪，可重试或先体验翻书。</div>
           </div>
 
           <aside class="cast-history" aria-label="投掷记录">
             <div class="history-heading">
-              <span>落币</span>
+              <span>落币记录</span>
               <small id="history-count">0 / 6</small>
             </div>
             <div class="line-log" id="line-log" aria-live="polite"></div>
@@ -175,18 +205,19 @@
             <article class="oracle-scroll">
               <header class="scroll-heading">
                 <div>
-                  <span>六爻成象 / 文化读本</span>
-                  <h2 id="result-title">读懂变化，获得启发</h2>
+                  <h2 id="result-title">此刻卦象</h2>
                 </div>
-                <button class="ink-action" id="download-chart" type="button">展开卦图</button>
+                <button class="ink-action" id="view-portrait" type="button">查看大图</button>
               </header>
               <div id="report-summary"></div>
-              <section class="report-overview" aria-label="五卦总览">
-              <div class="report-section-label"><span>01 / 五卦总览</span><span id="report-cast-meta"></span></div>
-              <div class="chart-wrap" id="chart-wrap"></div>
-              </section>
               <div class="reading-stream" id="reading-grid"></div>
-              <footer class="scroll-foot">传统卦象文化体验 · 组合规则与日常启发</footer>
+              <section class="report-overview" aria-label="五卦总览">
+                <div class="report-section-label"><span>五卦详解</span><button class="ink-action" id="download-chart" type="button">五卦对照</button></div>
+                <p id="report-cast-meta"></p>
+                <div class="chart-wrap" id="chart-wrap"></div>
+                <ul class="small-actions-list" id="hex-analysis-list"></ul>
+              </section>
+              <footer class="scroll-foot"><button type="button" class="make-note" id="action-card">生成三件事卡片</button><button class="ink-action" id="cast-again" type="button">重新投币</button><button class="ink-action" id="back-top" type="button">回到卷首 ↑</button></footer>
             </article>
           </div>
         </section>

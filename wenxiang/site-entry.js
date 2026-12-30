@@ -1,5 +1,7 @@
 // Both activities and the shared table return to the same project.
 (() => {
+  // Embedded previews use the parent site's navigation.
+  if (window.self !== window.top) document.querySelector('#back-to-site').hidden = true;
   const query = new URLSearchParams(location.search);
   const scene = query.get('scene');
   const entry = scene === 'answer' || scene === 'coins';

@@ -1077,3 +1077,26 @@ article .actions {
   #s-docs .journal-row .date {font-size:12px;min-width:39px}
   #s-docs .heading .more {font-size:12px}
 }
+
+/* Two equal 8:5 views are encoded in a single 16:5 recording. */
+.motion-player {background:var(--side);border-bottom:1px solid var(--line)}
+.motion-player video {display:block;width:100%;margin:auto;background:#060a11;aspect-ratio:16/9;object-fit:contain}
+.motion-player[data-mode="pair"] video {aspect-ratio:16/5}
+.motion-player:is([data-mode="old"],[data-mode="new"]) video {
+  aspect-ratio:8/5;object-fit:cover;object-position:left center
+}
+.motion-player[data-mode="new"] video {object-position:right center}
+.motion-transport:not([hidden]) {display:flex;align-items:center;gap:12px;padding:6px 14px 0}
+.motion-transport button {min-height:36px;color:var(--accent);padding:2px 5px;font-size:14px}
+.motion-transport input {flex:1;min-width:0;height:28px;accent-color:var(--accent);cursor:ew-resize}
+.motion-transport output {color:var(--sub);font-variant-numeric:tabular-nums;font-size:13px;min-width:4em}
+.motion-transport:not([hidden]) + .motion-choices {padding-top:0}
+.motion-choices {display:flex;justify-content:center;gap:3px;padding:12px 6px 0}
+.motion-choices button {padding:8px 14px;color:var(--sub);border-radius:9px;font-size:14px}
+.motion-choices button:hover {background:var(--over);color:var(--ink)}
+.motion-choices button[aria-pressed=true] {color:var(--accent);background:var(--tint);font-weight:650}
+.motion-player p {color:var(--sub);font-size:13px;line-height:1.65;text-align:center;margin:8px 12px 0;padding-bottom:14px}
+@media(max-width:470px) {
+  .motion-choices button {padding:10px 8px;font-size:13px}
+  .motion-player p {font-size:12px}
+}
