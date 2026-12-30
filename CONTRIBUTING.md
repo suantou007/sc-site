@@ -51,18 +51,14 @@ git push -u origin HEAD
 | 编辑室 | 修改作品栏目和补充说明，切换条目再返回，导出到临时目录并检查数据。保存后刷新首页 |
 | 简历与子站 | 逐个打开改过的公开地址。简历检查两页缩放、链接与下载，3D 子站检查首次进入、返回和静态回退 |
 
-## 跨年烟花地图 · 接手时待确认
+## 跨年烟花地图
 
-本次接手的是[网页单人试玩](fireworks/play/)。[多人版实录](fireworks/)单独保留。请维护者确认后，直接把下面的问题改成操作说明。
+[单人试玩](fireworks/play/) · [分段实录](fireworks/) · [微缩广场](scripts/scenes/plaza-mini.mjs) · [线上展环](https://suantou007.github.io/sc-site/?work=fireworks)
 
-**冷启动复测**　用新的浏览器窗口从首页展环进入广场，再用模拟触屏直开试玩。检查能否移动、点击「看烟花秀」后倒计时能否持续减少、退出演出后能否继续操作。首帧渲染完成后才会收起加载提示。
-
-在 `67062f3`，首帧取自 `performance.now()`，下个动画回调的时间可能比它早。依次传入 1000 ms 和 970 ms 时，累计时间会变成 −0.014 秒，[灯光配色下标](fireworks/play/plaza/truss-rig.js#L145-L146)变成 −1，画面停住。现在[首帧和后续帧](fireworks/play/game.js#L244-L261)统一取自 `requestAnimationFrame`，每次推进 0 到 0.11 秒。
-
-1. **在哪里改玩法？** [主程序](fireworks/play/game.js)和[广场、烟花与演出脚本](fireworks/play/plaza/)可以直接在这里维护吗？如果还会从原工程同步，哪些文件会被覆盖，怎样保留网页版的改动？
-2. **怎样复现蓝鲸的构建？** 试玩直接加载[蓝鲸源码](scripts/scenes/fireworks.mjs)，展台和近看使用打包文件。本次使用 Node.js 24.15.0，依赖目录中的 Three.js 为 0.183.2、esbuild 为 0.25.12。在站点根目录执行 `node scripts/scenes/build.cjs <依赖所在项目目录>`，再用 `git diff --exit-code -- site/scenes/carousel.js site/scenes/model.js` 核对未修改源码时的构建结果。
-3. **换电脑时去哪里看迭代理由？** 调整玩法或 80 秒烟花秀的节奏时，是否把原因、要保留的效果和对应 PR 写进[决策记录](docs/decisions.md)？尚未合并的改动，是否在草稿 PR 里注明工作分支、已验证的操作和剩余问题？
-4. **哪些操作必须复测？** [自动检查](.github/workflows/check-site.yml)的脚本语法检查没有覆盖试玩目录。是否需要在电脑和触屏上验证五种烟花、放灯、上台跳舞、烟花秀与返回原入口？
+1. **修改位置。** 卡片、展环与站点导航在本仓库改。玩法、蓝鲸、微缩场景和实录在《跨年灯舞广场》主工程的 `site/` 维护。有主工程权限的同学运行 `npm run preview:site`，再用 `npm run sync:site -- <个人站仓库路径>` 更新这里的交付文件。仅维护公开站时，把修复提交为 PR，请维护者同步回主工程，避免下次覆盖。
+2. **核对差异。** 主工程的 `npm run check:site -- <个人站仓库路径>` 可逐项比对。站点先检查 `git diff`，保留 [Three.js 许可](fireworks/play/vendor/THREE-LICENSE.txt)。[蓝鲸](scripts/scenes/fireworks.mjs)、鲸身数据、微缩广场、[舞台地面](fireworks/play/plaza/stage-floor.js)和[零件](fireworks/play/plaza/parts.js)有变化时，按[构建说明](docs/architecture.md)重建两个展台包。可复现版本为 Three.js 0.183.2 和 esbuild 0.25.12。
+3. **复测。** 冷启动后检查移动、五种烟花、放灯、上台跳舞、烟花秀计时与退出。电脑和触屏各切一次实录章节。直达试玩返回展台，带 `?from=foyer` 进入则返回烟花展位，关闭 WebGL 后从备用链接看实录也应保留这个来源。
+4. **交接。** 在 PR 中记录来源版本和实测操作。改动玩法或演出节奏时，在[决策记录](docs/decisions.md)写明原因。保留[首帧时钟修复](https://github.com/suantou007/sc-site/commit/97d0505)，首帧与后续帧使用同一动画时钟，避免灯光配色出现负下标。
 
 ## 需要回退时
 
