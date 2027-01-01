@@ -55,9 +55,9 @@ git push -u origin HEAD
 
 [单人试玩](fireworks/play/) · [分段实录](fireworks/) · [微缩广场](scripts/scenes/plaza-mini.mjs) · [线上展环](https://suantou007.github.io/sc-site/?work=fireworks)
 
-1. **修改位置。** 卡片、展环与站点导航在本仓库改。玩法、蓝鲸、微缩场景和实录在《跨年灯舞广场》主工程的 `site/` 维护。有主工程权限的同学运行 `npm run preview:site`，再用 `npm run sync:site -- <个人站仓库路径>` 更新这里的交付文件。仅维护公开站时，把修复提交为 PR，请维护者同步回主工程，避免下次覆盖。
+1. **修改位置。** 卡片、展环与站点导航在本仓库改。玩法与演出由《跨年灯舞广场》主工程的共享 Base 维护，网页入口、微缩场景和实录在主工程的 `site/` 维护。游戏脚本 `fireworks/play/game.js` 是构建产物。有主工程权限的同学运行 `npm run preview:site`，再用 `npm run sync:site -- <个人站仓库路径>` 更新这里的交付文件。仅维护公开站时，把修复提交为 PR，请维护者同步回主工程，避免下次覆盖。
 2. **核对差异。** 主工程的 `npm run check:site -- <个人站仓库路径>` 可逐项比对。站点先检查 `git diff`，保留 [Three.js 许可](fireworks/play/vendor/THREE-LICENSE.txt)。[蓝鲸](scripts/scenes/fireworks.mjs)、鲸身数据、微缩广场、[舞台地面](fireworks/play/plaza/stage-floor.js)和[零件](fireworks/play/plaza/parts.js)有变化时，按[构建说明](docs/architecture.md)重建两个展台包。可复现版本为 Three.js 0.183.2 和 esbuild 0.25.12。
-3. **复测。** 冷启动后检查移动、五种烟花、放灯、上台跳舞、烟花秀计时与退出。电脑和触屏各切一次实录章节。直达试玩返回展台，带 `?from=foyer` 进入则返回烟花展位，关闭 WebGL 后从备用链接看实录也应保留这个来源。
+3. **复测。** 冷启动后检查烟花铺、背包、仙女棒手绘、放灯、拍照和烟花秀倒数。电脑和触屏各切一次实录章节。直达试玩返回展台，带 `?from=foyer` 进入则返回烟花展位，关闭 WebGL 后从备用链接看实录也应保留这个来源。
 4. **交接。** 在 PR 中记录来源版本和实测操作。改动玩法或演出节奏时，在[决策记录](docs/decisions.md)写明原因。保留[首帧时钟修复](https://github.com/suantou007/sc-site/commit/97d0505)，首帧与后续帧使用同一动画时钟，避免灯光配色出现负下标。
 
 ## 需要回退时

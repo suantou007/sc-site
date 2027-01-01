@@ -142,8 +142,8 @@ window.entries = [
     "group": "games",
     "type": "game",
     "label": "跨年灯舞广场 · 单人试玩",
-    "summary": "在广场上挑一种烟花，点一下夜空，再放飞一排孔明灯。",
-    "detail": "把原来的多人地图改成网页版后，一个人也能跑到舞台上跳舞，或看完 80 秒的烟花秀。抬头留意游过广场的蓝鲸。",
+    "summary": "拿起仙女棒，画一笔，松手就能把自己的笔迹放上夜空。",
+    "detail": "在烟花铺买一根仙女棒，从背包拿出来，点「画烟花」。也可以放飞许愿灯，或点「跨年烟花」看完整的音乐烟花秀。蓝鲸游过舞台时，点左上角相机和它合影。",
     "url": "./fireworks/play/index.html",
     "action": "试玩烟花地图",
     "video": "./fireworks/preview.mp4",
@@ -153,7 +153,7 @@ window.entries = [
     "sceneTitle": "烟花地图",
     "sceneCover": "./fireworks/diorama.webp",
     "sceneNote": "转动微缩广场，沿红毯从灯门走到舞台。点亮夜空，看烟花和蓝鲸照亮湖面。",
-    "keywords": "跨年灯舞广场 元旦 2027 新年 烟花秀 烟花地图 孔明灯 光环水母 蓝鲸 无人机编队 多人联机 抖音造世界 Hamlet",
+    "keywords": "跨年灯舞广场 元旦 2027 新年 烟花秀 烟花地图 仙女棒 手绘烟花 许愿孔明灯 合影 水母 蓝鲸 无人机编队 单人试玩 抖音造世界 Hamlet",
     "ring": 5
   },
   {
