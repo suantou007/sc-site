@@ -2,59 +2,38 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080e21">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08122f">
 <title>跨年灯舞广场 · 单人试玩</title>
 <link rel="icon" href="../../logo.svg">
-<link rel="stylesheet" href="play.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="stylesheet" href="./play.css?v=05539d1bd7dd">
 </head>
 <body>
-<canvas id="stage" aria-label="烟花地图。拖动视角，用方向键或摇杆移动，点击夜空放烟花。"></canvas>
-<div class="top">
-  <nav><a href="../../index.html#scenes/fireworks" id="home">← 作品</a><a id="movie" href="../index.html">看实录</a></nav>
-  <button id="show" aria-pressed="false">看烟花秀</button>
+<canvas id="plaza" aria-label="跨年灯舞广场。左侧滑动移动，右侧拖动看四周、双指缩放。键盘用方向键或 WASD 移动，P 打开烟花铺，F 点播跨年烟花。"></canvas>
+<div id="safe" aria-hidden="true"></div>
+<div id="splash" role="status">
+  <h1>跨年灯舞广场</h1>
+  <p id="status">正在点亮广场…</p>
+  <button id="retry" type="button" hidden>重新进入</button>
+  <a id="fallback" href="../index.html">看跨年实录 ↗</a>
 </div>
-<div class="guide" id="guide">方向键或 WASD 移动 · 拖动看四周 · 点击夜空放烟花</div>
-<div id="notice" role="status"></div>
-<div id="loading"><strong>跨年灯舞广场</strong><span>正在点亮广场…</span><a href="../index.html" hidden>看跨年实录 ↗</a></div>
-<div id="controls">
-  <div id="joystick" aria-hidden="true"><span></span></div>
-  <div id="palette" role="group" aria-label="选择烟花">
-    <button aria-pressed="true" data-kind="corolla">牡丹</button>
-    <button aria-pressed="false" data-kind="jelly">水母</button>
-    <button aria-pressed="false" data-kind="kamuro">垂柳</button>
-    <button aria-pressed="false" data-kind="senrin">千轮菊</button>
-    <button aria-pressed="false" data-kind="text">祝福</button>
-  </div>
-  <button id="jump" title="空格跳跃">跳跃</button>
-  <button id="lamp" title="L 放孔明灯">放灯</button>
-  <button id="fire" title="E 点燃烟花">
-    <svg viewBox="0 0 48 44" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round">
-      <g id="sprig"><path d="M23 14Q22 9 24 5M19 15Q16 10 13 11"/></g>
-      <use href="#sprig" transform="rotate(60 24 22)"/><use href="#sprig" transform="rotate(120 24 22)"/>
-      <use href="#sprig" transform="rotate(180 24 22)"/><use href="#sprig" transform="rotate(240 24 22)"/>
-      <use href="#sprig" transform="rotate(300 24 22)"/>
-      <circle cx="24" cy="22" r="2"/>
-    </svg>
-    点燃
-  </button>
-</div>
-<div id="show-time" hidden></div>
-<script type="module">
-  const loading=document.querySelector('#loading')
-  function fallback(){
-    loading.hidden=false
-    loading.querySelector('span').textContent='无法显示 3D 场景，请打开浏览器的硬件加速或观看实录。'
-    loading.querySelector('a').hidden=false
+<nav id="links" aria-label="作品导航">
+  <a id="home" href="../../index.html#scenes/fireworks">← 作品</a>
+  <a id="movie" href="../index.html">看实录</a>
+</nav>
+<script>
+  if (new URLSearchParams(location.search).get('from') === 'foyer') {
+    document.getElementById('home').href = '../../index.html?work=fireworks'
+    for (const id of ['movie','fallback']) document.getElementById(id).href = '../index.html?from=foyer'
   }
-  if(new URLSearchParams(location.search).get('from')==='foyer'){
-    document.querySelector('#home').href='../../index.html?work=fireworks'
-    document.querySelector('#movie').href='../index.html?from=foyer'
-    loading.querySelector('a').href='../index.html?from=foyer'
-  }
-  document.querySelector('#stage').addEventListener('webglcontextlost',fallback)
-  import('./game.js?v=clock1').then(async ({start})=>{await start();loading.hidden=true}).catch(err=>{console.error(err);fallback()})
+  const retryButton = document.getElementById('retry')
+  retryButton.onclick = () => location.reload()
+  window.addEventListener('error', event => {
+    if (event.target?.id !== 'entry') return
+    document.getElementById('status').textContent = '加载失败，请检查网络后重试'
+    retryButton.hidden = false
+  }, true)
 </script>
+<script id="entry" src="./game.js?v=05539d1bd7dd" defer></script>
 </body>
 </html>
